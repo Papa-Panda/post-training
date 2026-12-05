@@ -9,6 +9,7 @@
 | Day | 论文 | 一句话 |
 |-----|------|--------|
 | [Day 01](day-01-2026-finetuning-with-sampling/) | Finetuning with Sampling: SFT Learns Better Than You Think（Harvard, 2026-10-01） | MCMC 把专家轨迹投影到 base 分布上再做 SFT，泛化超 GRPO、忘得最少；改写步的第一个有原则的算子 |
+| [Day 02](day-02-2026-openwebmath/) | OpenWebMath: An Open Dataset of High-Quality Mathematical Web Text（Paster et al., 2023-10-10） | 五级筛子从 Common Crawl 捞出 14.7B token 数学语料，1.4B 模型打败训 300B 通用 token 的 Pythia；选源步的参考实现 |
 
 ## 问答记录
 
