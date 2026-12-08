@@ -12,6 +12,7 @@
 | [Day 02](day-02-2026-openwebmath/) | OpenWebMath: An Open Dataset of High-Quality Mathematical Web Text（Paster et al., 2023-10-10） | 五级筛子从 Common Crawl 捞出 14.7B token 数学语料，1.4B 模型打败训 300B 通用 token 的 Pythia；选源步的参考实现 |
 | [Day 03](day-03-2026-megamath/) | MegaMath: Pushing the Limits of Open Math Corpora（Zhou et al., 2025-04-03） | 99 个 CC 快照重抽 + 代码召回 + 三类合成，拼出 371.6B token；Web-Pro 15.1B 精品子集超 FineMath-4+，Llama-3.2-3B 续训 50B 后 GSM8K 30.1%→56.2%；选源的规模化续作 |
 | [Day 04](day-04-2026-smollm2/) | SmolLM2: When Smol Goes Big — Data-Centric Training of a Small Language Model（Ben Allal et al., Hugging Face, 2025-02-04） | 1.7B 小模型 11T token 四阶段在线调混合比，FineMath-4+ 退火消融 GSM8K 约 2 倍 / MATH 约 6 倍于 InfiMM-WebMath；退火阶段数学分 7.27→22.07；混合比与退火的完整示范 |
+| [Day 05](day-05-2026-openmathinstruct-2/) | OpenMathInstruct-2: Accelerating AI for Math with Massive Open-Source Instruction Data（Toshniwal et al., NVIDIA, 2024-10） | 14M 问答对 / 约 600K 唯一问题，Llama-3.1-8B 只做 SFT 就 MATH 51.9%→67.8%；四个消融：格式要短、教师要强、SFT 扛 20% 错解、多样性才是命脉；合成 + 验证的消融手册 |
 
 ## 问答记录
 
