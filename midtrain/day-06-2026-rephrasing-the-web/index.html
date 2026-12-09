@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midtrain Day 06 — Rephrasing the Web: A Recipe for Compute and Data-Efficient Language Modeling</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f7f5f1; --card:#ffffff; --ink:#23272f; --muted:#6b7280;
+  --accent:#1e40af; --accent-ink:#1e3a8a; --accent-bg:#eff6ff;
+  --border:#e8e4dc; --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:50}
+.wrap{max-width:800px;margin:0 auto;padding:32px 20px 80px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:20px;padding:40px 36px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.1em;background:rgba(255,255,255,.18);padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 10px;font-size:29px;line-height:1.45;font-weight:700}
+.hero .sub{opacity:.88;font-size:14.5px;margin:0}
+.toc{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:12px 18px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,.05);z-index:10}
+.toc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font-size:13.5px;color:var(--accent-ink);background:var(--accent-bg);padding:4px 12px;border-radius:999px;text-decoration:none}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 34px;margin:0 0 18px;box-shadow:0 1px 6px rgba(0,0,0,.03);scroll-margin-top:80px}
+.sec h2{margin:0 0 18px;font-size:21px;display:flex;align-items:center;gap:12px;line-height:1.5}
+.sec h2 .n{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--accent-bg);
+  color:var(--accent-ink);font-size:15px;align-items:center;justify-content:center;flex:none;font-weight:700}
+.sec h3{font-size:17.5px;margin:26px 0 10px}
+.sec h4{font-size:16px;margin:20px 0 8px}
+.sec p{margin:0 0 14px}
+.sec ul,.sec ol{margin:0 0 14px;padding-left:24px}
+.sec li{margin-bottom:10px}
+.sec li::marker{color:var(--accent);font-weight:600}
+.sec-lede{background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe}
+.sec-lede p{font-size:18px}
+.sec-qa ol{list-style:none;padding:0;counter-reset:q}
+.sec-qa ol>li{counter-increment:q;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px 18px 66px;position:relative;margin-bottom:14px}
+.sec-qa ol>li::before{content:counter(q);position:absolute;left:20px;top:20px;width:30px;height:30px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;
+  justify-content:center;font-size:15px}
+.sec blockquote{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 12px 12px 0;
+  padding:14px 22px;margin:0 0 16px;color:var(--accent-ink);font-size:17px}
+.sec blockquote p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px;line-height:1.6}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fafafa}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f6;padding:2px 6px;border-radius:6px;font-size:.88em}
+pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit}
+.katex{font-size:1.05em}
+.katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
+.mermaid{display:flex;justify-content:center;margin:10px 0 20px;overflow-x:auto;
+  background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
+.mermaid svg{max-width:100%;height:auto}
+.tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
+  border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
+.meta-grid{display:grid;grid-template-columns:132px 1fr;gap:10px 14px;font-size:15px;margin:2px 0 8px;align-items:start}
+.meta-grid dt{color:var(--muted);font-weight:600}
+.meta-grid dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.viz{margin:8px 0 22px}
+.stat-strip{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 150px;min-width:128px;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);
+  border:1px solid #bfdbfe;border-radius:12px;padding:14px 14px;text-align:center}
+.stat .v{font-size:25px;font-weight:800;color:var(--accent-ink);line-height:1.35}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.fnode{flex:1 1 0;min-width:104px;background:var(--accent-bg);border:1.5px solid #bfdbfe;border-radius:12px;
+  padding:10px 10px;font-size:13.5px;font-weight:600;color:var(--accent-ink);text-align:center;
+  display:flex;align-items:center;justify-content:center;line-height:1.5}
+.farrow{align-self:center;flex:0 0 auto;color:var(--accent);font-weight:800;font-size:19px;padding:2px 5px}
+.viz-bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(80px,150px) 1fr 72px;gap:10px;align-items:center;font-size:14px}
+.barlabel{text-align:right;font-weight:600;line-height:1.4;overflow:hidden}
+.bartrack{background:#e8eefc;border-radius:999px;height:22px;overflow:hidden}
+.barfill{background:linear-gradient(90deg,#60a5fa,#1e40af);height:100%;border-radius:999px}
+.barval{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vscol{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.vscol h4{margin:0 0 10px;font-size:15px}
+.vscol.vs-a h4{color:var(--accent-ink)}
+.vscol.vs-b h4{color:#7c3aed}
+.vscol ul{margin:0;padding-left:20px}
+.vscol li{margin-bottom:8px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin-top:36px;line-height:2}
+.foot a{color:var(--accent)}
+@media(max-width:640px){.sec{padding:22px 20px}.hero{padding:30px 24px}.hero h1{font-size:23px}body{font-size:16px}
+.vs{grid-template-columns:1fr}.barrow{grid-template-columns:86px 1fr 62px}.meta-grid{grid-template-columns:104px 1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">midtrain · Day 06</span>
+    <h1>Midtrain Day 06 — Rephrasing the Web: A Recipe for Compute and Data-Efficient Language Modeling</h1>
+    <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
+  </header>
+  <details class="toc" open>
+    <summary>目录（点击跳转）</summary>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">大纲</a><a href="#sec-4">和之前工作的关系</a><a href="#sec-5">为什么今天读它</a><a href="#sec-6">核心</a><a href="#sec-7">可迁移：嵌进八步管线的哪一步</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">原文金句 (1-2句)</a><a href="#sec-10">思考题（3 问）</a></nav>
+  </details>
+  <section class="sec" id="sec-0">
+<blockquote class="pq">
+<p>📖 阅读版：https://papa-panda.github.io/post-training/midtrain/day-06-2026-rephrasing-the-web/</p>
+</blockquote>
+</section>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
+<dl class="meta-grid"><dt>Title</dt><dd>Rephrasing the Web: A Recipe for Compute and Data-Efficient Language Modeling</dd><dt>Authors / Org</dt><dd>Pratyush Maini, Skyler Seto, He Bai, David Grangier, Yizhe Zhang, Navdeep Jaitly / Carnegie Mellon University + Apple</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2401.16380">https://arxiv.org/abs/2401.16380</a></dd><dt>Date of publication</dt><dd>2024-01</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">midtrain</span><span class="tag">wrap</span><span class="tag">rephrasing</span><span class="tag">synthetic-data</span><span class="tag">textbook-rewrite</span><span class="tag">style-diversity</span><span class="tag">data-mixture</span><span class="tag">cost-analysis</span></div></dd></dl>
+</section>
+<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
+<p>合成教科书路线（phi 系）有两个软肋：生成贵（要 GPT-3.5 当知识库）、选题偏（生成什么题由提示词决定，知识覆盖被生成者的盲区卡住）——这篇的 WRAP 把“生成新知识”换成“改写已有知识”：用现成的 Mistral-7B-Instruct 把 C4 网页按四种风格（Easy / Medium 维基风 / Hard / Q/A）逐段改写，真实数据与改写稿 1:1 混合预训练；1.3B 模型只用 85B 真实 token 的改写混合，13 个零样本任务平均比半量 C4 高约 2 个点（通用理解 47.4% → 49.4%），Pile 各子域困惑度平均改善约 50%（摘要口径为 10% 以上），等效于约 3 倍预训练加速、或 5 倍少的数据；关键机制不是新知识，而是风格对齐 + 质量提升——<strong>Jun 的管线里“教材化改写”这一步的直接参考实现：改写者不必当知识库，原文锚定内容，风格负责可学性</strong>。</p>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">85B</div><div class="l">真实 token 改写混合</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">C4 网页（170B token）</div><div class="farrow">→</div><div class="fnode">切 300 token 段</div><div class="farrow">→</div><div class="fnode">Mistral-7B 四种风格改写</div><div class="farrow">→</div><div class="fnode">真实 : 改写 = 1:1 混合</div><div class="farrow">→</div><div class="fnode">1.3B 预训练 300B token</div></div>
+<div class="viz viz-bars"><div class="barrow"><div class="barlabel">通用理解平均：半量 C4</div><div class="bartrack"><div class="barfill" style="width:96.0%"></div></div><div class="barval">47.4%</div></div><div class="barrow"><div class="barlabel">全量 C4</div><div class="bartrack"><div class="barfill" style="width:95.7%"></div></div><div class="barval">47.3%</div></div><div class="barrow"><div class="barlabel">纯改写</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">49.4%</div></div><div class="barrow"><div class="barlabel">改写+C4</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">49.4%</div></div><div class="barrow"><div class="barlabel">TinyLlama</div><div class="bartrack"><div class="barfill" style="width:96.0%"></div></div><div class="barval">47.4%</div></div></div>
+<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>改写已有知识</h4><ul><li>内容由原文锚定，改写者只管风格，小模型够用</li></ul></div><div class="vscol vs-b"><h4>生成新知识</h4><ul><li>生成者当知识库，贵且选题偏，覆盖被盲区卡住</li></ul></div></div>
+
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>大纲</h2>
+<ul>
+<li>动机：合成教科书的两个软肋——生成成本与知识偏差</li>
+<li>第一性原理：同一份知识、换一个分布——改写是分布变换，不是知识注入</li>
+<li>方法：四种风格、300 token 切段、真实与改写 1:1 混合</li>
+<li>主结果：困惑度与 13 个零样本任务；3 倍加速从哪来</li>
+<li>消融：真实数据要不要留、多风格混不混、改写者要多强、改写 vs 普通增强、风格 oracle</li>
+<li>泄漏检查：语义相似度证明改的是风格不是内容</li>
+<li>成本账：生成 85B token 约 25K GPU 小时，什么时候划算</li>
+<li>迁移：对 Jun 管线的启示——原文锚定、风格当变量、验证不能省</li>
+</ul>
+<p><div class="mermaid">flowchart TB
+    A[C4 网页语料&lt;br/&gt;约 170B token，噪声大] --&gt; B[切段&lt;br/&gt;每段至多 300 token&lt;br/&gt;更长会丢信息]
+    B --&gt; C[改写者 Mistral-7B-Instruct&lt;br/&gt;冻结，提示词定风格]
+    C --&gt; D1[Easy&lt;br/&gt;幼儿能懂]
+    C --&gt; D2[Medium&lt;br/&gt;维基式高质量英文]
+    C --&gt; D3[Hard&lt;br/&gt;简练晦涩]
+    C --&gt; D4[Q/A&lt;br/&gt;问答对话格式]
+    D2 --&gt; E[过滤改写腔&lt;br/&gt;删 Here's a paraphrase 等&lt;br/&gt;残留错误率低于 0.1%]
+    D4 --&gt; E
+    A --&gt; F[1:1 混合&lt;br/&gt;真实 : 改写]
+    E --&gt; F
+    F --&gt; G[预训练 128M / 350M / 1.3B&lt;br/&gt;XL 训 300B token]
+    G --&gt; H[Pile 困惑度平均改善约 50%&lt;br/&gt;13 任务零样本约 +2 点]
+</div></p>
+</section>
+<section class="sec" id="sec-4"><h2><span class="n">4</span>和之前工作的关系</h2>
+<blockquote class="pq">
+<p>知识图谱位置：midtrain / 教材化改写 / 改写算子的参考实现。接 Day 01 的采样改写、Day 02–03 的选源、Day 04 的混合比、Day 05 的合成消融，把“改写”从概念变成带成本账的操作。</p>
+</blockquote>
+<ul>
+<li>接了哪条线：</li>
+<li>Day 01 线（Finetuning with Sampling）：Day 01 把专家轨迹投影到 base 分布上，改的是“离策略程度”；本篇把网页改写成目标风格，改的是“风格分布”。两篇合起来，改写算子有两个正交的旋钮：离谁近（投影）、长什么样（风格）。</li>
+<li>选源线（Day 02–03）：OWM 与 MegaMath 回答“捞什么”；本篇回答“捞上来的噪声文本怎么办”——不扔，改写。选源是减法（筛掉坏的），改写是变换（把坏的变好），管线里两步都该有，顺序是先筛后改。</li>
+<li>混合比线（Day 04）：SmolLM2 在线调混合比；本篇的 1:1 真实:改写是一个固定的、未经细调的混合比，且消融显示纯改写与 1:1 在零样本上打平、困惑度上 1:1 明显更好——混合比的细调空间还留着。</li>
+<li>Day 05 线（OpenMathInstruct-2）：Day 05 造新题（生成新知识）+ 多数投票定答案；本篇改写旧文（不生成新知识）+ 语义相似度查泄漏。两篇正好是合成数据的两极：造新题的多样性靠教师、风险在答案对错；改旧文的多样性靠原文、风险在改写漂移。</li>
+<li>补了哪个短板：</li>
+<li>phi 系合成教科书的成本与偏差：生成者要当知识库（GPT-3.5 级别）、选题由提示词决定。本篇证明改写者只需当“文体编辑”，1.8B 的 Qwen 改写效果与 7B Mistral 相当，内容覆盖由原文的自然多样性保证。</li>
+<li>“质量”一直是玄学词：本篇把质量拆成可测的两部分——风格与下游评测的对齐程度、文本本身的规整度（阅读水平、句法复杂度），并给出 oracle 上界（选对风格困惑度再降 16%）。</li>
+<li>替代/分叉/改进：</li>
+<li>对“只筛不改”（RefinedWeb 路线）是分叉：RefinedWeb 160B → 320B token，专门知识平均只涨 0.2 个点；改写混合用 85B 真实 token 就超过它。筛到极致的边际收益，低于改写的边际收益。</li>
+<li>对普通数据增强（同义词替换、随机删除）是收敛性否定：350M 模型 15B token 对照，传统增强远差于改写混合——改写不是增强，是换分布。</li>
+</ul>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>为什么今天读它</h2>
+<ul>
+<li>Jun 的管线主线就是 paper-to-textbook：把 arXiv 数学论文改写成教材。WRAP 是这一步在通用语料上最完整的公开实测——切段长度、风格选择、真实:改写比例、改写者强度、成本账，五个操作参数都有数字。</li>
+<li>它给“改写者要用多强的模型”一个反直觉的答案：1.8B 与 7B 相当、13B 反而更差、T5-base 才掉队——改写质量有阈值、过阈值后不随规模涨。这直接决定管线的生成预算该花在哪（风格与验证，而不是更大的改写者）。</li>
+<li>成本账算得诚实：生成 85B token 约 25K GPU 小时，比训一个 1.3B 模型（约 6K GPU 小时）还贵 4 倍——改写在小规模不划算、到 13B 规模（约 30K GPU 小时）才回本。Jun 的管线做成本测算时，这是现成的模板：生成是一次性投资、可复用多轮训练，且 100% 可并行。</li>
+</ul>
+</section>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>核心</h2>
+<h3>1. 问题从哪来：合成教科书贵且偏，网页数据噪且缺风格</h3>
+<p>两条已有路线的缺陷互补。网页预训练（C4 等）数据量大、覆盖广，但文本无结构、噪声大、措辞差，且几乎没有问答/对话格式——而下游评测恰恰大量是问答格式。合成教科书（Gunasekar et al. 的 phi 系）质量高，但生成过程不透明、要 GPT-3.5 级别模型当知识库现写几十亿 token，贵；且写什么主题由提示词清单决定，覆盖被选题者的盲区卡住，涨分到底是“质量”还是“选题对口”分不清。</p>
+<p>WRAP 的切入点：知识已经在网页里了，缺的只是把它说清楚的风格。让一个中等大小的指令模型只做文体编辑、不做知识来源，两个缺陷同时绕开。</p>
+<h3>2. 第一性原理：改写是分布变换，知识不变、风格对齐</h3>
+<p>记真实语料分布为 $D_{\text{real}}$ ，改写算子为 $T_s$ （下标 $s$ 是目标风格），改写语料分布为 $D_{\text{syn}} = T_s(D_{\text{real}})$ 。WRAP 训练的不是 $D_{\text{real}}$ 上的风险，而是混合分布上的风险：</p>
+<p>$$\theta_{\text{WRAP}} = \arg\min_\theta \mathbb{E}_{x \sim D_{\text{real}} \cup D_{\text{syn}}} [\mathcal{L}(\theta; x)]$$</p>
+<p>这个式子回答的反事实是：“同一份知识，换一种说法喂给模型，学得快多少？”因为 $T_s$ 理想情况下保内容、只换风格，知识量在对照组与实验组之间是守恒的，涨分只能归因于两件事：(i) 风格多样性与下游评测风格对齐（问答格式的训练文本让零样本问答不再是分布外任务）；(ii) 改写文本本身更规整（阅读水平、句法结构更接近维基/学术文本），同样的梯度步提取信息的效率更高。</p>
+<p>这也解释了为什么不能在 C4 验证集上比困惑度：混合分布的最优解本来就不最小化 C4-only 的风险，实测在 C4 上只差不到 1 个困惑度点。公平的比较面是分布外的 Pile 21 个子域——改写买的是泛化，不是拟合原分布。</p>
+<p>几何上看， $D_{\text{real}}$ 是知识流形上一个噪声很大的采样， $T_s$ 把每个点沿“风格方向”平移到更规整的子流形上，内容坐标不动。1:1 混合相当于同时在原流形与规整子流形上训练：规整的那份教模型“怎么说”，原始的那份保住“真实世界长什么样”（错别字、特殊符号、论坛腔），避免模型只见过干净文本、在真实输入上翻车。</p>
+<h3>3. 方法：四种风格、300 token 切段、1:1 混合</h3>
+<ul>
+<li><strong>四种风格</strong>：Easy（幼儿能懂的简单句）、Medium（维基式高质量英文）、Hard（简练晦涩的学术腔）、Q/A（问答对话格式）。Medium 的提示词是 “paraphrase in high-quality English as in sentences on Wikipedia”，经与 GPT-4 输出对比迭代调出。</li>
+<li><strong>改写者</strong>：冻结的 Mistral-7B-Instruct（消融里换过 Qwen-1.8B-Chat、Vicuna-13B、微调过的 T5-base）。</li>
+<li><strong>切段</strong>：每段至多 300 token——实测让模型改写更长的段落会丢信息。这是管线里最容易被忽略的参数：改写单元太长，漂移与遗漏先发生。</li>
+<li><strong>过滤改写腔</strong>：改写输出常带 “Here's a paraphrase…” 之类前言，用规则删首句前言或整条丢弃，人工抽查残留错误率低于 0.1%。</li>
+<li><strong>混合</strong>：真实与改写 1:1 采样。理由不是调参调出来的，是保风格多样性：纯改写文本太干净，缺真实文本的噪声与特殊符号。</li>
+</ul>
+<p>训练侧：decoder-only Transformer 三个规模（128M / 350M / 1.3B），序列长 1024，XL 模型训 300K 步、每步 1M token，共 300B token；余弦学习率、Adam、权重衰减 0.01。</p>
+<h3>4. 主结果：困惑度大降，零样本约 +2 点，3 倍加速</h3>
+<p><strong>困惑度（Pile 子域，分布外）</strong>：1.3B 模型训 300B token，改写混合（C4 + Q/A 改写 85B）在 Pile 上的困惑度优于训 2 倍真实数据的模型；ArXiv、HackerNews 等子域困惑度降到真实数据模型的近 1/3；各子域平均改善约 50%（§4 口径；摘要写“10% 以上”，两个口径差很多，见疑问节）。甚至第一个 checkpoint（10B token）的平均困惑度就低于 C4 训满 15 个 checkpoint 的水平——作者称这暗示 15 倍加速，但明确说困惑度口径不作数、要看零样本。350M 模型只用 15% 的 C4 改写混合，困惑度就超过 1.3B 模型训全量 C4。</p>
+<p><strong>零样本（13 个任务，1.3B）</strong>：通用理解 8 任务平均，半量 C4（85B 真实 token）47.4%、全量 C4（170B）47.3%、纯改写（85B）49.4%、改写+C4（85B 真实）49.4%；专门知识 5 任务平均，半量 C4 43.1%、全量 43.5%、纯改写 45.0%、改写+C4 45.5%。对照 TinyLlama（表中记 1T token，正文说 3 epoch 共 3T）通用 47.4%、专门 45.6%——改写混合用约 1/10 的数据与算力打平或超过。RefinedWeb 从 160B 涨到 320B token，专门知识只涨 0.2 个点（44.1% → 44.3%），说明“更多真实数据”这条路在这一规模已经饱和，改写的涨分加真实数据补不回来。</p>
+<p><strong>单项亮点与代价</strong>：TruthfulQA 纯改写 44.0%，远高于半量 C4 的 34.1%——作者猜测指令模型改写时顺手纠正了原文的误解；但加回真实数据后跌到 40.6%（正文记 40.5%），真实数据的噪声会稀释改写的收益。反过来 HellaSwag、BoolQ 这类 C4 本来就占优的任务，混合比纯改写好。</p>
+<p>作者的总账：等效模型可用 5 倍少的数据、或 3 倍少的算力训出来。注意“数据”口径是真实 token 数（知识量），不是总训练 token——改写稿本身也要占训练步数，这个口径选择本身值得学（见疑问节）。</p>
+<h3>5. 消融：五个操作参数的答案</h3>
+<ul>
+<li><strong>真实数据要不要留（RQ1，35B 真实 token、训 150B）</strong>：Medium 风格纯改写通用 45.8%、加 C4 后 46.7%；Q/A 纯改写 48.2%、加 C4 后 48.4%；专门知识 Q/A 纯改写 43.8% → 混合 45.0%。零样本上混合小胜，困惑度上纯改写在 PhilPapers、Gutenberg、OpenWebText、HackerNews 等子域明显崩——改写文本缺真实语料的标签与符号风格。结论：真实数据要留，它保的是分布覆盖。</li>
+<li><strong>多风格混不混（RQ2）</strong>：Medium+Q/A 双风格与 C4 按 1:1、1:2 组合，通用 47.5% / 48.0%、专门 44.5% / 43.7%，都不如单 Q/A 混合的 48.4% / 45.0%；困惑度平均只有小幅改善。风格不是越多越好，至少这两种的组合没有协同。</li>
+<li><strong>改写者要多强（RQ3，345M 模型训 30B token）</strong>：Qwen-1.8B 与 Mistral-7B 的改写稿训出的困惑度低于 Vicuna-13B；微调过的 T5-base 明显掉队，但仍优于纯 C4。改写质量有阈值：过阈值后规模不涨分，低于阈值（T5 级）才伤。Qwen-1.8B 的生成吞吐还是 Mistral-7B 的 3 倍。</li>
+<li><strong>改写 vs 普通增强（RQ4，350M、15B token、数据池 1.5B 需重复约 10 遍）</strong>：同义词替换与随机删除远差于改写混合。改写不是数据增强，是换分布。</li>
+<li><strong>风格选对值多少（RQ5，128M、3B token）</strong>：没有一种风格在所有 Pile 子域最好；与评测域风格匹配的改写在该域最好；oracle 逐域选最优风格，困惑度再降 16%。风格多样性本身有价，哪怕知识完全不变。</li>
+</ul>
+<h3>6. 泄漏检查：改的是风格，不是偷加知识</h3>
+<p>最要命的质疑：涨分是不是因为改写者把自己的知识（甚至评测集内容）偷偷写进了改写稿？作者用 SimCSE-BERT 句向量测真实-改写对的余弦相似度（每组 1000 条）：Medium 与 Q/A 改写对的相似度高于随机真实对、同文前后半段等基线；与 MRPC 真实改写语料比，合成改写的相似度均值相当、方差更小。语义保真、风格改变——涨分不是知识泄漏。</p>
+<p>风格确实变了的证据：Flesch-Kincaid 阅读水平 C4 为 7–8 级，Medium 改写升到 10 级（与维基相当），Q/A 降到 6 级（问答切分使句子变短）；Medium 的依存树深与平均依存距离都升高（句法更复杂），Q/A 反之。类型-词例比（TTR）Medium 与多数 Pile 子域相当，Q/A 因问答模板重复而偏低。</p>
+<p>对 Jun 的管线，这节的方法论可直接搬、结论不能搬：语义相似度只能证明“大意没变”，证明不了“定理条件没丢、量词顺序没反”——数学改写的保真检查必须上 SymPy / 数值代入 / Lean，句向量在这里是盲的。</p>
+<h3>7. 成本账：生成比训练贵，规模决定划不划算</h3>
+<p>Mistral-7B 用 vLLM 生成，单张 A100 每小时 3M token，生成 85B token 约 25K GPU 小时。对比训练：64 张 A100 吞吐 0.5M token/秒，1.3B 模型训 300B token 约 6K GPU 小时——生成是训练的 4 倍多，在这个规模改写不划算。但训 13B 模型约 30K GPU 小时，3 倍加速省下的训练成本就能覆盖生成成本。两个降本杠杆：换 Qwen-1.8B 改写，吞吐 3 倍、质量相当；投机解码再省 3–5 倍。两个结构性优势：生成是一次性投资、改写稿可复用于多轮多规模训练；生成 100% 可并行、单卡可跑，能填集群空隙，训练则要大集群高速互联。</p>
+<p>局限作者也写明了：生成成本仍高、要强模型；改写保多样性靠原文，但指令模型改写本身可能压缩内容多样性（引用 Padmakumar et al. 的发现），这点未测。</p>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移：嵌进八步管线的哪一步</h2>
+<ul>
+<li>主位是教材化改写步：WRAP 是“原文锚定内容、改写者只管风格”这一分工的完整实测，与 phi 系“生成者当知识库”正好对照。Jun 的管线改写 arXiv 论文时，定理与证明的内容由原文锚定，改写者只负责教材化表达——这正是 WRAP 的分工。</li>
+<li>五个可直接落地的参数：</li>
+<li><strong>切段长度先定</strong>：300 token 是通用文本的经验上限，数学版对应“一个定理 + 其证明”或“一个定义块”为改写单元，宁可短、不可跨定理合并改写——遗漏与漂移随段长先发生。</li>
+<li><strong>真实:改写先 1:1</strong>：原文与教材稿各半混合，原文保分布覆盖（原始记号、特殊符号、论文腔），教材稿教可学性；纯教材稿的困惑度崩塌（PhilPapers/Gutenberg）是前车之鉴。</li>
+<li><strong>改写者过阈值即可</strong>：1.8B 与 7B 相当、13B 不更好——管线的生成预算别砸在更大的改写者上，砸在风格设计与验证上。但数学改写的阈值在哪要重测：通用文本的阈值不能搬到证明改写。</li>
+<li><strong>风格当实验变量</strong>：教材风、Q/A 风、证明骨架风各改一版，oracle 上界 16% 说明选对风格值大钱；但多风格乱混不协同（RQ2），先单风格测、再组合。</li>
+<li><strong>成本账照模板算</strong>：生成 token 数 × 改写者吞吐 = GPU 小时，与省下的训练步数对比；生成稿复用轮数越多越划算，管线迭代期先小批量改写、定稿后再全量。</li>
+<li>一条红线：WRAP 的保真检查是语义相似度，数学管线必须换成可验证的检查（SymPy 化简、数值代入、Lean 编译、planted-error 检出率）。改写漂移在通用文本里是风格问题，在数学里是真值问题。</li>
+</ul>
+</section>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<ul>
+<li>困惑度口径打架：摘要说 Pile 子域平均改善“10% 以上”，§4 说平均改善约 50%、引言说约 50%——差 5 倍。是加权方式不同（附录 A.2 的加权平均 vs 简单平均），还是 v1 数字没同步？引用时只能带口径引用。</li>
+<li>“5 倍少数据”的口径：按真实 token（知识量）算，改写稿的训练 token 不计入。按总训练 token 算，优势是 3 倍算力口径。两个口径都成立，但对外汇报时必须说清用的是哪个，否则就是偷换。</li>
+<li>Pile 子域数对不上：正文说 21 个子域，附录 A.2 说排除 Europarl 后 20 个，表 7 又列了 21 行（含 Europarl 1.1%）。小瑕疵，但说明附录与正文版本不一致。</li>
+<li>规模外推未验：最大只训到 1.3B / 300B token。改写收益在 7B+、多 epoch 下是否保持、真实:改写最优比是否随规模漂移，论文没测——管线放大前要自己测。</li>
+<li>PubMedQA 的异常：Medium+C4 混合专门知识里 PubMedQA 只有 46.2%，纯 Medium 59.4%、Q/A 混合 62.2%——混合反而崩了 13 个点，作者未解释。是风格冲突还是种子噪声？3 次运行取平均只对主表声明，消融表未声明。</li>
+<li>改写漂移的长尾：语义相似度是均值统计，尾部有多少改写稿改错了事实？没有人工抽查的事实错误率。数学管线里这个尾部就是全部风险所在。</li>
+</ul>
+</section>
+<section class="sec" id="sec-9"><h2><span class="n">9</span>原文金句 (1-2句)</h2>
+<blockquote class="pq">
+<p>"Our work shows that the 'style' alone can result in large gains in downstream performance."</p>
+<p>"This limits the model from learning new 'knowledge' and enhances the learning process only via the provision of high-quality inputs."</p>
+</blockquote>
+</section>
+<section class="sec sec-qa" id="sec-10"><h2><span class="n">10</span>思考题（3 问）</h2>
+<ol>
+<li>WRAP 的反事实是“知识守恒、只换风格”。Jun 的管线把论文改写成教材时，教材化必然要补原文省略的步骤、加动机与例子——这时知识不再守恒，涨分归因就混了。设计一个对照实验把两部分拆开：一组只做保内容改写（WRAP 式），一组做扩充改写（补步骤加例子），同真实 token、同混合比，差值就是“扩充”的净价值。再想想：扩充的那部分知识从哪来、怎么验？</li>
+<li>改写者强度有阈值（1.8B ≈ 7B &gt; 13B，T5-base 掉队）。数学证明改写的阈值在哪？设计一个测阈值的实验：同一批定理、不同强度的改写者、同一验证器（Lean 编译通过率 + planted-error 检出），画出“改写者规模 vs 改写稿可用率”曲线，并说明曲线形状对管线生成预算分配的影响。</li>
+<li>RQ5 的 oracle 说选对风格困惑度再降 16%，但 RQ2 说多风格混着训不协同。管线的教材稿有多种风格（定义-定理-证明、Q/A、习题式）——是混着训、还是按阶段排（先教材风中训、后 Q/A 风退火）？用 Day 04 的退火结论和本篇的 RQ2 设计一个对照，并预言哪边赢、为什么。</li>
+</ol></section>
+  <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/midtrain/day-06-2026-rephrasing-the-web/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad: true, theme: "default", securityLevel: "loose"});
+  }
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function() {
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = p + "%";
+  }, {passive: true});
+});
+</script>
+</body>
+</html>
