@@ -145,3 +145,10 @@ R1 建立了一个刻板印象：SFT = memorization（dense-but-capped，把分�
 
 GitHub NOTES：https://github.com/Papa-Panda/post-training/blob/master/ai-data/day-17-2025-limo/NOTES.md
 
+## 问答补充（2026-12-08）
+
+**问**：Day 17（LIMO）阅读版没有 Gemini 的讨论吗？
+
+**答**：有，在「第二轮复习」第 6 节思考题的下面，标的是「思考题答案（Gemini 网页版，2026-09-17）」：https://gemini.google.com/app/ad3a87f1e79a51af 。NOTES.md 与阅读版 index.html 两边都有。找不到的原因是标签不一致：全系列 39 天里 21 天有 Gemini 链接、共 24 条（NOTES 与阅读版数量一致），其中 Day 15、16、17、18 这 4 天的 5 条标「思考题答案（Gemini 网页版，…）」，其余 19 条标「相关讨论」——按「相关讨论」找就会漏掉这 5 条。是否把这 5 条统一改成「相关讨论」并重建 Day 15–18 阅读版，已提出、待确认，尚未改动。
+
+**关联**：Day 17 LIMO 本篇的思考题讨论入口；标签口径涉及 Day 15（DeepSeek-R1）、Day 16（Qwen2.5-Coder）、Day 18（s1）共 4 天。
