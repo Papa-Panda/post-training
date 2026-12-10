@@ -6,37 +6,6 @@
 > **Scope：只谈数据，不谈算法。** 算法（GRPO/PPO/RLHF、optimizer、TTS解码策略）归 `rl-infra/`、`grpo-vs-ppo/` 轨道。这里只关心：数据怎么来、怎么洗、怎么选、怎么评、怎么量多样性/复杂度。
 > 命名已全量对齐 `rl-infra/day-01-xxx`；30篇主干闭环后继续以 `day-31-xxx` 起做主题延伸，便于 Day N 直连。
 
-## 第二轮深度复习（24/30）
-
-> 复习期：2026-09-01 → 2026-09-30；固定按 Day 01 → Day 30，一天一篇，只更新已有 NOTES，不新增论文。
-
-| Review | Date | Day | Paper | Status | 阅读版 |
-|---:|---|---:|---|---| --- |
-| 01/30 | 2026-09-01 | 01 | StarCoder2 / The Stack v2 数据策展入门 | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-01-example-starcoder2/) |
-| 02/30 | 2026-09-02 | 02 | Understanding Black-box Predictions via Influence Functions | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-02-2017-influence-functions/) |
-| 03/30 | 2026-09-03 | 03 | Estimating Training Data Influence by Tracing Gradient Descent (TracIn) | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-03-2020-tracin/) |
-| 04/30 | 2026-09-04 | 04 | LESS: Selecting Influential Data for Targeted Instruction Tuning | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-04-2024-less/) |
-| 05/30 | 2026-09-05 | 05 | DataInf: Efficiently Estimating Data Influence in LoRA-tuned LLMs and Diffusion Models | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-05-2024-datainf/) |
-| 06/30 | 2026-09-06 | 06 | Textbooks Are All You Need (Phi-1) | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-06-2023-phi-1/) |
-| 07/30 | 2026-09-07 | 07 | The Llama 3 Herd of Models / 15.6T 预训练数据瀑布 | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-07-2024-llama3/) |
-| 08/30 | 2026-09-08 | 08 | DeepSeek-V3 Technical Report / 14.8T MoE 数据配方 | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-08-2024-deepseek-v3/) |
-| 09/30 | 2026-09-09 | 09 | Qwen2.5 Technical Report / 18T→1M SFT→多阶段RL 飞轮 | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-09-2024-qwen2.5/) |
-| 10/30 | 2026-09-10 | 10 | Llama 3.1 / 3.2 后训练数据引擎 / 多轮RS+DPO / 1B-3B蒸馏 | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-10-2024-llama3.1-3.2/) |
-| 11/30 | 2026-09-11 | 11 | LIMR: Less is More for RL Scaling / 学习轨迹对齐选 1,389 题 | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-11-2025-limr/) |
-| 12/30 | 2026-09-12 | 12 | SuperFiltering: Weak-to-Strong Data Filtering / 124M 算 IFD 筛 5% 打赢全量 | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-12-2024-superfiltering/) |
-| 13/30 | 2026-09-13 | 13 | DPO-Gap: 隐式奖励差选难偏好对 / 留 10% 打赢全量 | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-13-2025-dpo-reward-gap/) |
-| 14/30 | 2026-09-14 | 14 | StarCoder2 / The Stack v2: 900B+ 门禁代码底座 / 容量匹配配比 / repo-context | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-14-2024-starcoder2/) |
-| 15/30 | 2026-09-15 | 15 | DeepSeek-R1 / <10k 冷启动+纯RL / (x,verifier) 数据范式 | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-15-2025-deepseek-r1/) |
-| 16/30 | 2026-09-16 | 16 | Qwen2.5-Coder / 5.2T 执行过滤分诊 / sandbox+checklist | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-16-2024-qwen2.5-coder/) |
-| 17/30 | 2026-09-17 | 17 | LIMO: Less is More for Reasoning / 817 条认知模板 | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-17-2025-limo/) |
-| 18/30 | 2026-09-18 | 18 | s1: Simple test-time scaling / 1k 长链 + budget forcing TTS | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-18-2025-s1/) |
-| 19/30 | 2026-09-19 | 19 | Vendi Score / kernel 特征值熵多样性度量（标尺非流程；q 阶旋钮；kernel 即定义） | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-19-2023-vendi-score/) |
-| 20/30 | 2026-09-20 | 20 | DEITA: 复杂度×质量×多样性三因子自动选 6K（ $s = c \times q$ + Repr Filter；scaling 非单调） | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-20-2023-deita/) |
-| 22/30 | 2026-09-22 | 22 | WizardLM / Evol-Instruct / 52K→250K 复杂度演化（70K 子集对 Vicuna；修正初读 70K 误读） | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-22-2023-evol-instruct/) |
-| 21/30 | 2026-09-21 | 21 | Self-Instruct: 175 种子→52K bootstrap 合成指令源头（output-first 分类实例；ROUGE-L<0.7 去重；+33.1% SuperNI） | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-21-2022-self-instruct/) |
-| 23/30 | 2026-09-23 | 23 | LIMA: Less Is More for Alignment / 1k 高质策展（社区 750+手写 250；风格统一+τ=3 多样性；§5 消融：多样性/质量有效、数量 16 倍 plateau；打赢 52K Alpaca-65B） | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-23-2023-lima/) |
-| 24/30 | 2026-09-24 | 24 | D4 / SemDeDup：语义近重复去除+原型式多样化剪枝（ $R = R_{dedup} \times R_{proto}$ ；OPT-125M 表示；20% 效率增益/16 任务最高 +2%；智能重复打赢基线） | ✅ 完成 | [📖](https://papa-panda.github.io/post-training/ai-data/day-24-2023-semdedup-d4/) |
-
 ## RL data 补充（Day 32+，第一轮）
 
 > 2026-09-23 新增：主干 30 篇偏 SFT/curation，RL data 覆盖不足，单开补充系列。第一轮精读，一天一篇。

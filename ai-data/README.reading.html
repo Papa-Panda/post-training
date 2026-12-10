@@ -111,227 +111,17 @@ pre code{background:none;padding:0;color:inherit}
   </header>
   <details class="toc" open>
     <summary>目录（点击跳转）</summary>
-    <nav><a href="#sec-1">第二轮深度复习（24/30）</a><a href="#sec-2">RL data 补充（Day 32+，第一轮）</a><a href="#sec-3">结构</a><a href="#sec-4">发展路线图（30/30 主干闭环完成；主题延伸至 Day 39）</a><a href="#sec-5">问答记录</a></nav>
+    <nav><a href="#sec-1">RL data 补充（Day 32+，第一轮）</a><a href="#sec-2">结构</a><a href="#sec-3">发展路线图（30/30 主干闭环完成；主题延伸至 Day 39）</a><a href="#sec-4">问答记录</a></nav>
   </details>
   <section class="sec" id="sec-0">
 <blockquote class="pq">
+<p>📖 阅读版：https://papa-panda.github.io/post-training/ai-data/README.reading.html</p>
 <p>专门读 <strong>data</strong> 相关的 AI paper 的沉淀区。服务于从 ML for Infra → Post-training / Agentic RL Infra 转型，重点是 <strong>coding data / SFT / RL data / data curation / quality / flywheel</strong>。
 <strong>Scope：只谈数据，不谈算法。</strong> 算法（GRPO/PPO/RLHF、optimizer、TTS解码策略）归 <code>rl-infra/</code>、<code>grpo-vs-ppo/</code> 轨道。这里只关心：数据怎么来、怎么洗、怎么选、怎么评、怎么量多样性/复杂度。
 命名已全量对齐 <code>rl-infra/day-01-xxx</code>；30篇主干闭环后继续以 <code>day-31-xxx</code> 起做主题延伸，便于 Day N 直连。</p>
 </blockquote>
 </section>
-<section class="sec" id="sec-1"><h2><span class="n">1</span>第二轮深度复习（24/30）</h2>
-<blockquote class="pq">
-<p>复习期：2026-09-01 → 2026-09-30；固定按 Day 01 → Day 30，一天一篇，只更新已有 NOTES，不新增论文。</p>
-</blockquote>
-<table>
-<thead>
-<tr>
-<th style="text-align: right;">Review</th>
-<th>Date</th>
-<th style="text-align: right;">Day</th>
-<th>Paper</th>
-<th>Status</th>
-<th>阅读版</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: right;">01/30</td>
-<td>2026-09-01</td>
-<td style="text-align: right;">01</td>
-<td>StarCoder2 / The Stack v2 数据策展入门</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-01-example-starcoder2/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">02/30</td>
-<td>2026-09-02</td>
-<td style="text-align: right;">02</td>
-<td>Understanding Black-box Predictions via Influence Functions</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-02-2017-influence-functions/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">03/30</td>
-<td>2026-09-03</td>
-<td style="text-align: right;">03</td>
-<td>Estimating Training Data Influence by Tracing Gradient Descent (TracIn)</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-03-2020-tracin/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">04/30</td>
-<td>2026-09-04</td>
-<td style="text-align: right;">04</td>
-<td>LESS: Selecting Influential Data for Targeted Instruction Tuning</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-04-2024-less/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">05/30</td>
-<td>2026-09-05</td>
-<td style="text-align: right;">05</td>
-<td>DataInf: Efficiently Estimating Data Influence in LoRA-tuned LLMs and Diffusion Models</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-05-2024-datainf/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">06/30</td>
-<td>2026-09-06</td>
-<td style="text-align: right;">06</td>
-<td>Textbooks Are All You Need (Phi-1)</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-06-2023-phi-1/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">07/30</td>
-<td>2026-09-07</td>
-<td style="text-align: right;">07</td>
-<td>The Llama 3 Herd of Models / 15.6T 预训练数据瀑布</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-07-2024-llama3/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">08/30</td>
-<td>2026-09-08</td>
-<td style="text-align: right;">08</td>
-<td>DeepSeek-V3 Technical Report / 14.8T MoE 数据配方</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-08-2024-deepseek-v3/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">09/30</td>
-<td>2026-09-09</td>
-<td style="text-align: right;">09</td>
-<td>Qwen2.5 Technical Report / 18T→1M SFT→多阶段RL 飞轮</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-09-2024-qwen2.5/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">10/30</td>
-<td>2026-09-10</td>
-<td style="text-align: right;">10</td>
-<td>Llama 3.1 / 3.2 后训练数据引擎 / 多轮RS+DPO / 1B-3B蒸馏</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-10-2024-llama3.1-3.2/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">11/30</td>
-<td>2026-09-11</td>
-<td style="text-align: right;">11</td>
-<td>LIMR: Less is More for RL Scaling / 学习轨迹对齐选 1,389 题</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-11-2025-limr/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">12/30</td>
-<td>2026-09-12</td>
-<td style="text-align: right;">12</td>
-<td>SuperFiltering: Weak-to-Strong Data Filtering / 124M 算 IFD 筛 5% 打赢全量</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-12-2024-superfiltering/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">13/30</td>
-<td>2026-09-13</td>
-<td style="text-align: right;">13</td>
-<td>DPO-Gap: 隐式奖励差选难偏好对 / 留 10% 打赢全量</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-13-2025-dpo-reward-gap/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">14/30</td>
-<td>2026-09-14</td>
-<td style="text-align: right;">14</td>
-<td>StarCoder2 / The Stack v2: 900B+ 门禁代码底座 / 容量匹配配比 / repo-context</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-14-2024-starcoder2/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">15/30</td>
-<td>2026-09-15</td>
-<td style="text-align: right;">15</td>
-<td>DeepSeek-R1 / &lt;10k 冷启动+纯RL / (x,verifier) 数据范式</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-15-2025-deepseek-r1/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">16/30</td>
-<td>2026-09-16</td>
-<td style="text-align: right;">16</td>
-<td>Qwen2.5-Coder / 5.2T 执行过滤分诊 / sandbox+checklist</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-16-2024-qwen2.5-coder/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">17/30</td>
-<td>2026-09-17</td>
-<td style="text-align: right;">17</td>
-<td>LIMO: Less is More for Reasoning / 817 条认知模板</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-17-2025-limo/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">18/30</td>
-<td>2026-09-18</td>
-<td style="text-align: right;">18</td>
-<td>s1: Simple test-time scaling / 1k 长链 + budget forcing TTS</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-18-2025-s1/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">19/30</td>
-<td>2026-09-19</td>
-<td style="text-align: right;">19</td>
-<td>Vendi Score / kernel 特征值熵多样性度量（标尺非流程；q 阶旋钮；kernel 即定义）</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-19-2023-vendi-score/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">20/30</td>
-<td>2026-09-20</td>
-<td style="text-align: right;">20</td>
-<td>DEITA: 复杂度×质量×多样性三因子自动选 6K（ $s = c \times q$ + Repr Filter；scaling 非单调）</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-20-2023-deita/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">22/30</td>
-<td>2026-09-22</td>
-<td style="text-align: right;">22</td>
-<td>WizardLM / Evol-Instruct / 52K→250K 复杂度演化（70K 子集对 Vicuna；修正初读 70K 误读）</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-22-2023-evol-instruct/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">21/30</td>
-<td>2026-09-21</td>
-<td style="text-align: right;">21</td>
-<td>Self-Instruct: 175 种子→52K bootstrap 合成指令源头（output-first 分类实例；ROUGE-L&lt;0.7 去重；+33.1% SuperNI）</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-21-2022-self-instruct/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">23/30</td>
-<td>2026-09-23</td>
-<td style="text-align: right;">23</td>
-<td>LIMA: Less Is More for Alignment / 1k 高质策展（社区 750+手写 250；风格统一+τ=3 多样性；§5 消融：多样性/质量有效、数量 16 倍 plateau；打赢 52K Alpaca-65B）</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-23-2023-lima/">📖</a></td>
-</tr>
-<tr>
-<td style="text-align: right;">24/30</td>
-<td>2026-09-24</td>
-<td style="text-align: right;">24</td>
-<td>D4 / SemDeDup：语义近重复去除+原型式多样化剪枝（ $R = R_{dedup} \times R_{proto}$ ；OPT-125M 表示；20% 效率增益/16 任务最高 +2%；智能重复打赢基线）</td>
-<td>✅ 完成</td>
-<td><a href="https://papa-panda.github.io/post-training/ai-data/day-24-2023-semdedup-d4/">📖</a></td>
-</tr>
-</tbody>
-</table>
-</section>
-<section class="sec" id="sec-2"><h2><span class="n">2</span>RL data 补充（Day 32+，第一轮）</h2>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>RL data 补充（Day 32+，第一轮）</h2>
 <blockquote class="pq">
 <p>2026-09-23 新增：主干 30 篇偏 SFT/curation，RL data 覆盖不足，单开补充系列。第一轮精读，一天一篇。</p>
 </blockquote>
@@ -402,7 +192,7 @@ pre code{background:none;padding:0;color:inherit}
 </tbody>
 </table>
 </section>
-<section class="sec" id="sec-3"><h2><span class="n">3</span>结构</h2>
+<section class="sec" id="sec-2"><h2><span class="n">2</span>结构</h2>
 <pre><code>ai-data/
 ├── README.md                # 本路线图（30篇主干已闭环；Day31起主题延伸）
 ├── PAPER_TEMPLATE.md
@@ -412,7 +202,7 @@ pre code{background:none;padding:0;color:inherit}
     └── assets/
 </code></pre>
 </section>
-<section class="sec" id="sec-4"><h2><span class="n">4</span>发展路线图（30/30 主干闭环完成；主题延伸至 Day 39）</h2>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>发展路线图（30/30 主干闭环完成；主题延伸至 Day 39）</h2>
 <blockquote class="pq">
 <p><strong>30篇主干</strong> 已闭环：归因→选择→预训练瀑布→少即是多→合成指令→复杂度演化→对齐极简→语义去重、多样化剪枝→大规模网页过滤→AI反馈偏好数据底座→开源代码锚定合成→可验证RL数据→代码 benchmark 防污染。Day 31 起只补图谱中仍有明确缺口的主题；今日补上跨域数据配比。</p>
 </blockquote>
@@ -978,7 +768,7 @@ pre code{background:none;padding:0;color:inherit}
 - GitHub树：https://github.com/Papa-Panda/post-training/tree/master/ai-data
 - Sheet：<code>ai data</code> tab 日更</p>
 </section>
-<section class="sec" id="sec-5"><h2><span class="n">5</span>问答记录</h2>
+<section class="sec" id="sec-4"><h2><span class="n">4</span>问答记录</h2>
 <blockquote class="pq">
 <p>来自 <code>ai data</code> side chat 的用户主动问答归档：跨多篇或不归属单篇的问答记在这里；可归属单篇 Day 的记在对应 <code>NOTES.md</code> 末尾的"问答补充"小节。问答原文精简整理，保留关键公式、推导链条与结论；原有内容只追加、不改动。</p>
 </blockquote>
@@ -1124,7 +914,31 @@ pre code{background:none;padding:0;color:inherit}
 <li><strong>抽查</strong>：Day 02 Influence Functions 2017-03-14；Day 24 D4 / SemDeDup 2023-08-23；Day 09 Qwen2.5 2024-12-19——这篇 Link 行挂两个 arXiv ID，主论文 2412.15115（2024-12-19），另一个 2409.12186 是 companion 的 Qwen2.5-Coder；取的是主论文那个，Day 16 Coder 那篇才是 2024-09-18。</li>
 <li><strong>背景</strong>：C 系列 synthetic-data 刚按同一口径改完 4 篇（SPADE 2026-08-19、AED 2026-09-30、WorkForge 2026-10-04、ToolLoop 2026-09-08，commit 9ce24e0）；physical-ai 34 天也按同一口径改了（commit <code>1b8eecb</code>）。</li>
 </ul>
-<p><strong>关联</strong>：全系列 39 篇 Day；ai-data/PAPER_TEMPLATE.md；synthetic-data/ C 系列（commit 9ce24e0）。</p></section>
+<p><strong>关联</strong>：全系列 39 篇 Day；ai-data/PAPER_TEMPLATE.md；synthetic-data/ C 系列（commit 9ce24e0）。</p>
+<h3>2026-11-22 — mid-training 数学语料管线：SFT 语料生成论文总结 + 六处改进（跨 Day 19 / 24 / 25 等）</h3>
+<p><strong>问题（用户，11:53 PST）</strong>：总结下 SFT 语料生成的论文。</p>
+<p><strong>问题（用户，11:54 PST）</strong>：我现在在搞 mid-train 数学语料，不太确定我现在的做法是否能有别的改进。</p>
+<p><strong>核心答案</strong>：两问相隔 26 秒，助手合并一次回答。先对齐现状——把数学研究论文转成 textbook 式内容做 mid-training，合作方 Shuchao Bi，质量关五类 QA（SymPy、数值代入、模型交叉、Lean、故意放错测检出率）。六处可抠的方向：</p>
+<ol>
+<li><strong>选源</strong>：加教育价值分类器（FineWeb-Edu 思路，按定理密度、证明完整度、符号内容占比打分，只转高分区）；或用小模型跑 selective language modeling 式打分（Rho-1 思路），只保留对目标能力"可学"的部分。</li>
+<li><strong>转换</strong>：输出格式锁死成固定结构——定义 → 直觉 → 定理 → 证明梗概 → 例题 → 习题；定理和证明核心步骤尽量贴原文，只扩写解释性文字。</li>
+<li><strong>去重和去污染</strong>：同一条定理从不同论文转出来，n-gram 去重抓不住，语义去重（SemDeDup 那套，Day 24）才抓得住；去污染对着 GSM8K / MATH / AIME 做 n-gram + embedding 两层，别等训完才发现分数是漏的。</li>
+<li><strong>验证</strong>：五类 QA 再加两道——往返一致性（从生成的教材内容自动出习题，用独立模型解，答案对不上就把那段教材打回）；多样性尺子（整个语料算一个 Vendi 分数，Day 19，看覆盖是不是塌到几个热门方向上了）。</li>
+<li><strong>混合比</strong>：数学教材 : 通用数据的比例、退火阶段怎么收尾，先做小规模消融（30% / 50% / 70% 三档），用固定评测套件看曲线再定全量。Llemma、DeepSeekMath 的经验都是配比错了，单篇质量再好也救不回来。</li>
+<li><strong>评估</strong>：便宜的代理评估先行——held-out 数学文本的 perplexity、base 模型 few-shot MATH/GSM8K、"教材续写"探针（给定义让模型补定理陈述）；小规模跑通了再放大。</li>
+</ol>
+<p><strong>后续（未定）</strong>：助手问选源、转换、验证、混合这四段里哪段最没把握、往那段深挖；用户未直接回答，随后只要求重印带阅读版链接（见下一条）。</p>
+<p><strong>问题（用户，15:00 PST）</strong>：重新打印上面这些，相应的文章给一个 GitHub 阅读版链接。</p>
+<p><strong>核心答案</strong>：重印六条，每条附链接，并说明 repo 里有阅读版的只有三篇（Vendi、SemDeDup、FineWeb），Llemma、DeepSeekMath、Rho-1 在 repo 里没有，给 arXiv 原文链接：</p>
+<ul>
+<li>FineWeb / RefinedWeb（最接近 FineWeb-Edu 的 repo 内阅读版）：<a href="https://papa-panda.github.io/post-training/ai-data/day-25-2023-fineweb-refinedweb/">Day 25 阅读版</a></li>
+<li>Rho-1（repo 里没有阅读版）：<a href="https://arxiv.org/abs/2404.07965">arXiv:2404.07965</a></li>
+<li>SemDeDup / D4：<a href="https://papa-panda.github.io/post-training/ai-data/day-24-2023-semdedup-d4/">Day 24 阅读版</a></li>
+<li>Vendi Score：<a href="https://papa-panda.github.io/post-training/ai-data/day-19-2023-vendi-score/">Day 19 阅读版</a></li>
+<li>Llemma（repo 里没有阅读版）：<a href="https://arxiv.org/abs/2310.10631">arXiv:2310.10631</a></li>
+<li>DeepSeekMath（repo 里没有阅读版）：<a href="https://arxiv.org/abs/2402.03300">arXiv:2402.03300</a></li>
+</ul>
+<p><strong>关联</strong>：Day 19 Vendi Score、Day 24 SemDeDup / D4、Day 25 FineWeb / RefinedWeb；repo 外：Rho-1（arXiv:2404.07965）、Llemma（arXiv:2310.10631）、DeepSeekMath（arXiv:2402.03300）。</p></section>
   <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/ai-data/README.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
 </div>
 <script>
