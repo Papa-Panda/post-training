@@ -105,13 +105,13 @@ pre code{background:none;padding:0;color:inherit}
 <div class="progress" id="progress"></div>
 <div class="wrap">
   <header class="hero">
-    <span class="kicker">ai-data · Day 9</span>
+    <span class="kicker">ai-data · Day 09</span>
     <h1>Paper 模板</h1>
     <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
   </header>
   <details class="toc" open>
     <summary>目录（点击跳转）</summary>
-    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">和之前工作的关系</a><a href="#sec-4">为什么今天读它</a><a href="#sec-5">3 问回顾（Day 9 原题）</a><a href="#sec-6">核心（待填，今晚产出）</a><a href="#sec-7">可迁移</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">原文金句</a><a href="#sec-10">参考</a><a href="#sec-11">第二轮复习（2026-09-09）</a></nav>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">和之前工作的关系</a><a href="#sec-4">为什么今天读它</a><a href="#sec-5">3 问回顾（Day 9 原题）</a><a href="#sec-6">问答补充（2026-09-09）</a><a href="#sec-7">核心（待填，今晚产出）</a><a href="#sec-8">可迁移</a><a href="#sec-9">疑问 / 下一步</a><a href="#sec-10">原文金句</a><a href="#sec-11">参考</a><a href="#sec-12">第二轮复习（2026-09-09）</a></nav>
   </details>
   <section class="sec" id="sec-0">
 <blockquote class="pq">
@@ -153,7 +153,21 @@ pre code{background:none;padding:0;color:inherit}
 <li>对比 Day 7 Llama 3 405B(15.6T) 和 Day 8 DeepSeek-V3 671B MoE(14.8T code 30%+ FIM 10%)，Qwen2.5 72B 用 18T 就超 Llama-3-405B-Instruct，三家的 code 占比 / 合成策略 / 多语配比 / 评测差异如何解释参效比差异？若你把 50 万合成池按 Qwen 配方做 repo 级 packing + 长上下文合成，会比 Llama 3 annealing 更省还是更贵？Infra 视角：Bloom + MinHash vs 弱模型 scorer，哪个是 18T 瓶颈？</li>
 </ol>
 </section>
-<section class="sec" id="sec-6"><h2><span class="n">6</span>核心（待填，今晚产出）</h2><div class="viz viz-flow flow"><div class="fnode">来源</div><div class="farrow">→</div><div class="fnode">清洗</div><div class="farrow">→</div><div class="fnode">合成</div><div class="farrow">→</div><div class="fnode">配比</div><div class="farrow">→</div><div class="fnode">训练</div></div>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>问答补充（2026-09-09）</h2>
+<p><strong>评估器三臂实验与"自我参照"RM 的系统性跑偏（跨 Day07 / Day09 / Day04）</strong></p>
+<p><strong>问题（用户，10:32 PDT）</strong>：Llama 3：评估器=下游分数（外部锚点）；Qwen2.5：评估器=模型自己的偏好（自我参照）；LESS：评估器=目标梯度（任务参照）。这个实验很好设计啊——用评估器筛选数据然后跑训练、看 eval 提升多少。在什么条件下"自我参照"的 RM 会系统性跑偏？validation eval dataset 完全正交、评估器太弱、gradient 用的模型太弱，都有可能系统性跑偏。</p>
+<p><strong>核心答案</strong>：三臂共享同一个候选池、同一个 50k 预算，各自用评估器做分配决策，然后在同一个小 proxy 上训、同一套 held-out 评测上看 delta。但"好设计"的魔鬼在：<strong>ground truth 的定义会不会让某条臂不战而胜</strong>。裁判用 proxy 训完看 HumanEval 涨多少 → Llama 3 那条臂（annealing 本来就是直接测 HumanEval delta）带答案进考场；裁判用人工偏好 → RM 臂天然占优。公平设计必须声明：裁判和三条臂的参照系都不重合——比如裁判是"全新任务簇上的 few-shot 泛化"，三臂只在旧任务上做决策；比的是"便宜信号的外推能力"而非"谁离裁判更近"。另有关键约束：验证用的训练必须是 <strong>proxy 级</strong>（小模型、少 token），否则为验证"便宜评估器"付了"昂贵训练"的全款，实验本身失去意义。</p>
+<p>跑偏情形（记真实目标为 $R^*$ ，不可直接观测；RM 为 $R_\theta$ ；RM 训练数据为 $D_{RM}$ ）：</p>
+<ol>
+<li><strong>eval 与训练目标正交</strong>： $R_\theta$ 只在 $D_{RM}$ 的支撑集 $\mathrm{supp}(D_{RM})$ 上被训练去逼近 $R^*$ ；正交的 eval 维度落在支撑集之外，RM 打分是纯外推——跑偏是数学上<strong>预期内</strong>的。纠正方向不是"换更强的 RM"，而是把正交维度的数据补进 $D_{RM}$ ，扩大支撑集。</li>
+<li><strong>评估器太弱</strong>：逼近误差里的 bias 项，不是 variance。弱 RM 表达能力不够，学不会真正的 $R^*$ （比如 1B 的 RM 验证不了数学推理链），于是锁死在<strong>伪相关特征</strong>上：长度、格式、语气的自信程度。这就是 Goodhart 在这里的形态——"当一个有偏的度量变成目标，偏差会被系统性放大"。与情形一的区别：情形一是"没见过"，情形二是"见过但学不会，只好学歪的"。</li>
+<li><strong>梯度来自太弱的模型（LESS 那条臂的版本）</strong>：LESS 的 score 本质是 $\cos(\Gamma(z), \bar{\Gamma}_{tgt})$ ，其中 $\Gamma$ 是 Adam 感知的投影梯度特征。influence 理论的一阶近似只在 $\theta$ 的局部成立——弱模型的梯度是在<strong>错误的切空间</strong>里算的影响力：弱模型还没学会的特征方向，在它的梯度里根本不存在，所以它选出的数据是对"弱模型有用"的数据，不是对最终强模型有用的数据。形式化地说： $\nabla_\theta \ell$ 在 $\theta_{weak}$ 和 $\theta_{strong}$ 处指向不同的函数空间方向，cosine 相似度量的参照系整个错了。</li>
+<li><strong>闭环迭代放大</strong>（Qwen 飞轮里最危险的）：RM 选数据 → 新模型在 RM 高分区里采样 → 下一轮 RM 的训练数据分布向高分区收缩 → RM 的支撑集越来越窄 → 打分越来越自信、越来越偏。这和 model collapse 是同一数学结构（在自己输出上迭代训练），只是发生在"偏好"维度而非"文本"维度。</li>
+</ol>
+<p><strong>刹车条件（可执行，不用"人工抽检"糊弄）</strong>：每轮记录 $\Delta R_\theta$ （RM 自评分数变化）和 $\Delta A$ （Llama 3 式外部锚点指标变化，RM 永远见不到、也永远不参与选择）。触发条件：<strong>连续两轮 $\mathrm{sign}(\Delta R_\theta) \neq \mathrm{sign}(\Delta A)$ ** ，或在 fresh 样本上 $\mathrm{corr}(R_\theta, A)$ 跌破阈值（比如 0.3）。触发后不停训，而是取"RM 打分高但锚点指标差"的分歧 slice——这是信息量最大的 slice，主动学习里最值得标注的部分——重新人工标注，刷新 $D_{RM}$ ，再开下一轮。这正是 Qwen §4.2 把"白盒信号能评的"切去 offline 的深层原因：</strong>白盒信号就是给自举飞轮配的外部锚点**。</p>
+<p><strong>关联</strong>：Day 07 Llama 3（annealing 下游分数评估）、Day 09 Qwen2.5（§4.2 白盒/黑盒分诊、多轮 RS+DPO 飞轮）、Day 04 LESS（目标梯度选择）。</p>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>核心（待填，今晚产出）</h2><div class="viz viz-flow flow"><div class="fnode">来源</div><div class="farrow">→</div><div class="fnode">清洗</div><div class="farrow">→</div><div class="fnode">合成</div><div class="farrow">→</div><div class="fnode">配比</div><div class="farrow">→</div><div class="fnode">训练</div></div>
 <ol>
 <li><strong>Motivation</strong>: </li>
 <li><strong>Data Pipeline</strong>: 来源 → 清洗 → 合成 → 配比 → 训练</li>
@@ -161,17 +175,17 @@ pre code{background:none;padding:0;color:inherit}
 <li><strong>Results</strong>:</li>
 </ol>
 </section>
-<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移</h2>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>可迁移</h2>
 <ul>
 <li>对你现在 coding data 工作的 1-2 个直接可试的点：</li>
 <li>Infra 视角：</li>
 </ul>
 </section>
-<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<section class="sec" id="sec-9"><h2><span class="n">9</span>疑问 / 下一步</h2>
 </section>
-<section class="sec" id="sec-9"><h2><span class="n">9</span>原文金句</h2>
+<section class="sec" id="sec-10"><h2><span class="n">10</span>原文金句</h2>
 </section>
-<section class="sec" id="sec-10"><h2><span class="n">10</span>参考</h2>
+<section class="sec" id="sec-11"><h2><span class="n">11</span>参考</h2>
 <ul>
 <li>Qwen2.5 Main: https://arxiv.org/abs/2412.15115</li>
 <li>Qwen2.5-Coder: https://arxiv.org/abs/2409.12186</li>
@@ -179,7 +193,7 @@ pre code{background:none;padding:0;color:inherit}
 </ul>
 <hr />
 </section>
-<section class="sec" id="sec-11"><h2><span class="n">11</span>第二轮复习（2026-09-09）</h2>
+<section class="sec" id="sec-12"><h2><span class="n">12</span>第二轮复习（2026-09-09）</h2>
 <blockquote class="pq">
 <p>本轮已对照三篇论文原文逐项核对初读 NOTES：主报告 arXiv 2412.15115 v1（§1/§3/§4/§5）、Coder 报告 2409.12186（§1/§3）、Math 报告 2409.12122（abstract/§1–§3）。发现三处把"推断/夸大/张冠李戴"写成"论文事实"的偏差，已在 §4 开头明示纠正；另发现初读"3 问回顾"的前提继承了 Day08 已收回的数字，已在上文加注。</p>
 </blockquote>

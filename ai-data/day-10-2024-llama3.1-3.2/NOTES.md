@@ -95,6 +95,25 @@ Llama 3 已用 15.6T 训到 405B，3.1/3.2 不再加 pretrain tokens量级，而
 
 机制（转述，非论文原话）：向下蒸馏成立因 teacher 分布有 student 没有的信息（净流入）；405B 自采样分布即自身已表示的分布，信息净流入为零，且自身系统性错误模式会被当示范强化——即 "can even degrade" 的来源。注意论文措辞是 "initial experiments revealed"，是作为引入 execution feedback 的动机，不是一次大规模消融。图谱位置："自举有规模上限"在工业论文中的最早书面证据。
 
+## 问答补充（2026-09-10）
+
+**思考题 (b)：tool use vs 数学推理的路线分野 + 仓库级 agent 三路分诊（跨 Day10 / Day13 / Day15 / Day29）**
+
+**问题（用户，11:20 PDT）**：b1/ tool use 不需要强推理，匹配比较多；b2/ 三路分诊不知道，你讲讲。
+
+**核心答案**：
+
+**b1 的机制翻译**：GRPO 的组相对优势 $\hat A_i = \frac{r_i - \text{mean}(\mathbf r)}{\text{std}(\mathbf r)}$ 能提供学习信号，当且仅当 $\text{std}(\mathbf r)$ 显著大于 0——组内得有方差。全对/全错则 $\hat A_i = 0/0$ ，无梯度方向（这就是 R1 系按难度过滤 prompt、只留"将信将疑"中间地带的原因）。tool use 的行为空间小（意图→API 签名映射 + slot filling）， $K\in[10,30]$ 的 offline 采样基本枚举完候选，execution 一跑对错立分，方差天然存在——**它的学习信号不需要在线探索来制造**，所以 Llama 纯 offline 成立。数学推理链长，正确 trajectory 在当前策略下是稀有事件，offline 采 $G$ 条大概率全错 → $\text{std}(\mathbf r)\approx 0$ → GRPO 断粮；online RL 的作用是让策略在训练中自己动起来，把 group 分布推回可学习区。§4.3.1 "405B 自举失效"是同一机制的 offline 版证据：采样分布锁死在生成器能力内、无外部信息注入；打破它需要外部真值（tool use 的 execution）或让 reward 在线带策略发现超典型采样更好的 trajectory（数学）。
+
+**b2 三路分诊**（每路只写准入/退出，不写固定配比）：
+
+- **Route A 纯 offline（SFT+RS+DPO）**：准入 = 短程行为 + 候选空间小到 offline $K$ 采样可覆盖 + 信号可白盒验证（tool-call JSON 格式、单函数生成、复现脚本模板）。退出 = 连续两轮边际增益 < 1pt 或 RS 良品率 > 90%。
+- **Route B offline DPO → online GRPO**：准入 = 中程任务（5–20 步）+ 可验证 outcome + pilot 显示已进 basin（非零成功率）但 offline 增益见顶（debug 小循环；reward 按测试翻转数，中间里程碑稠密化）。退出 = 组内 $\text{std}(\mathbf r)\to 0$ 或边际增益 < 阈值；成功率长期为 0 则**退回** Route A 补 SFT。
+- **Route C 极小冷启动 + 纯 RL**：准入 = 长程（50+ 步）+ 稀疏 outcome reward + 需超越示范分布的探索（完整 SWE-bench 任务）；冷启动只给格式（约 10k trajectories），不给"怎么做对"的示范。退出 = 同 Route B 的方差/边际准则；连续 $N$ 轮零增长先查 reward 稀疏度（加白盒里程碑），不加 SFT。
+- **为什么"固定量 SFT + 一轮 RL"两头不靠**：对 Route A 的任务 RL 纯属加戏；对 Route C 的任务固定量 SFT（如 100k）最可能落入"够杀死熵、不够覆盖行为"的死亡谷假说区间（熵被压低锁死探索），一轮 RL 又不够推出 frontier。根本错误是把 SFT/RL 当可加配料，而它们是有依赖的阶段（同 (a)② 的依赖图）；真正的控制变量是 basin 距离，即 (a)③ 的控制器（ $p_{\text{SFT}}$ 、 $q_{\text{DPO}}$ 、pilot 成功率）。
+
+**关联**：Day 10（§4.3.1 自举失效）、Day 13（DPO-Gap）、Day 15（R1 纯 RL）、Day 29（SWE-Gym 仓库级环境）。
+
 ## 核心（待填，今晚产出）
 1. **Motivation**: 为什么不在15T上再堆tokens，而要做后训练增量/小模型化/多模态？405B边际收益已低，产品化需求（多语、长上下文、tool use、端侧、vision）倒逼。
 2. **Data Pipeline**: 来源 → 复用Llama3 15.6T (Dec 2023 cutoff) → 1B/3B额外9T logits distillation pretrain → 清洗 → 后训练6轮：SFT (人工+合成（2026-09-10 注：“5.5M+”在原文中无出处，见第二轮复习 §4），coding/math/reasoning/long/multilingual/safety/tool) → RS (RM打分选top) → DPO (preference pair人工+合成) → iterative loop；Vision 11B/90B额外image-text 6B (?) cross-attention adapter；Safety/PII再筛。

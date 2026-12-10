@@ -111,7 +111,7 @@ pre code{background:none;padding:0;color:inherit}
   </header>
   <details class="toc" open>
     <summary>目录（点击跳转）</summary>
-    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">和之前工作的关系</a><a href="#sec-4">为什么今天读它</a><a href="#sec-5">今天的 3 问</a><a href="#sec-6">问答补充（2026-11-03）</a><a href="#sec-7">问答补充（2026-11-07）</a><a href="#sec-8">核心</a><a href="#sec-9">可迁移</a><a href="#sec-10">疑问 / 下一步</a><a href="#sec-11">原文金句 (1-2句)</a><a href="#sec-12">今晚产出</a><a href="#sec-13">第二轮复习（2026-09-24）</a></nav>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">和之前工作的关系</a><a href="#sec-4">为什么今天读它</a><a href="#sec-5">今天的 3 问</a><a href="#sec-6">问答补充（2026-11-03）</a><a href="#sec-7">问答补充（2026-11-07）</a><a href="#sec-8">问答补充（2026-11-07）</a><a href="#sec-9">核心</a><a href="#sec-10">可迁移</a><a href="#sec-11">疑问 / 下一步</a><a href="#sec-12">原文金句 (1-2句)</a><a href="#sec-13">今晚产出</a><a href="#sec-14">第二轮复习（2026-09-24）</a></nav>
   </details>
   <section class="sec" id="sec-0">
 <blockquote class="pq">
@@ -181,7 +181,45 @@ pre code{background:none;padding:0;color:inherit}
 <p><strong>出处</strong>：SemDeDup 本身是 Abbas et al. 2023 的工作；D4 的贡献是「先去重再重聚类」这个串联顺序。</p>
 <p><strong>关联</strong>：Day24 D4；对照 Day19 Vendi Score（度量）与 Day30 防污染（同一套 embedding 近邻机器）。</p>
 </section>
-<section class="sec" id="sec-8"><h2><span class="n">8</span>核心</h2><div class="viz viz-flow flow"><div class="fnode">待读后填写] 文档表示</div><div class="farrow">→</div><div class="fnode">聚类/近邻</div><div class="farrow">→</div><div class="fnode">语义近重复删除</div><div class="farrow">→</div><div class="fnode">原型式多样化剪枝</div><div class="farrow">→</div><div class="fnode">数据规模与覆盖审计</div><div class="farrow">→</div><div class="fnode">进入预训练</div></div>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>问答补充（2026-11-07）</h2>
+<p><strong>trajectory embedding：repo 里有没有、找哪 4 篇、Prismatic Synthesis / G-Vendi（跨 Day03 / Day04 / Day17–19 / Day24 / Day28–29）</strong></p>
+<p><strong>问题（用户，13:20 PST）</strong>：我的这个 repo 中有没有对 trajectory or trace 做 embedding 的？</p>
+<p><strong>核心答案</strong>：查过了——没有。trajectory / trace 出现的地方不少，但都不是 embedding：</p>
+<ul>
+<li><strong>Day 29 SWE-Gym</strong>：trajectory 是数据本身，schema 是 <code>{issue, repo_snapshot, environment, tests, trajectory, outcome}</code>，靠单元测试结果筛轨迹，不做向量化。</li>
+<li><strong>Day 03 TracIn</strong>：这里的 trajectory 是训练轨迹（优化路径），影响力是沿 checkpoint 的梯度点积记账，不是把轨迹嵌成向量。</li>
+<li><strong>Day 04 LESS</strong>：最接近的一处——它用 execution trace 当梯度靶子，算的是 $\nabla_\theta L(\text{trace})$ 的低维投影（LoRA 梯度特征），嵌的是<strong>梯度</strong>，不是 trace 本身。</li>
+<li><strong>Day 17 LIMO / Day 18 s1</strong>：trace 指推理链（solution trace），只做质量 / 难度 / 多样性筛选，没向量化。</li>
+<li><strong>Day 24 D4 SemDeDup</strong>：嵌的是<strong>文档</strong>（OPT-125M 表示）做语义去重，不是轨迹。</li>
+</ul>
+<p>结论：如果要找的是「trajectory embedding」这个技术（比如把 agent rollout 嵌成向量做聚类、去重、检索），这 30 篇里没有现成的。</p>
+<p><strong>问题（用户，15:36 PST）</strong>：可以，先找找（trajectory embedding 方向的论文）。</p>
+<p><strong>核心答案</strong>：最对口的 4 篇，按和这条线的贴合度排：</p>
+<ol>
+<li><strong>Divergent Paths: Learning an Outcome-Predictive Representation of LLM Agent Trajectories</strong>（Gill et al., 2026-10）：最直接的一篇——把 agent 的 action–observation 序列嵌进共享空间，成功和失败的 rollout 在里面是分得开的（held-out outcome 预测最高 0.95 AUROC）。基于此做了 Precog-RM，一个 few-shot 元学习判别器，接到 GRPO 控制器上能省 47.3% 训练 FLOPs。直接接 Day 28/29 那条 agent 轨迹数据线。https://arxiv.org/abs/2610.19614</li>
+<li><strong>RL Squeezes, SFT Expands: A Comparative Study of Reasoning LLMs</strong>（Matsutani &amp; Kojima, 2025-09）：轨迹级聚类——把整条推理轨迹聚类去重后发现，RL 压缩错误轨迹、SFT 扩张正确轨迹；步级再把句子嵌成向量建推理图。接 Day 17/18（LIMO / s1 的推理链筛选）那条线。https://arxiv.org/abs/2509.21128</li>
+<li><strong>BREW: Bootstrapping expeRientially-learned Environmental knoWledge</strong>（COLM 2026）：把 agent 轨迹蒸馏成可检索的 recipe 知识库；里面的概念先用 LLM 生成 contextual embedding 再语义聚类去重——轨迹 → 概念 embedding → 去重这条链，和 Day 24 D4 的去重思路是同类操作，只是对象从文档换成了轨迹里提炼的概念。https://arxiv.org/abs/2511.20297</li>
+<li><strong>SkillSynth: Toward Scalable Terminal Task Synthesis via Skill Graphs</strong>（2026-04）：终端 agent 的轨迹多样性分析——用 embedding 模型把轨迹里抽出的 scenario/skill 嵌成向量，聚类去重后算 unique 覆盖，直接是「轨迹 embedding + 聚类去重 + 多样性度量」三件套。https://arxiv.org/abs/2604.25727</li>
+</ol>
+<p><strong>后续（未定）</strong>：助手问先精读哪一篇（第 1 篇和 Day 29 SWE-Gym 的轨迹数据最咬合，第 2 篇和 Day 17/18 的推理链最咬合）；用户尚未回复。</p>
+<p><strong>问题（用户，15:37 PST）</strong>：https://proceedings.neurips.cc/paper_files/paper/2025/hash/82a34882f560db982d1257b5af461605-Abstract-Conference.html 这个呢？</p>
+<p><strong>核心答案</strong>：这篇不是 trajectory embedding，但和这条线咬合得比上面 4 篇还深，值得认真看。</p>
+<p><strong>Prismatic Synthesis: Gradient-based Data Diversification Boosts Generalization in LLM Reasoning</strong>（NeurIPS 2025）。核心是两件东西：</p>
+<ul>
+<li><strong>G-Vendi</strong>：把 Day 19 Vendi Score 的多样性度量从 embedding / 特征空间搬到了<strong>梯度空间</strong>——用模型诱导的 loss 梯度的熵来量多样性。在 300+ 次受控训练 run 上，G-Vendi 和 OOD 泛化性能的 Spearman 相关约 0.9，比 n-gram / embedding 那些启发式多样性指标都强，还能扩展到百万级样本。</li>
+<li><strong>Prismatic Synthesis</strong>：基于这个度量做合成数据——专门往梯度空间里代表性不足的区域生成新数据。结果是 PrismMath-7B（从 32B 蒸馏、无人工验证）在 7 个难数学基准里 6 个打赢 R1-Distill-Qwen-7B。</li>
+</ul>
+<p>为什么和已有线咬合：</p>
+<ul>
+<li><strong>Day 19 Vendi</strong>：G-Vendi 就是它的直接后继，同一套熵度量、换了个空间。</li>
+<li><strong>Day 04 LESS</strong>：LESS 用梯度选数据，G-Vendi 用梯度量多样性——「梯度即表示」这个家族的两面。</li>
+<li><strong>Day 24 D4</strong>：D4 笔记里留的欠账——D4 的 diversification 从没用任何多样性标量量过自己。G-Vendi 正好是补这块的尺子。</li>
+<li><strong>合成数据线（Day 21–23、27）</strong>：Prismatic Synthesis 是「往梯度空间的空洞里生成」的合成策略，和 Evol-Instruct 那种改指令的思路正交。</li>
+</ul>
+<p>一句话结论：要找 trajectory embedding 的话这篇不算；但要补「多样性度量」这条主线的话，这篇是目前最该读的。<strong>后续（未定）</strong>：助手问要不要给它做一篇精读笔记；用户尚未回复。</p>
+<p><strong>关联</strong>：Day 03 TracIn、Day 04 LESS、Day 17 LIMO、Day 18 s1、Day 19 Vendi Score、Day 24 D4 / SemDeDup、Day 28 Open-Reasoner-Zero、Day 29 SWE-Gym；候选精读：Divergent Paths、RL Squeezes / SFT Expands、BREW、SkillSynth、Prismatic Synthesis / G-Vendi。</p>
+</section>
+<section class="sec" id="sec-9"><h2><span class="n">9</span>核心</h2><div class="viz viz-flow flow"><div class="fnode">待读后填写] 文档表示</div><div class="farrow">→</div><div class="fnode">聚类/近邻</div><div class="farrow">→</div><div class="fnode">语义近重复删除</div><div class="farrow">→</div><div class="fnode">原型式多样化剪枝</div><div class="farrow">→</div><div class="fnode">数据规模与覆盖审计</div><div class="farrow">→</div><div class="fnode">进入预训练</div></div>
 <ol>
 <li><strong>Motivation</strong>: [待读后填写] 大规模预训练语料中的重复与高密度主题如何浪费计算、放大记忆，并挤压长尾覆盖？</li>
 <li><strong>Data Pipeline</strong>: [待读后填写] 文档表示 → 聚类/近邻 → 语义近重复删除 → 原型式多样化剪枝 → 数据规模与覆盖审计 → 进入预训练。</li>
@@ -189,23 +227,23 @@ pre code{background:none;padding:0;color:inherit}
 <li><strong>Results</strong>: [待读后填写] 只记录数据压缩率、重复率/多样性变化、token/compute 节省和 downstream 对照，不展开 optimizer 等算法细节。</li>
 </ol>
 </section>
-<section class="sec" id="sec-9"><h2><span class="n">9</span>可迁移</h2>
+<section class="sec" id="sec-10"><h2><span class="n">10</span>可迁移</h2>
 <ul>
 <li>对你现在 coding data 工作的 1-2 个直接可试的点：[待读后填写]</li>
 <li>Infra 视角：可扩展性 / 成本 / 评测自动化的启发：[待读后填写]</li>
 </ul>
 </section>
-<section class="sec" id="sec-10"><h2><span class="n">10</span>疑问 / 下一步</h2>
+<section class="sec" id="sec-11"><h2><span class="n">11</span>疑问 / 下一步</h2>
 <ul>
 <li>没看懂的 / 想深挖的 1 个问题：[待读后填写]</li>
 </ul>
 </section>
-<section class="sec" id="sec-11"><h2><span class="n">11</span>原文金句 (1-2句)</h2>
+<section class="sec" id="sec-12"><h2><span class="n">12</span>原文金句 (1-2句)</h2>
 <blockquote class="pq">
 <p>[阅读后补原文，勿凭记忆引用]</p>
 </blockquote>
 </section>
-<section class="sec" id="sec-12"><h2><span class="n">12</span>今晚产出</h2>
+<section class="sec" id="sec-13"><h2><span class="n">13</span>今晚产出</h2>
 <ul>
 <li>按模板补齐 Data Pipeline / Key Tricks / Results / 可迁移</li>
 <li>保留并完善「和之前工作的关系」小节</li>
@@ -215,7 +253,7 @@ pre code{background:none;padding:0;color:inherit}
 <p>自动化：reading-log 已追加 / commit 由本次自动化推送 / ai data sheet 由本次自动化同步</p>
 </blockquote>
 </section>
-<section class="sec" id="sec-13"><h2><span class="n">13</span>第二轮复习（2026-09-24）</h2>
+<section class="sec" id="sec-14"><h2><span class="n">14</span>第二轮复习（2026-09-24）</h2>
 <h3>元信息修正</h3>
 <ul>
 <li>D4 全称是 <strong>Document De-Duplication and Diversification</strong>（Tirumala et al. / Meta AI，arXiv 2308.12284，2023-08-23），不是 data-diet 式的四个 D。</li>

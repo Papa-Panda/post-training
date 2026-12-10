@@ -33,6 +33,31 @@ SWE-Gym 从 11 个开源 Python 仓库整理 2,438 个真实 issue 任务，为�
 
 相关讨论（Gemini网页版，2026-10-15）：https://gemini.google.com/app/bc6e3cbf805f2fa3
 
+## 问答补充（2026-09-09）
+
+**仓库级 agent：Qwen 式还是 R1 式？（跨 Day09 / Day15 / Day29）**
+
+**问题（用户，11:23 PDT）**：对自己的 coding 数据工作：如果目标是"仓库级 agent 能力"（SWE-bench 类），选 Qwen 式还是 R1 式？啥叫仓库级 agent？如果是说出厂就有推理能力，当然是 R1。
+
+**核心答案**：
+
+**定义**：仓库级 agent 和 HumanEval 那种"给函数签名、补全函数体"完全不是一个物种。仓库级 = 以**整个代码仓库为环境**的任务：输入是一个真实的 GitHub issue（"点击 X 按钮报 500 错误"），agent 要自己读仓库结构、定位相关文件、写复现脚本、改多处代码、跑测试套件、根据报错迭代——几十到上百步的工具调用（读文件、跑 shell、跑测试），最后用仓库自带的测试集判定：FAIL_TO_PASS 测例变绿且 PASS_TO_PASS 没变红。SWE-bench 就是这个范式的标准考场。
+
+**拆解**：仓库级 agent = **推理引擎 + 长程行为**，而这两半要的数据不一样。
+
+- **推理那半，确实选 R1 式。** 仓库级任务有白盒 outcome reward（测试集通过/不通过），这是 R1 范式的直接平移：outcome 可验证 → 小冷启动 + RL，SFT 只给最小剂量固定格式。
+- **但行为那半，纯 R1 走不动，原因叫 credit assignment。** 数学题的 trajectory 是几百 token，batch 里总有一定比例做对，reward 不至于全零；仓库级任务的 trajectory 是 50~100 步工具调用，cold policy 的成功率接近零——RL 拿到的全是零信号，学不动。所以必须先有一步 Qwen 式的 dense 信号：**在 expert agent trajectories 上做小量 SFT（behavior cloning）**，教工具调用格式、ReAct 循环、"先复现再修"的仓库导航规范。这正是 SFT 把策略"搬进 basin"——只不过这里的 basin 是"能跑出非零成功率的 agent 行为空间"。
+
+**三段管线**（正好对应 Qwen §4.2 的分诊哲学）：
+
+1. **SFT（小，约 10k 条 expert trajectory）**：只教格式——工具调用语法、多轮观察-行动循环、长上下文里不丢 issue 描述（这是 Qwen SFT 九轴里 long-gen 那条轴的活）。
+2. **RL（主干，R1 式）**：容器化仓库环境里 rollout，outcome reward = 测试集翻转，GRPO 每 issue 采多条 trajectory。
+3. **把稀疏 reward 变稠（仓库级特有的）**：中间可验证里程碑当 process reward——复现脚本跑通、单个 FAIL_TO_PASS 翻绿，都给分。这是"白盒信号能评的走白盒"那句话在长程任务上的实例化。
+
+一句话：选 R1 式当主干，但"仓库级"这个定语强制你在 R1 前面加一段 Qwen 式的前置——不是因为推理需要 SFT，而是因为 **100 步的稀疏奖励下，RL 需要 SFT 先把它送进 reward 非零的区域**。
+
+**关联**：Day 09 Qwen2.5（§4.2 分诊、SFT 九轴）、Day 15 DeepSeek-R1（纯 RL）、Day 29 SWE-Gym（仓库级可执行环境与 agent 轨迹数据）。
+
 ## 核心
 1. **Motivation**: 静态 coding 数据缺少真实仓库上下文、依赖环境和可执行验证，无法直接支持仓库级软件工程 agent 的训练数据闭环。
 2. **Data Pipeline**: GitHub 真实 issue / 代码库 → 固定仓库状态与依赖 → 封装可执行 runtime → 配套 unit tests → agent rollout → 按测试结果形成可验证轨迹数据。

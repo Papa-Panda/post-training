@@ -111,7 +111,7 @@ pre code{background:none;padding:0;color:inherit}
   </header>
   <details class="toc" open>
     <summary>目录（点击跳转）</summary>
-    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">和之前工作的关系</a><a href="#sec-4">为什么今天读它</a><a href="#sec-5">今天的 3 问</a><a href="#sec-6">核心</a><a href="#sec-7">可迁移</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">原文金句 (1-2句)</a></nav>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">和之前工作的关系</a><a href="#sec-4">为什么今天读它</a><a href="#sec-5">今天的 3 问</a><a href="#sec-6">问答补充（2026-09-09）</a><a href="#sec-7">核心</a><a href="#sec-8">可迁移</a><a href="#sec-9">疑问 / 下一步</a><a href="#sec-10">原文金句 (1-2句)</a></nav>
   </details>
   <section class="sec" id="sec-0">
 <blockquote class="pq">
@@ -147,7 +147,26 @@ pre code{background:none;padding:0;color:inherit}
 </ol>
 <p>相关讨论（Gemini网页版，2026-10-15）：https://gemini.google.com/app/bc6e3cbf805f2fa3</p>
 </section>
-<section class="sec" id="sec-6"><h2><span class="n">6</span>核心</h2><div class="viz viz-flow flow"><div class="fnode">GitHub 真实 issue / 代码库</div><div class="farrow">→</div><div class="fnode">固定仓库状态与依赖</div><div class="farrow">→</div><div class="fnode">封装可执行 runtime</div><div class="farrow">→</div><div class="fnode">配套 unit tests</div><div class="farrow">→</div><div class="fnode">agent rollout</div><div class="farrow">→</div><div class="fnode">按测试结果形成可验证轨迹数据</div></div>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>问答补充（2026-09-09）</h2>
+<p><strong>仓库级 agent：Qwen 式还是 R1 式？（跨 Day09 / Day15 / Day29）</strong></p>
+<p><strong>问题（用户，11:23 PDT）</strong>：对自己的 coding 数据工作：如果目标是"仓库级 agent 能力"（SWE-bench 类），选 Qwen 式还是 R1 式？啥叫仓库级 agent？如果是说出厂就有推理能力，当然是 R1。</p>
+<p><strong>核心答案</strong>：</p>
+<p><strong>定义</strong>：仓库级 agent 和 HumanEval 那种"给函数签名、补全函数体"完全不是一个物种。仓库级 = 以<strong>整个代码仓库为环境</strong>的任务：输入是一个真实的 GitHub issue（"点击 X 按钮报 500 错误"），agent 要自己读仓库结构、定位相关文件、写复现脚本、改多处代码、跑测试套件、根据报错迭代——几十到上百步的工具调用（读文件、跑 shell、跑测试），最后用仓库自带的测试集判定：FAIL_TO_PASS 测例变绿且 PASS_TO_PASS 没变红。SWE-bench 就是这个范式的标准考场。</p>
+<p><strong>拆解</strong>：仓库级 agent = <strong>推理引擎 + 长程行为</strong>，而这两半要的数据不一样。</p>
+<ul>
+<li><strong>推理那半，确实选 R1 式。</strong> 仓库级任务有白盒 outcome reward（测试集通过/不通过），这是 R1 范式的直接平移：outcome 可验证 → 小冷启动 + RL，SFT 只给最小剂量固定格式。</li>
+<li><strong>但行为那半，纯 R1 走不动，原因叫 credit assignment。</strong> 数学题的 trajectory 是几百 token，batch 里总有一定比例做对，reward 不至于全零；仓库级任务的 trajectory 是 50~100 步工具调用，cold policy 的成功率接近零——RL 拿到的全是零信号，学不动。所以必须先有一步 Qwen 式的 dense 信号：<strong>在 expert agent trajectories 上做小量 SFT（behavior cloning）</strong>，教工具调用格式、ReAct 循环、"先复现再修"的仓库导航规范。这正是 SFT 把策略"搬进 basin"——只不过这里的 basin 是"能跑出非零成功率的 agent 行为空间"。</li>
+</ul>
+<p><strong>三段管线</strong>（正好对应 Qwen §4.2 的分诊哲学）：</p>
+<ol>
+<li><strong>SFT（小，约 10k 条 expert trajectory）</strong>：只教格式——工具调用语法、多轮观察-行动循环、长上下文里不丢 issue 描述（这是 Qwen SFT 九轴里 long-gen 那条轴的活）。</li>
+<li><strong>RL（主干，R1 式）</strong>：容器化仓库环境里 rollout，outcome reward = 测试集翻转，GRPO 每 issue 采多条 trajectory。</li>
+<li><strong>把稀疏 reward 变稠（仓库级特有的）</strong>：中间可验证里程碑当 process reward——复现脚本跑通、单个 FAIL_TO_PASS 翻绿，都给分。这是"白盒信号能评的走白盒"那句话在长程任务上的实例化。</li>
+</ol>
+<p>一句话：选 R1 式当主干，但"仓库级"这个定语强制你在 R1 前面加一段 Qwen 式的前置——不是因为推理需要 SFT，而是因为 <strong>100 步的稀疏奖励下，RL 需要 SFT 先把它送进 reward 非零的区域</strong>。</p>
+<p><strong>关联</strong>：Day 09 Qwen2.5（§4.2 分诊、SFT 九轴）、Day 15 DeepSeek-R1（纯 RL）、Day 29 SWE-Gym（仓库级可执行环境与 agent 轨迹数据）。</p>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>核心</h2><div class="viz viz-flow flow"><div class="fnode">GitHub 真实 issue / 代码库</div><div class="farrow">→</div><div class="fnode">固定仓库状态与依赖</div><div class="farrow">→</div><div class="fnode">封装可执行 runtime</div><div class="farrow">→</div><div class="fnode">配套 unit tests</div><div class="farrow">→</div><div class="fnode">agent rollout</div><div class="farrow">→</div><div class="fnode">按测试结果形成可验证轨迹数据</div></div>
 <ol>
 <li><strong>Motivation</strong>: 静态 coding 数据缺少真实仓库上下文、依赖环境和可执行验证，无法直接支持仓库级软件工程 agent 的训练数据闭环。</li>
 <li><strong>Data Pipeline</strong>: GitHub 真实 issue / 代码库 → 固定仓库状态与依赖 → 封装可执行 runtime → 配套 unit tests → agent rollout → 按测试结果形成可验证轨迹数据。</li>
@@ -155,18 +174,18 @@ pre code{background:none;padding:0;color:inherit}
 <li><strong>Results</strong>: 待读论文后核对数据规模、有效环境比例、轨迹数量与下游 resolve-rate 增益；算法细节不展开。</li>
 </ol>
 </section>
-<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移</h2>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>可迁移</h2>
 <ul>
 <li>对 coding data 工作：把数据 schema 从 <code>{prompt, answer}</code> 扩展为 <code>{issue, repo_snapshot, environment, tests, trajectory, outcome}</code>，并显式记录编译、运行、测试与基础设施失败类型。</li>
 <li>Infra 视角：关注环境构建成功率、冷启动成本、可复现率、测试 flakiness、sandbox 隔离、轨迹存储与 verifier 吞吐，而不是展开具体 RL 优化器。</li>
 </ul>
 </section>
-<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<section class="sec" id="sec-9"><h2><span class="n">9</span>疑问 / 下一步</h2>
 <ul>
 <li>如何做 train / eval 的仓库、时间与语义级去重，避免来自同一代码演化链的近重复 issue 造成 benchmark contamination？</li>
 </ul>
 </section>
-<section class="sec" id="sec-9"><h2><span class="n">9</span>原文金句 (1-2句)</h2>
+<section class="sec" id="sec-10"><h2><span class="n">10</span>原文金句 (1-2句)</h2>
 <blockquote class="pq">
 <p>We present SWE-Gym, the first environment for training real-world software engineering (SWE) agents.</p>
 <p>SWE-Gym contains 2,438 real-world Python task instances, each comprising a codebase with an executable runtime environment, unit tests, and a task specified in natural language.</p>

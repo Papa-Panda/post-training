@@ -111,7 +111,7 @@ pre code{background:none;padding:0;color:inherit}
   </header>
   <details class="toc" open>
     <summary>目录（点击跳转）</summary>
-    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">和之前工作的关系</a><a href="#sec-4">为什么今天读它</a><a href="#sec-5">今天的 3 问</a><a href="#sec-6">问答补充（2026-10-02）</a><a href="#sec-7">核心</a><a href="#sec-8">可迁移</a><a href="#sec-9">疑问 / 下一步</a><a href="#sec-10">原文金句 (1-2句)</a><a href="#sec-11">今晚产出</a></nav>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">和之前工作的关系</a><a href="#sec-4">为什么今天读它</a><a href="#sec-5">今天的 3 问</a><a href="#sec-6">问答补充（2026-10-02）</a><a href="#sec-7">问答补充（2026-11-22）</a><a href="#sec-8">核心</a><a href="#sec-9">可迁移</a><a href="#sec-10">疑问 / 下一步</a><a href="#sec-11">原文金句 (1-2句)</a><a href="#sec-12">今晚产出</a></nav>
   </details>
   <section class="sec" id="sec-0">
 <blockquote class="pq">
@@ -157,7 +157,33 @@ pre code{background:none;padding:0;color:inherit}
 <p><strong>Q3：迁移到 coding / SFT / RL data 的可审计闭环怎么建？</strong></p>
 <p>答：五件套：1）过滤器注册表：规则与分类器全部版本化，记录每级输入/输出量、保留率与被删样本快照，数据集内容寻址、可回滚。2）被删集审计：固定比例抽检被删集估计误杀率；coding 有执行真值，误杀率就是被删集中本可通过测试的题占比，这是任何分类器分数都给不了的信号。3）小规模 A/B 门：过滤器变更先 shadow 训练（小模型、小步数、固定评测集），指标不升即回滚，禁止凭分数好看直接全量。4）长尾保护：按难度与来源分层设保留配额——高分过滤器最容易系统性删掉难例、长解法和非模板化解法，这在网页语料里是特性，搬到 RL 题池就是事故；删除要求双信号（分类器低分且执行失败或规则命中），单信号只降权、不删除。5）上线后持续监控长度、来源、难度分布漂移，并定期重跑被删集回归。</p>
 </section>
-<section class="sec" id="sec-7"><h2><span class="n">7</span>核心</h2><div class="viz viz-flow flow"><div class="fnode">待读后填写] Common Crawl 获取</div><div class="farrow">→</div><div class="fnode">URL/语言/文本质量过滤</div><div class="farrow">→</div><div class="fnode">重复控制</div><div class="farrow">→</div><div class="fnode">数据混合与质量评测</div><div class="farrow">→</div><div class="fnode">发布数据集</div></div>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>问答补充（2026-11-22）</h2>
+<p><strong>mid-training 数学语料管线：SFT 语料生成论文总结 + 六处改进（跨 Day 19 / 24 / 25 等）</strong></p>
+<p><strong>问题（用户，11:53 PST）</strong>：总结下 SFT 语料生成的论文。</p>
+<p><strong>问题（用户，11:54 PST）</strong>：我现在在搞 mid-train 数学语料，不太确定我现在的做法是否能有别的改进。</p>
+<p><strong>核心答案</strong>：两问相隔 26 秒，助手合并一次回答。先对齐现状——把数学研究论文转成 textbook 式内容做 mid-training，合作方 Shuchao Bi，质量关五类 QA（SymPy、数值代入、模型交叉、Lean、故意放错测检出率）。六处可抠的方向：</p>
+<ol>
+<li><strong>选源</strong>：加教育价值分类器（FineWeb-Edu 思路，按定理密度、证明完整度、符号内容占比打分，只转高分区）；或用小模型跑 selective language modeling 式打分（Rho-1 思路），只保留对目标能力"可学"的部分。</li>
+<li><strong>转换</strong>：输出格式锁死成固定结构——定义 → 直觉 → 定理 → 证明梗概 → 例题 → 习题；定理和证明核心步骤尽量贴原文，只扩写解释性文字。</li>
+<li><strong>去重和去污染</strong>：同一条定理从不同论文转出来，n-gram 去重抓不住，语义去重（SemDeDup 那套，Day 24）才抓得住；去污染对着 GSM8K / MATH / AIME 做 n-gram + embedding 两层，别等训完才发现分数是漏的。</li>
+<li><strong>验证</strong>：五类 QA 再加两道——往返一致性（从生成的教材内容自动出习题，用独立模型解，答案对不上就把那段教材打回）；多样性尺子（整个语料算一个 Vendi 分数，Day 19，看覆盖是不是塌到几个热门方向上了）。</li>
+<li><strong>混合比</strong>：数学教材 : 通用数据的比例、退火阶段怎么收尾，先做小规模消融（30% / 50% / 70% 三档），用固定评测套件看曲线再定全量。Llemma、DeepSeekMath 的经验都是配比错了，单篇质量再好也救不回来。</li>
+<li><strong>评估</strong>：便宜的代理评估先行——held-out 数学文本的 perplexity、base 模型 few-shot MATH/GSM8K、"教材续写"探针（给定义让模型补定理陈述）；小规模跑通了再放大。</li>
+</ol>
+<p><strong>后续（未定）</strong>：助手问选源、转换、验证、混合这四段里哪段最没把握、往那段深挖；用户未直接回答，随后只要求重印带阅读版链接（见下一条）。</p>
+<p><strong>问题（用户，15:00 PST）</strong>：重新打印上面这些，相应的文章给一个 GitHub 阅读版链接。</p>
+<p><strong>核心答案</strong>：重印六条，每条附链接，并说明 repo 里有阅读版的只有三篇（Vendi、SemDeDup、FineWeb），Llemma、DeepSeekMath、Rho-1 在 repo 里没有，给 arXiv 原文链接：</p>
+<ul>
+<li>FineWeb / RefinedWeb（最接近 FineWeb-Edu 的 repo 内阅读版）：<a href="https://papa-panda.github.io/post-training/ai-data/day-25-2023-fineweb-refinedweb/">Day 25 阅读版</a></li>
+<li>Rho-1（repo 里没有阅读版）：<a href="https://arxiv.org/abs/2404.07965">arXiv:2404.07965</a></li>
+<li>SemDeDup / D4：<a href="https://papa-panda.github.io/post-training/ai-data/day-24-2023-semdedup-d4/">Day 24 阅读版</a></li>
+<li>Vendi Score：<a href="https://papa-panda.github.io/post-training/ai-data/day-19-2023-vendi-score/">Day 19 阅读版</a></li>
+<li>Llemma（repo 里没有阅读版）：<a href="https://arxiv.org/abs/2310.10631">arXiv:2310.10631</a></li>
+<li>DeepSeekMath（repo 里没有阅读版）：<a href="https://arxiv.org/abs/2402.03300">arXiv:2402.03300</a></li>
+</ul>
+<p><strong>关联</strong>：Day 19 Vendi Score、Day 24 SemDeDup / D4、Day 25 FineWeb / RefinedWeb；repo 外：Rho-1（arXiv:2404.07965）、Llemma（arXiv:2310.10631）、DeepSeekMath（arXiv:2402.03300）。</p>
+</section>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>核心</h2><div class="viz viz-flow flow"><div class="fnode">待读后填写] Common Crawl 获取</div><div class="farrow">→</div><div class="fnode">URL/语言/文本质量过滤</div><div class="farrow">→</div><div class="fnode">重复控制</div><div class="farrow">→</div><div class="fnode">数据混合与质量评测</div><div class="farrow">→</div><div class="fnode">发布数据集</div></div>
 <ol>
 <li><strong>Motivation</strong>: [待读后填写] 为什么仅报告 token 规模不足以定义高质量 web corpus？RefinedWeb 留下了哪些可复现性与过滤归因问题？</li>
 <li><strong>Data Pipeline</strong>: [待读后填写] Common Crawl 获取 → URL/语言/文本质量过滤 → 重复控制 → 数据混合与质量评测 → 发布数据集；记录每级输入、输出、保留率和失败样本。</li>
@@ -165,23 +191,23 @@ pre code{background:none;padding:0;color:inherit}
 <li><strong>Results</strong>: [待读后填写] 只记录数据规模、保留率、污染/重复变化、与 RefinedWeb/C4 等数据集的控制变量评测及计算成本。</li>
 </ol>
 </section>
-<section class="sec" id="sec-8"><h2><span class="n">8</span>可迁移</h2>
+<section class="sec" id="sec-9"><h2><span class="n">9</span>可迁移</h2>
 <ul>
 <li>对你现在 coding data 工作的 1-2 个直接可试的点：[待读后填写]</li>
 <li>Infra 视角：可扩展性 / 成本 / 评测自动化的启发：[待读后填写]</li>
 </ul>
 </section>
-<section class="sec" id="sec-9"><h2><span class="n">9</span>疑问 / 下一步</h2>
+<section class="sec" id="sec-10"><h2><span class="n">10</span>疑问 / 下一步</h2>
 <ul>
 <li>没看懂的 / 想深挖的 1 个问题：[待读后填写]</li>
 </ul>
 </section>
-<section class="sec" id="sec-10"><h2><span class="n">10</span>原文金句 (1-2句)</h2>
+<section class="sec" id="sec-11"><h2><span class="n">11</span>原文金句 (1-2句)</h2>
 <blockquote class="pq">
 <p>[阅读后补原文，勿凭记忆引用]</p>
 </blockquote>
 </section>
-<section class="sec" id="sec-11"><h2><span class="n">11</span>今晚产出</h2>
+<section class="sec" id="sec-12"><h2><span class="n">12</span>今晚产出</h2>
 <ul>
 <li>按模板补齐 Data Pipeline / Key Tricks / Results / 可迁移</li>
 <li>保留并完善「和之前工作的关系」小节</li>
