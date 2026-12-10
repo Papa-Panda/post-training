@@ -241,11 +241,27 @@ graph TD
 
 ### 五条子脉络（30篇主干 + Day31延伸）
 
-**1. 选择线 (Influence → Selection)：** Day02 → Day03 → Day04(LESS 5%) → Day05(DataInf) → Day12(IFD) → Day11(RL轨迹) → Day17(817) → Day18(1k) → Day20(DEITA)。外部方法补充：[RICo](../model-aware-data-curation/10_rico_icl_valuation.md) 用受控 ICL 干预提供 gradient-free、assessment-set-conditioned valuation；它不计入 Day 01–30，也不新增重复 NOTES。
-**2. 预训练/合成线 (Quality → Scale)：** Day21(Self-Instruct) → Day22(Evol) → Day27(OSS-Instruct) → Day06(Phi-1) → Day24(D4/SemDeDup) → Day25(FineWeb/RefinedWeb) → Day07(Llama3) → Day08(DeepSeek-V3) → Day09(Qwen2.5) → Day14(StarCoder2) → Day16(Qwen-Coder) → Day29(SWE-Gym)
-**3. SFT vs RL / 偏好数据线：** Day23(LIMA 1k) → Day04/12(SFT选) → Day26(UltraFeedback造偏好池) → Day13(DPO-Gap选难对) → Day11(RL要换LIM) → Day28(ORZ可验证数据+困难尾部挖掘) → Day15(R1冷启动+纯RL) → Day17/18(精心SFT也能OOD)
-**4. 防污染质量门：** Day24(D4训练集内去重) → Day27(OSS-Instruct benchmark decontamination) → Day29(SWE-Gym repo/时间切分问题) → Day30(code surface+semantic train–eval 检漏)
-**5. 数据配比层：** Day25(FineWeb域内过滤) → Day31(DoReMi跨域配比) → Day07/08/09(大模型预训练 mixture)
+30 篇主干不是 30 个孤立的点，是五条线交织出来的。每条线回答一个问题，Day 的先后就是这条线的推进顺序。
+
+**1. 选择线（Influence → Selection）——一堆数据里，留哪一小部分？**
+Day02 → Day03 → Day04(LESS 5%) → Day05(DataInf) → Day12(IFD) → Day11(RL轨迹) → Day17(817) → Day18(1k) → Day20(DEITA)
+源头是影响力估计：Day02 Influence Functions 用 Hessian 逆近似单条数据对目标损失的影响，Day03 TracIn 沿训练轨迹记梯度点积的账，Day04 LESS 把影响力做成可扩展的选数工具（梯度投影相似度，选 5% 打赢全量），Day05 DataInf 把它搬到 LoRA/扩散模型上降成本。之后判据分叉：Day12 Superfiltering 用弱模型的 IFD 分数筛，Day11 LIMR 证明 RL 阶段静态判据失效、要换成轨迹对齐度，Day17 LIMO / Day18 s1 是难度+多样性启发式精选的极端（817 条 / 1k 条），Day20 DEITA 把复杂度×质量×多样性做成三因子自动选。整条线的推进方向：判据从模型内部量（梯度）→ 弱模型代理分数 → 学习过程本身的动态信号。外部方法补充：[RICo](../model-aware-data-curation/10_rico_icl_valuation.md) 用受控 ICL 干预提供 gradient-free、assessment-set-conditioned valuation；它不计入 Day 01–30，也不新增重复 NOTES。
+
+**2. 预训练/合成线（Quality → Scale）——数据从哪来、怎么造、怎么放大？**
+Day21(Self-Instruct) → Day22(Evol) → Day27(OSS-Instruct) → Day06(Phi-1) → Day24(D4/SemDeDup) → Day25(FineWeb/RefinedWeb) → Day07(Llama3) → Day08(DeepSeek-V3) → Day09(Qwen2.5) → Day14(StarCoder2) → Day16(Qwen-Coder) → Day29(SWE-Gym)
+合成指令的源头是 Day21 Self-Instruct（175 条人工种子自举出 52K），Day22 Evol-Instruct 用纵深/广度演化算子把简单指令递归改复杂，Day27 OSS-Instruct 从开源代码片段锚定真实 coding 问题（合成数据要像真的），Day06 Phi-1 证明教科书级合成数据能让小模型学会（怎样让小模型学会）。造出来之后要洗：Day24 D4/SemDeDup 做语义去重+原型剪枝，Day25 FineWeb/RefinedWeb 是 web 语料的工业级过滤。然后是规模端：Day07 Llama 3、Day08 DeepSeek-V3、Day09 Qwen2.5 三家的预训练数据配方，Day14 StarCoder2 / Day16 Qwen2.5-Coder 的代码底座，最后 Day29 SWE-Gym 把「数据」变成可执行环境+轨迹。这条线的方向是质量先行、规模跟上：先证明小而精能打，再把同一套标准放大到 T 级 token。
+
+**3. SFT vs RL / 偏好数据线——后训练里 SFT 和 RL 各干什么？**
+Day23(LIMA 1k) → Day04/12(SFT选) → Day26(UltraFeedback造偏好池) → Day13(DPO-Gap选难对) → Day11(RL要换LIM) → Day28(ORZ可验证数据+困难尾部挖掘) → Day15(R1冷启动+纯RL) → Day17/18(精心SFT也能OOD)
+Day23 LIMA 定调：对齐可以很薄，1k 精选就够教格式和风格，能力是预训练学完的。SFT 侧的选数靠选择线的 Day04/12；偏好数据 Day26 UltraFeedback 造池、Day13 DPO-Gap 选难对。RL 侧 Day11 LIMR 证明精选判据必须换（轨迹对齐而非静态难度），Day28 ORZ 证明大规模可验证数据能持续支撑 RL，Day15 R1 把冷启动剂量测出来（<10k + 纯 RL）。Day17/18 是反手：精心 SFT 也能 OOD。这条线的核心理解：SFT 和 RL 不是配料配比，是有依赖的阶段——SFT 管行为覆盖和冷启动进 basin，RL 管可验证任务上的无上界提升，中间隔着熵；剂量错了（比如 100k SFT）就落进「够杀死熵、不够覆盖行为」的死亡谷。分家的真正变量是 reward 可验证性，不是任务名字。
+
+**4. 防污染质量门——数据干不干净、评测可不可信？**
+Day24(D4训练集内去重) → Day27(OSS-Instruct benchmark decontamination) → Day29(SWE-Gym repo/时间切分问题) → Day30(code surface+semantic train–eval 检漏)
+Day24 D4 管训练集内部的语义近重复，Day27 OSS-Instruct 做 benchmark decontamination（合成题不能和考题撞车），Day29 SWE-Gym 暴露 repo/时间切分问题（同一仓库的未来 commit 会泄漏进训练），Day30 系统化 train–eval 检漏（code surface + semantic 两层）。这条线是其余四条的地基：选择、合成、配比做得再好，污染一进来，分数全是假的。
+
+**5. 数据配比层——各域数据按什么比例混？**
+Day25(FineWeb域内过滤) → Day31(DoReMi跨域配比) → Day07/08/09(大模型预训练 mixture)
+Day25 FineWeb 是域内过滤（单个域里留什么），Day31 DoReMi 是跨域配比（用小代理模型学 mixture 权重），Day07/08/09 是三家大模型预训练 mixture 的实际配方。配比是乘数：单篇质量决定上限，配比错了，上限兑现不出来。
 
 **长程RL延伸：** Day28 ORZ（约1,200步，证明大规模多样可验证数据可继续支撑RL）→ ProRL（2,000+步，并用动态采样、KL控制与reference-policy reset系统化 prolonged RL）。
 
