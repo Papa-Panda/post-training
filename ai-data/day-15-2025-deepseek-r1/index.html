@@ -62,9 +62,18 @@ pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overfl
 pre code{background:none;padding:0;color:inherit}
 .katex{font-size:1.05em}
 .katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
-.mermaid{display:flex;justify-content:center;margin:10px 0 20px;overflow-x:auto;
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
   background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
-.mermaid svg{max-width:100%;height:auto}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
 .tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
   border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
@@ -111,7 +120,7 @@ pre code{background:none;padding:0;color:inherit}
   </header>
   <details class="toc" open>
     <summary>目录（点击跳转）</summary>
-    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">和之前工作的关系</a><a href="#sec-4">为什么今天读它</a><a href="#sec-5">今天的 3 问</a><a href="#sec-6">问答补充（2026-09-09）</a><a href="#sec-7">问答补充（2026-09-15）</a><a href="#sec-8">核心</a><a href="#sec-9">可迁移</a><a href="#sec-10">疑问 / 下一步</a><a href="#sec-11">原文金句</a><a href="#sec-12">第二轮复习（2026-09-15）</a></nav>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">和之前工作的关系</a><a href="#sec-4">为什么今天读它</a><a href="#sec-5">今天的 3 问</a><a href="#sec-6">问答补充（2026-09-09）</a><a href="#sec-7">问答补充（2026-09-15）</a><a href="#sec-8">问答补充（2026-12-09）</a><a href="#sec-9">核心</a><a href="#sec-10">可迁移</a><a href="#sec-11">疑问 / 下一步</a><a href="#sec-12">原文金句</a><a href="#sec-13">第二轮复习（2026-09-15）</a></nav>
   </details>
   <section class="sec" id="sec-0">
 <blockquote class="pq">
@@ -176,7 +185,21 @@ pre code{background:none;padding:0;color:inherit}
 <p><strong>后续（会话中已执行）</strong>：以此为起点新建仓库级专题 <code>reasoning-trace-analysis/</code>（8 章：trace 的数学对象、R1 认知行为原文、deep-thinking token、U 型熵与 DiffAdapt 路由、self-doubt/hedging、batch prompting、PRM、trace 阅读指南；附 numpy 可运行 <code>trace_lab.py</code> + 16 pytest；faithfulness 线暂缓为入口 stub），commit 89c8c9f。专题 README 明确框架 tension：trace as RL-optimized behavior vs human-read evidence。</p>
 <p><strong>关联</strong>：Day 15（R1 trace 认知行为）、Day 11（LIMR 轨迹对齐筛选）、专题 <code>reasoning-trace-analysis/</code>。</p>
 </section>
-<section class="sec" id="sec-8"><h2><span class="n">8</span>核心</h2>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>问答补充（2026-12-09）</h2>
+<p><strong>这套材料如何理解 SFT 与 RL 的关系：有依赖的两个阶段，中间隔着熵（跨 Day09 / Day11 / Day15 / Day23 / Day29）</strong></p>
+<p><strong>问题（用户，19:26 PST）</strong>：这里面对 SFT 和 RL 的关系是如何理解的？</p>
+<p><strong>核心答案</strong>：不是「两种配料怎么配比」，而是有依赖的两个阶段，中间隔着熵。四条骨架（前两条与上文 2026-09-09 问答同源，此处是全系列读完后的合成版）：</p>
+<ol>
+<li><strong>问「量之争」是范畴错误。</strong> Qwen 的 1M SFT 不是教推理的，是 dense 信号覆盖九轴行为空间（长文本、结构化、多语、system prompt），行为覆盖本来就需要量；R1 的 &lt;10k 冷启动也不是「SFT 只需要这么多」，是推理管线里 SFT 的最小有效剂量。两个数比大小，比的是苹果和橘子（Day09 / Day15）。</li>
+<li><strong>机制上两者互斥，靠熵连接。</strong> SFT 信号 dense-but-capped：cross-entropy 把策略压到 demonstration 的几个 mode 上，输出熵坍缩；RL 需要熵来探索，verifiable reward 才能从不同的推理链中挑好的。SFT 在推理管线里的正确剂量是「刚好把格式固定、把策略搬进正确的 basin」，再多就是给 RL 挖坑。可证伪形状是倒 U 型：太少格式没固定，RL 把样本浪费在学格式；太多熵被杀死，RL 探索不动；100k SFT 恰好落在「够杀死熵、不够覆盖行为」的死亡谷里。</li>
+<li><strong>分家的真正变量是 reward 可验证性，不是任务名字。</strong> 有白盒 verifier（单测、答案匹配）→ 信号稀疏但无上界，RL 能超越 demonstrator，这就是 "SFT memorizes, RL generalizes" 的机制；没有便宜 verifier（instruction following、safety、style）→ 只能靠 dense 演示（SFT）或学出来的 RM。所以「数据量问题」是「评估器可靠性问题」的下游。</li>
+<li><strong>SFT 只打两份工，RL 才是主干。</strong> 一份是行为覆盖（九轴）；一份是冷启动进 basin——仓库级 agent 是最清楚的例子：100 步轨迹、cold policy 成功率近零，RL 拿到全是零信号，必须先用约 10k 条 expert trajectory 做 BC，教工具调用格式和导航规范，把成功率抬到非零，RL 才接得上。不是推理需要 SFT，是稀疏奖励需要 SFT 先送它进 reward 非零的区域（Day29）。</li>
+</ol>
+<p><strong>附带一条</strong>：选择标准不能跨阶段照搬。LIMA/LIMO 式静态精选（难度、多样性）在 SFT 阶段成立，搬到 RL 就拉胯，LIMR 证明 RL 阶段要换成轨迹对齐度这种动态判据。「少即是多」成立的条件从来不是数据少，而是选择标准与学习阶段对齐（Day11 / Day23）。</p>
+<p><strong>落到操作上的三路分诊</strong>：短程小候选空间走纯 offline（SFT+RS+DPO）；中程可验证走 DPO→GRPO；长程稀疏奖励走极小冷启动+纯 RL。控制变量是 basin 距离（pilot 成功率、组内 reward 方差），不是固定配比——「固定量 SFT + 一轮 RL」两头不靠，根本错误就是把阶段当配料。</p>
+<p><strong>关联</strong>：主 Day15 R1；Day09 Qwen2.5（行为覆盖的量）、Day11 LIMR（RL 换判据）、Day23 LIMA（SFT 的薄）、Day29 SWE-Gym（冷启动进 basin）；对应 ai-data 五条子脉络第 3 条（SFT vs RL / 偏好数据线）。</p>
+</section>
+<section class="sec" id="sec-9"><h2><span class="n">9</span>核心</h2>
 <ol>
 <li>Motivation: SFT 蒸馏 o1 只能记住长思考格式，泛化差，纯 RL（R1-Zero）会自发涌现推理但可读性差且冷启动慢，需要 stabilizer</li>
 <li>Data Pipeline: 少量高质量冷启动 SFT（&lt;10k 推理轨迹，人工+启发式筛难多样可验证）→ 大规模 RL（GRPO，无 value 网络，rule-based / verifiable reward 数学答案+代码执行）→ 拒绝采样再 SFT+RL 迭代</li>
@@ -187,7 +210,7 @@ pre code{background:none;padding:0;color:inherit}
 <li>Results: R1-Zero 纯 RL AIME 71% → R1 (cold+RL) AIME 79.8% / MATH 97.3% 超 o1-preview，HumanEval 类 code 多 10%+，证明 RL 泛化 &gt; SFT memorizing</li>
 </ol>
 </section>
-<section class="sec" id="sec-9"><h2><span class="n">9</span>可迁移</h2>
+<section class="sec" id="sec-10"><h2><span class="n">10</span>可迁移</h2>
 <ul>
 <li>对你现在 coding data 工作的 1-2 个直接可试的点：</li>
 <li>从你 50 万合成池跑一遍执行过滤（unit-test pass rate 0.2-0.8 的中难段），留 5k 做冷启动 SFT，对比全量 SFT 的 HumanEval</li>
@@ -195,12 +218,12 @@ pre code{background:none;padding:0;color:inherit}
 <li>Infra 视角：GRPO 无 critic 省一半显存，verifiable reward 评测可并行化，但执行沙箱成为新瓶颈，需要 vLLM rollout + sandbox 分离</li>
 </ul>
 </section>
-<section class="sec" id="sec-10"><h2><span class="n">10</span>疑问 / 下一步</h2>
+<section class="sec" id="sec-11"><h2><span class="n">11</span>疑问 / 下一步</h2>
 <ul>
 <li>R1 的冷启动 10k 究竟多少是 code vs math，比例如何影响最终 code 能力？Phi-1 天然指令占比启发？</li>
 </ul>
 </section>
-<section class="sec" id="sec-11"><h2><span class="n">11</span>原文金句</h2>
+<section class="sec" id="sec-12"><h2><span class="n">12</span>原文金句</h2>
 <blockquote class="pq">
 <p>RL is the engine, cold-start SFT is the stabilizer — reasoning emerges from reward, not imitation.
 我们证明了少量的高质量冷启动 + 大规模可验证奖励 RL，可以让 base 模型超越大量 SFT 蒸馏的长思考模型</p>
@@ -208,7 +231,7 @@ pre code{background:none;padding:0;color:inherit}
 <hr />
 <p>模板来源：PAPER_TEMPLATE.md | 今日任务配套骨架，后续填 NOTES</p>
 </section>
-<section class="sec" id="sec-12"><h2><span class="n">12</span>第二轮复习（2026-09-15）</h2>
+<section class="sec" id="sec-13"><h2><span class="n">13</span>第二轮复习（2026-09-15）</h2>
 <blockquote class="pq">
 <p>本轮复核：R1 论文（arXiv:2501.12948）的关键数据主张今日经多方二手综述交叉核验（论文原文表述以综述引文为准）。初读 NOTES 的两处表述本轮修正：① "冷启动 10k 就是 LIMR 式的硬例筛选"不准确——R1 冷启动是<strong>先验、格式导向</strong>的人工+启发式筛选，LIMR 是<strong>后验、轨迹对齐</strong>筛选，功能不同（RL 前置种子 vs RL 后复训弹药），不可混为一谈；② "冷启动 &lt;10k"——论文原话是 "a small amount (thousands)" 的长 CoT 数据，未给精确数字，"&lt;10k" 是合理转述但应标注为估计，且<strong>冷启动数据不开源</strong>，是全文最大的数据不可复现点。</p>
 </blockquote>
@@ -293,7 +316,72 @@ document.addEventListener("DOMContentLoaded", function() {
     throwOnError: false
   });
   if (window.mermaid) {
-    mermaid.initialize({startOnLoad: true, theme: "default", securityLevel: "loose"});
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
   }
   var bar = document.getElementById("progress");
   window.addEventListener("scroll", function() {

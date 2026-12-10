@@ -76,6 +76,25 @@
 
 **关联**：Day 15（R1 trace 认知行为）、Day 11（LIMR 轨迹对齐筛选）、专题 `reasoning-trace-analysis/`。
 
+## 问答补充（2026-12-09）
+
+**这套材料如何理解 SFT 与 RL 的关系：有依赖的两个阶段，中间隔着熵（跨 Day09 / Day11 / Day15 / Day23 / Day29）**
+
+**问题（用户，19:26 PST）**：这里面对 SFT 和 RL 的关系是如何理解的？
+
+**核心答案**：不是「两种配料怎么配比」，而是有依赖的两个阶段，中间隔着熵。四条骨架（前两条与上文 2026-09-09 问答同源，此处是全系列读完后的合成版）：
+
+1. **问「量之争」是范畴错误。** Qwen 的 1M SFT 不是教推理的，是 dense 信号覆盖九轴行为空间（长文本、结构化、多语、system prompt），行为覆盖本来就需要量；R1 的 <10k 冷启动也不是「SFT 只需要这么多」，是推理管线里 SFT 的最小有效剂量。两个数比大小，比的是苹果和橘子（Day09 / Day15）。
+2. **机制上两者互斥，靠熵连接。** SFT 信号 dense-but-capped：cross-entropy 把策略压到 demonstration 的几个 mode 上，输出熵坍缩；RL 需要熵来探索，verifiable reward 才能从不同的推理链中挑好的。SFT 在推理管线里的正确剂量是「刚好把格式固定、把策略搬进正确的 basin」，再多就是给 RL 挖坑。可证伪形状是倒 U 型：太少格式没固定，RL 把样本浪费在学格式；太多熵被杀死，RL 探索不动；100k SFT 恰好落在「够杀死熵、不够覆盖行为」的死亡谷里。
+3. **分家的真正变量是 reward 可验证性，不是任务名字。** 有白盒 verifier（单测、答案匹配）→ 信号稀疏但无上界，RL 能超越 demonstrator，这就是 "SFT memorizes, RL generalizes" 的机制；没有便宜 verifier（instruction following、safety、style）→ 只能靠 dense 演示（SFT）或学出来的 RM。所以「数据量问题」是「评估器可靠性问题」的下游。
+4. **SFT 只打两份工，RL 才是主干。** 一份是行为覆盖（九轴）；一份是冷启动进 basin——仓库级 agent 是最清楚的例子：100 步轨迹、cold policy 成功率近零，RL 拿到全是零信号，必须先用约 10k 条 expert trajectory 做 BC，教工具调用格式和导航规范，把成功率抬到非零，RL 才接得上。不是推理需要 SFT，是稀疏奖励需要 SFT 先送它进 reward 非零的区域（Day29）。
+
+**附带一条**：选择标准不能跨阶段照搬。LIMA/LIMO 式静态精选（难度、多样性）在 SFT 阶段成立，搬到 RL 就拉胯，LIMR 证明 RL 阶段要换成轨迹对齐度这种动态判据。「少即是多」成立的条件从来不是数据少，而是选择标准与学习阶段对齐（Day11 / Day23）。
+
+**落到操作上的三路分诊**：短程小候选空间走纯 offline（SFT+RS+DPO）；中程可验证走 DPO→GRPO；长程稀疏奖励走极小冷启动+纯 RL。控制变量是 basin 距离（pilot 成功率、组内 reward 方差），不是固定配比——「固定量 SFT + 一轮 RL」两头不靠，根本错误就是把阶段当配料。
+
+**关联**：主 Day15 R1；Day09 Qwen2.5（行为覆盖的量）、Day11 LIMR（RL 换判据）、Day23 LIMA（SFT 的薄）、Day29 SWE-Gym（冷启动进 basin）；对应 ai-data 五条子脉络第 3 条（SFT vs RL / 偏好数据线）。
+
 ## 核心
 1. Motivation: SFT 蒸馏 o1 只能记住长思考格式，泛化差，纯 RL（R1-Zero）会自发涌现推理但可读性差且冷启动慢，需要 stabilizer
 2. Data Pipeline: 少量高质量冷启动 SFT（<10k 推理轨迹，人工+启发式筛难多样可验证）→ 大规模 RL（GRPO，无 value 网络，rule-based / verifiable reward 数学答案+代码执行）→ 拒绝采样再 SFT+RL 迭代
