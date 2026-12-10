@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midtrain Day 07 — D4: Improving LLM Pretraining via Document De-Duplication and Diversification</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f7f5f1; --card:#ffffff; --ink:#23272f; --muted:#6b7280;
+  --accent:#1e40af; --accent-ink:#1e3a8a; --accent-bg:#eff6ff;
+  --border:#e8e4dc; --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:50}
+.wrap{max-width:800px;margin:0 auto;padding:32px 20px 80px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:20px;padding:40px 36px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.1em;background:rgba(255,255,255,.18);padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 10px;font-size:29px;line-height:1.45;font-weight:700}
+.hero .sub{opacity:.88;font-size:14.5px;margin:0}
+.toc{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:12px 18px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,.05);z-index:10}
+.toc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font-size:13.5px;color:var(--accent-ink);background:var(--accent-bg);padding:4px 12px;border-radius:999px;text-decoration:none}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 34px;margin:0 0 18px;box-shadow:0 1px 6px rgba(0,0,0,.03);scroll-margin-top:80px}
+.sec h2{margin:0 0 18px;font-size:21px;display:flex;align-items:center;gap:12px;line-height:1.5}
+.sec h2 .n{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--accent-bg);
+  color:var(--accent-ink);font-size:15px;align-items:center;justify-content:center;flex:none;font-weight:700}
+.sec h3{font-size:17.5px;margin:26px 0 10px}
+.sec h4{font-size:16px;margin:20px 0 8px}
+.sec p{margin:0 0 14px}
+.sec ul,.sec ol{margin:0 0 14px;padding-left:24px}
+.sec li{margin-bottom:10px}
+.sec li::marker{color:var(--accent);font-weight:600}
+.sec-lede{background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe}
+.sec-lede p{font-size:18px}
+.sec-qa ol{list-style:none;padding:0;counter-reset:q}
+.sec-qa ol>li{counter-increment:q;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px 18px 66px;position:relative;margin-bottom:14px}
+.sec-qa ol>li::before{content:counter(q);position:absolute;left:20px;top:20px;width:30px;height:30px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;
+  justify-content:center;font-size:15px}
+.sec blockquote{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 12px 12px 0;
+  padding:14px 22px;margin:0 0 16px;color:var(--accent-ink);font-size:17px}
+.sec blockquote p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px;line-height:1.6}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fafafa}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f6;padding:2px 6px;border-radius:6px;font-size:.88em}
+pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit}
+.katex{font-size:1.05em}
+.katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
+  background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
+.tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
+  border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
+.meta-grid{display:grid;grid-template-columns:132px 1fr;gap:10px 14px;font-size:15px;margin:2px 0 8px;align-items:start}
+.meta-grid dt{color:var(--muted);font-weight:600}
+.meta-grid dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.viz{margin:8px 0 22px}
+.stat-strip{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 150px;min-width:128px;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);
+  border:1px solid #bfdbfe;border-radius:12px;padding:14px 14px;text-align:center}
+.stat .v{font-size:25px;font-weight:800;color:var(--accent-ink);line-height:1.35}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.fnode{flex:1 1 0;min-width:104px;background:var(--accent-bg);border:1.5px solid #bfdbfe;border-radius:12px;
+  padding:10px 10px;font-size:13.5px;font-weight:600;color:var(--accent-ink);text-align:center;
+  display:flex;align-items:center;justify-content:center;line-height:1.5}
+.farrow{align-self:center;flex:0 0 auto;color:var(--accent);font-weight:800;font-size:19px;padding:2px 5px}
+.viz-bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(80px,150px) 1fr 72px;gap:10px;align-items:center;font-size:14px}
+.barlabel{text-align:right;font-weight:600;line-height:1.4;overflow:hidden}
+.bartrack{background:#e8eefc;border-radius:999px;height:22px;overflow:hidden}
+.barfill{background:linear-gradient(90deg,#60a5fa,#1e40af);height:100%;border-radius:999px}
+.barval{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vscol{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.vscol h4{margin:0 0 10px;font-size:15px}
+.vscol.vs-a h4{color:var(--accent-ink)}
+.vscol.vs-b h4{color:#7c3aed}
+.vscol ul{margin:0;padding-left:20px}
+.vscol li{margin-bottom:8px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin-top:36px;line-height:2}
+.foot a{color:var(--accent)}
+@media(max-width:640px){.sec{padding:22px 20px}.hero{padding:30px 24px}.hero h1{font-size:23px}body{font-size:16px}
+.vs{grid-template-columns:1fr}.barrow{grid-template-columns:86px 1fr 62px}.meta-grid{grid-template-columns:104px 1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">midtrain · Day 07</span>
+    <h1>Midtrain Day 07 — D4: Improving LLM Pretraining via Document De-Duplication and Diversification</h1>
+    <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
+  </header>
+  <details class="toc" open>
+    <summary>目录（点击跳转）</summary>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">大纲</a><a href="#sec-4">和之前工作的关系</a><a href="#sec-5">为什么今天读它</a><a href="#sec-6">核心</a><a href="#sec-7">可迁移：嵌进八步管线的哪一步</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">原文金句 (1-2句)</a><a href="#sec-10">思考题（3 问）</a></nav>
+  </details>
+  <section class="sec" id="sec-0">
+<blockquote class="pq">
+<p>📖 阅读版：https://papa-panda.github.io/post-training/midtrain/day-07-2023-d4-dedup-diversification/</p>
+</blockquote>
+</section>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
+<dl class="meta-grid"><dt>Title</dt><dd>D4: Improving LLM Pretraining via Document De-Duplication and Diversification</dd><dt>Authors / Org</dt><dd>Kushal Tirumala, Daniel Simig, Armen Aghajanyan, Ari S. Morcos / Meta AI Research</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2308.12284">https://arxiv.org/abs/2308.12284</a></dd><dt>Date of publication</dt><dd>2023-08</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">midtrain</span><span class="tag">d4</span><span class="tag">semantic-dedup</span><span class="tag">diversification</span><span class="tag">data-selection</span><span class="tag">embedding-clustering</span><span class="tag">multi-epoch</span><span class="tag">semdedup</span></div></dd></dl>
+</section>
+<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
+<p>MinHash 去重之后，网页语料里还藏着一层“语义重复”——模板生成的广告、换个说法重说同一件事的页面，它们在嵌入空间里挤成极密的簇（duplicate-driven clusters），既浪费训练步数、又让 k-means 把宝贵的簇名额花在重复文本上；D4 的做法是两步串联：先用 SemDeDup 以保留率 0.75 稀疏化这些密簇、重新聚类，再用 SSL Prototypes 删掉离簇中心最近的“最典型”文档、保留高方差的长尾，总体只留 25% 文档（从 4 倍大的源里选）；6.7B 模型训 100B token 时，用约 20% 更少的更新步数达到基线困惑度、16 个零样本任务平均高约 2 个点，扣掉嵌入成本净省约 3412 GPU 小时；更反直觉的是数据受限时（1.3B、40B token），把 D4 选出的 20B 子集训 2 遍，非网页验证困惑度 16.10、指令困惑度 13.85，都好于随机抽 40B 新数据训 1 遍的 16.27 / 14.19——<strong>Jun 的管线里“语义去重”这一步的参考实现，且给了一个关键修正：去重的目的不只是删重复，而是先把分布的几何修好，再谈多样化选择；重复训不可怕，重复训错的东西才可怕</strong>。</p>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">16</div><div class="l">任务零样本约 +2 点</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">CC-dedup（MinHash 已去重）</div><div class="farrow">→</div><div class="fnode">125M OPT 嵌入</div><div class="farrow">→</div><div class="fnode">SemDeDup 保留 0.75 稀疏密簇</div><div class="farrow">→</div><div class="fnode">重新 k-means（11K 簇）</div><div class="farrow">→</div><div class="fnode">SSL Prototypes 删最典型者</div><div class="farrow">→</div><div class="fnode">总保留 0.25 训 OPT</div></div>
+<div class="viz viz-bars"><div class="barrow"><div class="barlabel">非网页困惑度：随机 40B×1 遍</div><div class="bartrack"><div class="barfill" style="width:99.3%"></div></div><div class="barval">16.27</div></div><div class="barrow"><div class="barlabel">随机 20B×2 遍</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">16.39</div></div><div class="barrow"><div class="barlabel">D4 20B×2 遍</div><div class="bartrack"><div class="barfill" style="width:98.2%"></div></div><div class="barval">16.1</div></div></div>
+<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>先稀疏密簇再多样化</h4><ul><li>簇名额花在主题上，选择信号干净</li></ul></div><div class="vscol vs-b"><h4>直接聚类选多样</h4><ul><li>簇被模板重复占满，多样化选的是假多样</li></ul></div></div>
+
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>大纲</h2>
+<ul>
+<li>动机：MinHash 之后还剩一层语义重复，且它污染聚类本身</li>
+<li>第一性原理：选择是改训练分布的几何——密度重加权，不是质量打分</li>
+<li>方法：SemDeDup（保留 0.75）→ 重新聚类 → SSL Prototypes 删典型者</li>
+<li>主结果一（算力受限）：4 倍源里选 25%，6.7B 省约 20% 步数、零样本约 +2 点</li>
+<li>主结果二（数据受限）：D4 子集训 2 遍胜随机新数据训 1 遍</li>
+<li>成本账：嵌入 400B token 约 888 GPU 小时，净省约 3412 GPU 小时</li>
+<li>分析：为什么网页快照困惑度变差、重新聚类为什么不可省</li>
+<li>迁移：对 Jun 管线的启示——教材语料的重复结构、嵌入选谁、重复训的合法性</li>
+</ul>
+<p><div class="mermaid">flowchart TB
+    A[CommonCrawl 5 个快照&lt;br/&gt;CCNet 过滤 + MinHash 文档去重&lt;br/&gt;约 600M 文档] --&gt; B[嵌入&lt;br/&gt;125M OPT 最后一层&lt;br/&gt;末 token 向量，768 维]
+    B --&gt; C[SemDeDup&lt;br/&gt;保留率 0.75&lt;br/&gt;稀疏化模板密簇]
+    C --&gt; D[重新 k-means&lt;br/&gt;11K 簇，约 100M 文档算质心&lt;br/&gt;簇名额回到主题上]
+    D --&gt; E[SSL Prototypes&lt;br/&gt;删离质心最近的最典型者&lt;br/&gt;保留高方差长尾]
+    E --&gt; F[总保留率 0.25&lt;br/&gt;从 4 倍源选出训练集]
+    F --&gt; G[OPT 从零训&lt;br/&gt;1.3B / 40B token&lt;br/&gt;6.7B / 100B token]
+    G --&gt; H[约 20% 更少步数达基线困惑度&lt;br/&gt;16 任务零样本约 +2 点]
+    F --&gt; I[数据受限版&lt;br/&gt;20B 子集训 2 遍&lt;br/&gt;胜随机 40B 新数据 1 遍]
+</div></p>
+</section>
+<section class="sec" id="sec-4"><h2><span class="n">4</span>和之前工作的关系</h2>
+<blockquote class="pq">
+<p>知识图谱位置：midtrain / 语义去重与多样化 / 去重步的参考实现。接 Day 02–03 的选源、Day 06 的改写，补上管线里一直缺的“去重与去污染”一格，并第一次正面处理“小而精的语料要不要重复训”。</p>
+</blockquote>
+<ul>
+<li>接了哪条线：</li>
+<li>选源线（Day 02–03）：OpenWebMath 与 MegaMath 回答“从网页里捞什么”；本篇回答“捞上来的东西内部结构有什么病”——MinHash 只删字面近重复，语义重复还在，且以密簇形态存在。选源的筛子再细，也筛不掉“同一件事被说了五十遍”。</li>
+<li>改写线（Day 06）：WRAP 改写会人为制造语义重复——同一原文的教材稿与原文、或多风格改写稿，语义上高度重叠。Day 06 的结论是真实:改写 1:1 混合；本篇提醒：混合之前要先在嵌入空间里看一眼，改写稿是不是把某些主题的密度放大了几倍。改写与去重是管线里相邻且互相干扰的两步。</li>
+<li>混合比线（Day 04）：SmolLM2 调的是域与域之间的比例；D4 调的是同一个域内部的密度分布。两者是同一件事的两个尺度：混合比是粗粒度的密度重加权，D4 是文档粒度的密度重加权。</li>
+<li>Day 05 线（OpenMathInstruct-2）：Day 05 的消融说多样性是合成数据的命脉、问题重复会封顶；本篇是同一命题在预训练语料上的版本，且给出了可操作的度量——嵌入空间里的簇密度就是多样性的可测代理。</li>
+<li>补了哪个短板：</li>
+<li>ai-data 读过 SemDeDup，但那是视觉-语言（CLIP）语境；本篇把 SemDeDup 搬进 LLM 预训练，并指出单用它不够：不先稀疏密簇就聚类，簇本身被重复污染，后面的多样化选择信号是脏的。“先修几何、再做选择”是本篇超出 SemDeDup 的核心增量。</li>
+<li>“单 epoch 训尽可能多新数据”的教条：本篇给出第一个受控反例——选得对的子集训 2 遍，胜随机新数据 1 遍。对教材语料这种天生小而精、必须多 epoch 的管线，这是合法性来源。</li>
+<li>替代/分叉/改进：</li>
+<li>对“更激进的 MinHash”：作者坦承他们的 MinHash 参数很温和（20 个签名、20 桶），更激进的 MinHash 可能让 SemDeDup 这一步变得不那么必要（附录 A.1.2）；SemDeDup 原论文也测得激进 MinHash 与 SemDeDup 在固定保留率下效果相当。D4 的增量在第二步多样化，不在去重本身——引用时别把功劳记错账。</li>
+<li>对质量分类器选源（FineWeb / DCLM 路线）：分类器给每篇文档打一个“质量分”，是逐点标量；D4 不打分、只看相对几何（离质心多远、在多密的区域）。两种信号正交：质量分回答“这篇好不好”，D4 回答“这篇和已选的是否太像、是否太典型”。</li>
+</ul>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>为什么今天读它</h2>
+<ul>
+<li>Jun 的管线八步里“语义去重与去污染”一直没有参考实现：选源有 OWM/MegaMath、改写有 WRAP、混合与退火有 SmolLM2、合成验证有 OpenMathInstruct-2，唯独去重步只有 ai-data 的 SemDeDup（视觉语境）。D4 把这一步补齐，且是 Meta 自家的工作，参数与成本账都写得可复现。</li>
+<li>教材语料的重复结构比网页更极端：同一条定理在几十篇论文里被重述、同一证明骨架换记号反复出现、改写稿与原文并存。MinHash 对这类“换记号重述”完全失明，嵌入空间的密簇正是它的形状。D4 的诊断方法（看簇密度、抽查密簇内容）可直接搬来体检管线语料。</li>
+<li>它给“重复训”正名的方式很干净：不是“重复无害”，而是“重复的伤害来自重复错了东西”——随机子集重复训确实更差（16.39 vs 16.27），D4 子集重复训反而更好（16.10）。管线里教材稿训多遍、退火阶段反复过精品子集，都需要这个区分。</li>
+</ul>
+</section>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>核心</h2>
+<h3>1. 问题从哪来：MinHash 之后，重复换了个形态藏起来</h3>
+<p>标准预训练管线的数据选择只有两招：启发式过滤 + MinHash 近重复去重，然后随机采样。作者嵌入一大批网页文档、聚类、人工抽查簇内容，发现许多极密的簇装的不是自然语言分布，而是爬取伪影：比如同一模板自动生成的 Nike 鞋广告、只改几个词的页面。MinHash 删不掉它们，因为字面 n-gram 已经改得足够多；但语义上它们是同一篇文档。</p>
+<p>这类 duplicate-driven clusters 有双重危害。第一层是训练浪费：同一信息被梯度步反复喂，等于把这部分分布的权重放大几十倍。第二层更阴险：k-means 的簇名额是有限资源，密簇会把许多簇“吸”过去，剩下的真实主题只能挤在少数簇里——任何基于聚类的选择策略（比如 SSL Prototypes）在这种几何上做决策，信号先天是脏的。</p>
+<h3>2. 第一性原理：选择 = 密度重加权，目标是改分布的形状</h3>
+<p>记源语料的经验分布为 $D_{\text{source}}$ ，选择策略 $S$ 以保留率 $R$ 选出子集，实际训练分布是重加权后的 $D_{S,R}$ 。随机选择时 $D_{S,R} \approx D_{\text{source}}$ ，分布形状原样保留，包括模板密簇带来的密度尖峰。D4 回答的反事实是：“训练 token 数、模型、步数全不变，只把训练分布的密度形状改平、改散，学得快多少？”</p>
+<p>$$E(M(D_{S,R})) \quad \text{vs.} \quad E(M(D_{\text{random},R}))$$</p>
+<p>其中 $M$ 是模型架构、 $E$ 是评测（验证困惑度或零样本准确率）。两个实验设计对应两种约束：算力受限时固定训练 token 数、放大源、减小 $R$ （从更大的池子里挑）；数据受限时固定源、把选出的子集重复训满 token 预算。</p>
+<p>几何上，网页语料在嵌入空间里的密度极不均匀：模板区密度爆棚、长尾主题稀疏。随机采样按密度比例喂数据，等于让模板区主导梯度。SemDeDup 先把密度尖峰削平（每个语义邻域只留代表），SSL Prototypes 再反密度采样（删簇中心附近的最典型者、保留离质心远的高方差点），合起来是把训练分布往“均匀覆盖语义空间”的方向推。注意它从不判断单篇文档“好不好”——质量不在这个框架里，覆盖与冗余才是。</p>
+<p>这也预言了后面的怪现象：网页快照类验证集（C4、CommonCrawl、CC-dedup）困惑度会变差。那些验证点恰好住在被稀疏化的密区里、且本来就是“容易点”（离训练集近、困惑度低）；把密区削平等于主动放弃拟合它们。作者进一步测得网页快照困惑度与下游准确率甚至轻微负相关，而指令数据困惑度（Instruct + Answers）与下游正相关——评测面选错，会把好方法判成坏方法。</p>
+<h3>3. 方法：两步串联，中间必须重新聚类</h3>
+<ul>
+<li><strong>嵌入</strong>：每篇文档过一个 125M OPT，取最后一层末 token 向量（768 维），L2 归一化。文档粒度，不切段。</li>
+<li><strong>第一步 SemDeDup</strong>：k-means 聚类后，在每个簇内删掉彼此落在 epsilon 邻域内的语义近重复，保留率 $R_{\text{dedup}} = 0.75$ 。这个值的选法很讲究：取“还能带来困惑度改善的最高保留率”——目的是只拆模板密簇，删得更狠就开始误删正常数据了。</li>
+<li><strong>重新聚类</strong>：在稀疏化后的语料上重跑 k-means（11K 个簇，约 100M 文档算质心，簇数取文档数的平方根量级；附录测得簇数不敏感）。这一步是 D4 的命门：消融显示省掉重新聚类、沿用旧簇，性能显著变差；重新聚类后簇的平均质心距离分布显示，极密簇确实被拆掉了。</li>
+<li><strong>第二步 SSL Prototypes</strong>：按离最近质心的距离从小到大删——先删最“典型”的，保留高方差的离群长尾。总保留率 $R = R_{\text{dedup}} \times R_{\text{proto}}$ ，主实验 $R = 0.25$ ，即从 4 倍大的源里选四分之一。</li>
+<li><strong>源语料</strong>：5 个 CommonCrawl 快照（2017–2020），CCNet 管线过滤 + MinHash 文档去重，约 600M 文档，称 CC-dedup。D4 的所有收益都是在这个已去重基线之上的增量。</li>
+<li><strong>训练</strong>：OPT 从零训，125M / 3B token、1.3B / 40B token、6.7B / 100B token；评测为 Pile 各子域验证困惑度（分网页快照与非网页快照两组）+ 16 个任务零样本平均 + OPT-IML 指令数据困惑度。</li>
+</ul>
+<h3>4. 主结果一（算力受限）：省约 20% 步数，零样本约 +2 点</h3>
+<p>1.3B / 40B token 上扫保留率：SemDeDup、SSL Prototypes、D4 三种方法在指令困惑度上都优于随机基线，D4 最好，源为目标 4 倍（ $R = 0.25$ ）时差距最明显，且作者估计源继续放大差距还会涨。下游零样本随源放大总体上升，但方差大、趋势不如困惑度干净。</p>
+<p>把最佳配置（ $R = 0.25$ ）搬到 6.7B / 100B token：D4 模型用约 20% 更少的更新步数（图注口径 18–20%）达到基线最终困惑度，训练结束时 16 任务零样本平均高约 2 个点——作者点评这约等于 OPT 与 GPT-3 家族在同一组任务上的差距。附录 A.2 跨规模看（8M / 125M / 1.3B / 6.7B）：困惑度效率增益随规模增大而增大，下游准确率的效率增益在 1.3B 与 6.7B 都约 30%（中间 checkpoint 比较、学习率未退火完，作者自注不完全公平）。</p>
+<h3>5. 主结果二（数据受限）：选对子集训 2 遍，胜随机新数据 1 遍</h3>
+<p>固定 1.3B、总训练 40B token，三组对照（3 个种子均值）：</p>
+<ul>
+<li>随机 40B 新数据训 1 遍（基线）：非网页困惑度 16.27、指令困惑度 14.19。</li>
+<li>随机选 20B 训 2 遍：16.39 / 14.37——重复随机数据确实更差，与 Hernandez et al.、Muennighoff et al. 的结论一致（后者测得随机子集重复超过 4 遍测试损失恶化）。</li>
+<li>D4 选 20B 训 2 遍：16.10 / 13.85——双双好于基线，下游准确率也更高。</li>
+</ul>
+<p>作者称这是首个“重复训胜新数据”的受控结果，并给出处方：最优用法可能是选一个显著更小、分布更好的子集，重复训多遍，而不是单遍扫过尽可能多的数据。注意边界：这里只测了 2 遍、1.3B 规模；重复遍数继续涨会不会翻车，论文没测（见疑问节）。</p>
+<h3>6. 成本账：选择成本比省下的训练便宜一个数量级</h3>
+<p>6.7B 实验里，省 20% 步数约合 4300 GPU 小时（naive 增益）。选择成本：给 400B token 做 125M 嵌入约 888 GPU 小时；k-means 在 96 核 CPU 上约一天，CPU 与 GPU 单价差两个数量级、忽略不计。净增益约 3412 GPU 小时。外推：LLaMA-65B 净增益约 20%、OPT-175B 约 22%——模型越大，选择成本占比越小、效率增益还越大，两头都占便宜。</p>
+<p>和 Day 06 的 WRAP 成本账对照很有意思：改写生成在 1.3B 规模比训练还贵 4 倍，要到 13B 才回本；D4 的嵌入选择在 6.7B 就已经净赚。差别在算子：改写要生成每个 token，嵌入只需前向一遍小模型。管线里“贵算子”（改写、验证）与“便宜算子”（嵌入去重、分类器打分）的预算逻辑完全不同。</p>
+<h3>7. 分析：两个容易误读的点</h3>
+<ul>
+<li><strong>网页困惑度变差不是 bug</strong>：数据选择后 C4 / CommonCrawl / CC-dedup 困惑度一律变差，且 D4 退化最慢。机制如上：这些验证点住在被稀疏的密区、本来就是容易点。作者的结论是这类验证集与训练集太近、不再是泛化的好指标。管线做代理评测时同理：拿与训练语料同分布的验证集选数据，会系统性偏袒“不做选择”。</li>
+<li><strong>不重新聚类，D4 就垮</strong>：省掉中间重新聚类显著变差。原因是第一步删掉密簇成员后，旧质心还停留在模板区的位置上，第二步按旧几何删“典型者”，删的还是错的区域。顺序与中间状态都重要：先修几何、再做选择，不能合并成一步。</li>
+</ul>
+<p>局限作者写明两条：只测了单数据源，现代管线是多源混合（D4 应逐源做再混合，跨源冗余未测）；最大只到 6.7B / 100B token，100B+ 规模未验。另外两个没写明的：嵌入模型是 125M OPT，它的语义空间质量决定一切，换更强的嵌入会怎样没测；MinHash 基线参数温和，激进 MinHash 之上 D4 还剩多少增量没测。</p>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移：嵌进八步管线的哪一步</h2>
+<ul>
+<li>主位是语义去重步，且顺序在改写之后、混合之前：原文先选源（Day 02–03），改写成教材稿（Day 06），然后对“原文 + 教材稿”的并集做 D4 式体检——改写制造的语义重复、定理重述的密簇，都在这一步显形。混合比（Day 04）调域间比例之前，先把域内密度修平。</li>
+<li>五个可直接落地的参数与做法：</li>
+<li><strong>先体检再动手</strong>：嵌入全语料、聚类、抽查最密的簇（作者用簇内质心距离标准差小于 0.03 定位极端密簇）。教材语料里密簇大概率是：同一定义的标准表述、习题模板、改写腔套话。看清密簇是什么，再决定删多少。</li>
+<li><strong>保留率取“刚好拆簇”的最高值</strong>：照 $R_{\text{dedup}} = 0.75$ 的选法——扫保留率，取困惑度（或代理评测）还改善的最高保留率。数学语料里“重复”常常是必要的（同一概念多角度重述是教材的教学设计），删过头会删掉教学冗余，这条尤其要紧。</li>
+<li><strong>嵌入模型要过阈值</strong>：125M OPT 够用是因为任务只是分开模板与主题；数学语料要分开“同一条定理换记号”与“相邻但不同的定理”，嵌入的数学分辨力是新变量。先在小样本上验证嵌入能否把已知同义定理对排到最近邻，再全量跑。</li>
+<li><strong>删典型者要谨慎移植</strong>：SSL Prototypes 删最典型、留长尾，在网页语料里赢；教材语料里“最典型”的恰恰是标准定义、核心定理的标准证明——删它们等于删教材的骨架。管线里第二步可能要反过来用：典型者保底、长尾限量。这一条是本篇与管线之间最大的语义落差，必须自己测。</li>
+<li><strong>重复训的合法性与遍数</strong>：教材精品子集训 2 遍有受控证据支持（且胜随机新数据）；退火阶段（Day 04）反复过精品集与此互洽。但 2 遍之后曲线没测，管线里把遍数当实验变量扫，不要默认越多越好。</li>
+<li>一条红线：D4 的几何只认语义相似，不认真值。两篇语义极近的证明，一篇对、一篇错（量词顺序反了），嵌入距离几乎为零——去重可能把对的那篇删掉、留下错的。去重步必须排在验证步之后，或至少保证每个密簇保留的是验证通过的那篇。顺序是：验证定真值，去重定密度，不能反。</li>
+</ul>
+</section>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<ul>
+<li>重复遍数的上界：只测了 2 遍。Muennighoff et al. 测得随机重复超过 4 遍恶化；D4 子集的翻车点在几遍？教材语料动辄训 4–8 遍（phi-1 约 8 遍），这个上界直接决定管线配方，论文没给。</li>
+<li>激进 MinHash 之上还剩多少：作者自承 MinHash 参数温和。现代管线（FineWeb 级）的 MinHash + 质量分类器之后，D4 的 20% 还剩几成？这是引用本篇数字时最大的折扣项。</li>
+<li>嵌入质量的敏感性：125M OPT 的末 token 向量是很粗糙的文档表示。换专用嵌入模型、或用目标模型自身的表示，增益涨还是跌？附录 A.7 测了不同嵌入空间（正文未展开），值得回看。</li>
+<li>“删典型者”与质量的关系：长尾里既有稀有真知识，也有乱码与毒性内容。D4 不做质量过滤、纯靠几何，零样本还涨了——是长尾的毒被 CCNet 预过滤挡住了，还是典型者删除本身在去毒？换到未预过滤的语料上结论是否成立，未测。</li>
+<li>下游 +2 点的构成：16 任务平均、方差大，附录逐任务图显示各任务涨跌不一。+2 点是普涨还是被两三个任务拉起来的？正文没给逐任务数字，引用时只能带“平均”口径。</li>
+<li>与去污染的关系：本篇完全不谈评测集污染。语义去重顺带会删掉与评测题语义近的训练文档吗？还是反过来，删典型者保留长尾、把污染样本留下了？管线的去污染步不能指望 D4 顺带完成。</li>
+</ul>
+</section>
+<section class="sec" id="sec-9"><h2><span class="n">9</span>原文金句 (1-2句)</h2>
+<blockquote class="pq">
+<p>"cleverly choosing tokens to repeat via D4 outperforms randomly selecting new tokens."</p>
+<p>"the optimal way of using large-scale web data to pre-train LLMs could be: strategically choose a significantly smaller but better-distributed subset of the data and epoch over it multiple times."</p>
+</blockquote>
+</section>
+<section class="sec sec-qa" id="sec-10"><h2><span class="n">10</span>思考题（3 问）</h2>
+<ol>
+<li>D4 的第二步删最典型者、留长尾，在网页语料赢了；教材语料里最典型的是标准定义与核心证明。设计一个对照实验判定管线里该删哪头：同一批教材稿，A 组删典型者、B 组删长尾（保典型）、C 组随机删，同保留率、同 token 预算，用便宜代理评测（小模型 + 数学基准子集）比。预言哪组赢？如果 B 赢，说明教材语料的“密度”语义与网页相反——密度高代表重要而非冗余——这个区分怎么在嵌入几何上事先测出来？</li>
+<li>去重与验证的顺序问题：密簇里对错证明语义几乎重合。设计管线顺序并算成本：方案一先验证后去重（验证成本花在全部文档上）、方案二先去重后验证（每个密簇只验保留的那篇，但可能保留了错的）、方案三去重时每簇保留 k 篇、验证后只留通过的。用 Day 05 的验证成本结构估算三方案的总成本与残余错误率，k 取多少划算？</li>
+<li>“重复训胜新数据”只测到 2 遍。Jun 的教材语料规模远小于网页源，实际要训的遍数可能更高。借 Muennighoff et al. 的数据受限 scaling 框架，设计一个扫遍数的实验：固定总 token 预算，子集规模与遍数反向变化（大子集少遍 vs 小子集多遍），子集都用 D4 选。曲线形状预言：最优点在几遍？如果最优点随模型规模漂移，管线的退火配方（Day 04）要怎么跟着改？</li>
+</ol></section>
+  <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/midtrain/day-07-2023-d4-dedup-diversification/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
+  }
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function() {
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = p + "%";
+  }, {passive: true});
+});
+</script>
+</body>
+</html>

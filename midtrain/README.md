@@ -15,6 +15,8 @@
 | [Day 05](day-05-2026-openmathinstruct-2/) | OpenMathInstruct-2: Accelerating AI for Math with Massive Open-Source Instruction Data（Toshniwal et al., NVIDIA, 2024-10） | 14M 问答对 / 约 600K 唯一问题，Llama-3.1-8B 只做 SFT 就 MATH 51.9%→67.8%；四个消融：格式要短、教师要强、SFT 扛 20% 错解、多样性才是命脉；合成 + 验证的消融手册 |
 | [Day 06](day-06-2026-rephrasing-the-web/) | Rephrasing the Web: A Recipe for Compute and Data-Efficient Language Modeling（Maini et al., CMU + Apple, 2024-01） | Mistral-7B 把 C4 按四种风格改写、真实:改写 1:1 混合，1.3B 只用 85B 真实 token 通用理解 47.4%→49.4%、约 3 倍加速；改写者只管风格不当知识库，教材化改写步的参考实现 |
 
+| [Day 07](day-07-2023-d4-dedup-diversification/) | D4: Improving LLM Pretraining via Document De-Duplication and Diversification（Tirumala et al., Meta AI, 2023-08） | MinHash 后还有语义重复密簇：SemDeDup 保留 0.75 稀疏密簇、重新聚类、再删最典型者，总留 25%；6.7B 省约 20% 步数、零样本约 +2 点，选对子集训 2 遍胜随机新数据 1 遍；语义去重步的参考实现 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）
