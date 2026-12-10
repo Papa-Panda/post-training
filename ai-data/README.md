@@ -25,6 +25,7 @@ ai-data/
 ### 图谱总览（30篇主干 + 主题延伸 + RL 补充系列 Day32–39）
 
 ```mermaid
+%%{init: {'themeVariables': {'fontSize': '22px'}}}%%
 graph TD
   subgraph 归因起源 S-tier 已完成
     A[Day02 Influence 2017] --> B[Day03 TracIn 2020]
