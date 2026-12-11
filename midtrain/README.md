@@ -17,6 +17,8 @@
 
 | [Day 07](day-07-2023-d4-dedup-diversification/) | D4: Improving LLM Pretraining via Document De-Duplication and Diversification（Tirumala et al., Meta AI, 2023-08） | MinHash 后还有语义重复密簇：SemDeDup 保留 0.75 稀疏密簇、重新聚类、再删最典型者，总留 25%；6.7B 省约 20% 步数、零样本约 +2 点，选对子集训 2 遍胜随机新数据 1 遍；语义去重步的参考实现 |
 
+| [Day 08](day-08-2023-data-constrained-scaling/) | Scaling Data-Constrained Language Models（Muennighoff et al., Hugging Face, 2023-05） | 重复数据有定价：4 epoch 近免费（8.7B loss 仅高 0.5%）、约 16 epoch 后收益陡降，有效 token 指数衰减半衰尺度约 15 次重复；数据受限时 epoch 涨得比参数快，少 27% 参数反而更好；遍数预算的定价公式 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）

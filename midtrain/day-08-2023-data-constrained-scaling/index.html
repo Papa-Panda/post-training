@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midtrain Day 08 — Scaling Data-Constrained Language Models</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f7f5f1; --card:#ffffff; --ink:#23272f; --muted:#6b7280;
+  --accent:#1e40af; --accent-ink:#1e3a8a; --accent-bg:#eff6ff;
+  --border:#e8e4dc; --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:50}
+.wrap{max-width:800px;margin:0 auto;padding:32px 20px 80px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:20px;padding:40px 36px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.1em;background:rgba(255,255,255,.18);padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 10px;font-size:29px;line-height:1.45;font-weight:700}
+.hero .sub{opacity:.88;font-size:14.5px;margin:0}
+.toc{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:12px 18px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,.05);z-index:10}
+.toc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font-size:13.5px;color:var(--accent-ink);background:var(--accent-bg);padding:4px 12px;border-radius:999px;text-decoration:none}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 34px;margin:0 0 18px;box-shadow:0 1px 6px rgba(0,0,0,.03);scroll-margin-top:80px}
+.sec h2{margin:0 0 18px;font-size:21px;display:flex;align-items:center;gap:12px;line-height:1.5}
+.sec h2 .n{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--accent-bg);
+  color:var(--accent-ink);font-size:15px;align-items:center;justify-content:center;flex:none;font-weight:700}
+.sec h3{font-size:17.5px;margin:26px 0 10px}
+.sec h4{font-size:16px;margin:20px 0 8px}
+.sec p{margin:0 0 14px}
+.sec ul,.sec ol{margin:0 0 14px;padding-left:24px}
+.sec li{margin-bottom:10px}
+.sec li::marker{color:var(--accent);font-weight:600}
+.sec-lede{background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe}
+.sec-lede p{font-size:18px}
+.sec-qa ol{list-style:none;padding:0;counter-reset:q}
+.sec-qa ol>li{counter-increment:q;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px 18px 66px;position:relative;margin-bottom:14px}
+.sec-qa ol>li::before{content:counter(q);position:absolute;left:20px;top:20px;width:30px;height:30px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;
+  justify-content:center;font-size:15px}
+.sec blockquote{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 12px 12px 0;
+  padding:14px 22px;margin:0 0 16px;color:var(--accent-ink);font-size:17px}
+.sec blockquote p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px;line-height:1.6}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fafafa}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f6;padding:2px 6px;border-radius:6px;font-size:.88em}
+pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit}
+.katex{font-size:1.05em}
+.katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
+  background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
+.tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
+  border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
+.meta-grid{display:grid;grid-template-columns:132px 1fr;gap:10px 14px;font-size:15px;margin:2px 0 8px;align-items:start}
+.meta-grid dt{color:var(--muted);font-weight:600}
+.meta-grid dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.viz{margin:8px 0 22px}
+.stat-strip{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 150px;min-width:128px;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);
+  border:1px solid #bfdbfe;border-radius:12px;padding:14px 14px;text-align:center}
+.stat .v{font-size:25px;font-weight:800;color:var(--accent-ink);line-height:1.35}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.fnode{flex:1 1 0;min-width:104px;background:var(--accent-bg);border:1.5px solid #bfdbfe;border-radius:12px;
+  padding:10px 10px;font-size:13.5px;font-weight:600;color:var(--accent-ink);text-align:center;
+  display:flex;align-items:center;justify-content:center;line-height:1.5}
+.farrow{align-self:center;flex:0 0 auto;color:var(--accent);font-weight:800;font-size:19px;padding:2px 5px}
+.viz-bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(80px,150px) 1fr 72px;gap:10px;align-items:center;font-size:14px}
+.barlabel{text-align:right;font-weight:600;line-height:1.4;overflow:hidden}
+.bartrack{background:#e8eefc;border-radius:999px;height:22px;overflow:hidden}
+.barfill{background:linear-gradient(90deg,#60a5fa,#1e40af);height:100%;border-radius:999px}
+.barval{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vscol{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.vscol h4{margin:0 0 10px;font-size:15px}
+.vscol.vs-a h4{color:var(--accent-ink)}
+.vscol.vs-b h4{color:#7c3aed}
+.vscol ul{margin:0;padding-left:20px}
+.vscol li{margin-bottom:8px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin-top:36px;line-height:2}
+.foot a{color:var(--accent)}
+@media(max-width:640px){.sec{padding:22px 20px}.hero{padding:30px 24px}.hero h1{font-size:23px}body{font-size:16px}
+.vs{grid-template-columns:1fr}.barrow{grid-template-columns:86px 1fr 62px}.meta-grid{grid-template-columns:104px 1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">midtrain · Day 08</span>
+    <h1>Midtrain Day 08 — Scaling Data-Constrained Language Models</h1>
+    <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
+  </header>
+  <details class="toc" open>
+    <summary>目录（点击跳转）</summary>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">大纲</a><a href="#sec-4">和之前工作的关系</a><a href="#sec-5">为什么今天读它</a><a href="#sec-6">核心</a><a href="#sec-7">可迁移：嵌进八步管线的哪一步</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">原文金句 (1-2句)</a><a href="#sec-10">思考题（3 问）</a></nav>
+  </details>
+  <section class="sec" id="sec-0">
+<blockquote class="pq">
+<p>📖 阅读版：https://papa-panda.github.io/post-training/midtrain/day-08-2023-data-constrained-scaling/</p>
+</blockquote>
+</section>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
+<dl class="meta-grid"><dt>Title</dt><dd>Scaling Data-Constrained Language Models</dd><dt>Authors / Org</dt><dd>Niklas Muennighoff, Alexander M. Rush, Boaz Barak, Teven Le Scao, Aleksandra Piktus, Nouamane Tazi, Sampo Pyysalo, Thomas Wolf, Colin Raffel / Hugging Face 等</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2305.16264">https://arxiv.org/abs/2305.16264</a></dd><dt>Date of publication</dt><dd>2023-05-25（v1；本文核对 arXiv HTML v5）</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">midtrain</span><span class="tag">data-constrained-scaling</span><span class="tag">repeated-data</span><span class="tag">epochs</span><span class="tag">chinchilla</span><span class="tag">effective-tokens</span><span class="tag">allocation</span><span class="tag">return</span></div></dd></dl>
+</section>
+<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
+<p>当唯一数据不够时，重复训不是原罪，而是一条可定价的衰减曲线：作者跑了 400 多个训练（10M–9B 参数、最高约 900B 训练 token、最高 1500 epoch 的探索），发现固定算力下重复到 4 epoch 与全是新数据的 loss 差异可忽略——8.7B 模型用 44B 唯一 token 训 4 遍，最终验证 loss 只比 178B 唯一 token 训 1 遍高 0.5%；继续重复仍有收益，但有效 token 的边际价值指数衰减，拟合的半衰尺度约为 15 次重复（即 16 epoch），此后收益陡降；数据受限时最优分配也不是 Chinchilla 式参数与数据等比放大，而是让 epoch 涨得比参数快——在 25B 唯一 token、约 $9.3\times10^{21}$ FLOPs 的验证里，数据受限最优模型比 Chinchilla 建议少 27% 参数，loss 与下游反而更好；另外把缺口用代码填到 50% 也不伤自然语言下游，约等于 2 倍有效数据，再叠 4 epoch 重复可凑出约 8 倍训练 token 而预期质量近似 8 倍唯一数据。<strong>对 Jun 的教材管线，这是给 Day 07 留下的“重复遍数上界”定价的原文：精品小语料先放心训到约 4 遍，4–16 遍是边际递减但仍正收益区，超过约 16 遍就该把算力改投到扩源、改写或合成新数据，而不是继续刷同一批教材。</strong></p>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">4</div><div class="l">epoch 重复 loss 仅高 0.5%（8.7B）</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">唯一数据预算 U</div><div class="farrow">→</div><div class="fnode">拆总 token 为唯一 + 重复</div><div class="farrow">→</div><div class="fnode">有效 token 指数衰减定价</div><div class="farrow">→</div><div class="fnode">epoch 比参数涨得快</div><div class="farrow">→</div><div class="fnode">4 遍近免费、16 遍后改投新数据</div></div>
+<div class="viz viz-bars"><div class="barrow"><div class="barlabel">公式推算有效 token（每 1 单位唯一数据）：4 epoch</div><div class="bartrack"><div class="barfill" style="width:23.2%"></div></div><div class="barval">3.72</div></div><div class="barrow"><div class="barlabel">8 epoch</div><div class="bartrack"><div class="barfill" style="width:41.2%"></div></div><div class="barval">6.59</div></div><div class="barrow"><div class="barlabel">16 epoch</div><div class="bartrack"><div class="barfill" style="width:65.5%"></div></div><div class="barval">10.48</div></div><div class="barrow"><div class="barlabel">上限</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">16</div></div></div>
+<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>数据受限分配：epoch 涨得比参数快、模型更小</h4><ul></ul></div><div class="vscol vs-b"><h4>Chinchilla 等比放大：假设新数据无限、重复时高估参数价值</h4><ul></ul></div></div>
+
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>大纲</h2>
+<ul>
+<li>动机：Chinchilla 假设新数据无限，教材语料天生是数据受限问题</li>
+<li>第一性原理：把总 token 拆成唯一与重复，给重复 token 定一个衰减价格</li>
+<li>公式：有效数据与有效参数的指数饱和形式，及其两个极限</li>
+<li>主结果一（Return）：4 epoch 近免费，约 16 epoch 后收益陡降</li>
+<li>主结果二（Allocation）：epoch 应比参数涨得快，小模型多遍胜大模型少遍</li>
+<li>补数策略：代码填充约 2 倍、过滤只对噪声数据划算</li>
+<li>迁移：教材管线的遍数预算、扩源与重复的换算、退火阶段怎么套</li>
+</ul>
+<p><div class="mermaid">flowchart TB
+    A[唯一数据预算有限&lt;br/&gt;教材语料天生小而精] --&gt; B[拆分总训练 token&lt;br/&gt;唯一 token + 重复次数]
+    B --&gt; C[有效 token 定价&lt;br/&gt;边际价值指数衰减&lt;br/&gt;半衰尺度约 15 次重复]
+    C --&gt; D{重复遍数在哪一区}
+    D --&gt;|约 4 epoch 内| E[近免费区&lt;br/&gt;loss 与新数据差异可忽略]
+    D --&gt;|4 到约 16 epoch| F[递减正收益区&lt;br/&gt;仍值得训、但要和扩源比价]
+    D --&gt;|约 16 epoch 后| G[饱和区&lt;br/&gt;改投扩源 / 改写 / 合成]
+    C --&gt; H[分配修正&lt;br/&gt;epoch 涨得比参数快&lt;br/&gt;小模型多遍胜大模型少遍]
+    E --&gt; I[管线配方&lt;br/&gt;遍数当预算变量&lt;br/&gt;与新数据成本统一换算]
+    F --&gt; I
+    G --&gt; I
+    H --&gt; I
+</div></p>
+</section>
+<section class="sec" id="sec-4"><h2><span class="n">4</span>和之前工作的关系</h2>
+<blockquote class="pq">
+<p>知识图谱位置：midtrain / 重复数据与遍数预算 / 数据受限 scaling 的定价公式。直接回答 Day 07 疑问节的第一条——“重复遍数的上界在哪”——并给 Day 04 的退火、Day 06 的改写提供统一的比价货币：有效 token。</p>
+</blockquote>
+<ul>
+<li>接了哪条线：</li>
+<li>Day 07（D4）：D4 证明选对的子集训 2 遍胜随机新数据 1 遍，但只测到 2 遍；本篇补上遍数轴的完整曲线——随机重复的定价基线。两篇合起来才是完整命题：先用 D4 把子集选对（改分布几何），再用本篇公式决定这个子集刷几遍（改遍数预算）。注意 D4 的子集不是随机子集，其衰减尺度未必还是 15，这是未测的交叉项。</li>
+<li>Day 04（SmolLM2）：退火阶段反复过 FineMath-4+ 精品子集，本质是高重复区操作；本篇解释为什么退火有效（重复精品的边际价值衰减慢于其质量溢价）也给出警告（退火遍数堆太高会进饱和区）。</li>
+<li>Day 06（Rephrasing the Web）：改写把同一原文变成“新”token；用本篇货币看，改写稿的价值介于重复 token 与全新 token 之间——它买的是把衰减曲线往右推。改写成本贵（Day 06 账：1.3B 规模生成比训练贵约 4 倍），值不值要和“直接再刷一遍”的近免费选项比，这正是本篇公式能算的账。</li>
+<li>Day 05（OpenMathInstruct-2）：合成新题是扩唯一数据；本篇给扩源定价——当重复边际价值跌到某点以下，合成一条新题比再刷一遍旧题划算。</li>
+<li>补了哪个短板：</li>
+<li>此前系列只有“选什么、怎么改、怎么混”，没有“刷几遍”的定量规则；本篇把遍数从拍脑袋参数变成可与模型规模、数据规模联立求解的变量。</li>
+<li>Chinchilla 的隐含假设被显式化：它只在单 epoch、新数据无限时成立；教材管线从第一天起就不在这个假设内。</li>
+<li>替代/分叉/改进：</li>
+<li>对“单 epoch 教条”：早期工作明确反对复用数据；本篇用受控对照（同算力、唯一数据量成梯度）证明 4 epoch 内教条过严。</li>
+<li>对 Hernandez et al. 的重复数据 scaling：方向一致（重复价值衰减），本篇的增量是把衰减写进 Chinchilla 式参数公式并验证分配结论，且规模与运行数大得多。</li>
+</ul>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>为什么今天读它</h2>
+<ul>
+<li>Day 07 刚把“重复训胜新数据”立住，疑问节第一条就是遍数上界；不补这一篇，管线配方里最关键的整数——教材稿刷几遍——没有依据。</li>
+<li>Jun 的管线是教科书级的数据受限问题：高质量数学原文总量有限，改写与合成都在制造“准新”数据。扩源、改写、合成、重复四种扩 token 手段需要同一把尺子比价，有效 token 就是这把尺子。</li>
+<li>它同时修正模型规模直觉：数据受限时不该先把模型做大再喂重复数据，而应小模型多遍。这对中训阶段选基座规模、定退火配方是直接可用的分配规则。</li>
+</ul>
+</section>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>核心</h2>
+<h3>1. 问题从哪来：Chinchilla 的世界里新数据无限，现实里不是</h3>
+<p>Chinchilla 定律回答两个问题：给定算力，参数与数据怎么分（Allocation）；加算力能换多少 loss 下降（Return）。它默认训练 token 全是没见过的新数据。作者的出发点是这个默认正在失效：按 Chinchilla 外推，大模型的 token 需求会超过互联网高质量文本存量；对小语种、专业领域（数学教材正是）而言，数据受限不是未来时，是现在时。</p>
+<p>于是问题改写为：唯一数据预算固定时，多花的算力应该投给更大模型还是更多 epoch？重复 token 还值多少？这是本篇用 400 多个受控训练回答的两个问题。</p>
+<h3>2. 第一性原理：把重复 token 定价成衰减的有效 token</h3>
+<p>记唯一 token 数为 $U_D$ ，总训练 token 为 $D$ ，重复次数 $R_D = D/U_D - 1$ （即 epoch 数减一）。Chinchilla 公式里数据项只认 $D$ ；本篇的修正是只认“有效数据” $D^{\prime}$ ：第一遍 token 全价，后续每重复一次，边际价值乘上一个小于一的衰减因子。把离散衰减写成连续形式并积分，得到饱和型公式：</p>
+<p>$$D' = U_D + U_D R_D^{*} (1 - e^{-R_D / R_D^{*}})$$</p>
+<p>其中 $R_D^{*}$ 是拟合出的衰减尺度。两个极限都对：重复很少时 $D^{\prime} \approx D$ ，重复近乎全价；重复无穷多时 $D^{\prime}$ 饱和在 $U_D (1 + R_D^{*})$ ，即同一批数据刷再多遍，最多等价于 $(1 + R_D^{*})$ 倍的新数据。边际价格是导数 $dD'/dR_D = U_D e^{-R_D / R_D^{*}}$ ：第 $R_D$ 次重复时，一整遍的价值只剩首遍的 $e^{-R_D / R_D^{*}}$ 。</p>
+<p>对称地，超出数据所能支撑的“过剩参数”也打折：记 $U_N$ 为与唯一数据量匹配的 Chinchilla 最优参数量， $R_N = N/U_N - 1$ 为参数超额倍数，有效参数 $N^{\prime}$ 用同一饱和形式、自己的尺度 $R_N^{*}$ 。修正后的 loss 公式形不变，只是 $N$ 、 $D$ 换成 $N^{\prime}$ 、 $D^{\prime}$ ：</p>
+<p>$$L(N, D) = A / N'^{\alpha} + B / D'^{\beta} + E$$</p>
+<p>这个构造的妙处是可证伪性： $R_D^{*}$ 与 $R_N^{*}$ 是两个待拟合常数，拟合值直接告诉你重复与堆参数各自的半衰速度；若重复毫无衰减， $R_D^{*}$ 会拟合到无穷大。实验测得 $R_D^{*} \approx 15$ ，且 $R_N^{*} &lt; R_D^{*}$ ——过剩参数贬值比重复数据快，这是分配结论的根源。</p>
+<p>用 $R_D^{*} = 15$ 算一笔账（公式推算，非原文报告值）：每 1 单位唯一数据，训 4 epoch 的有效 token 约 3.72（新数据的 93%），8 epoch 约 6.59（82%），16 epoch 约 10.48（66%），32 epoch 约 14.10，上限 16。边际上，第 4 遍（ $R_D = 3$ ）的价值约为首遍的 82%，第 16 遍约为 37%，第 31 遍约为 13%。“4 遍近免费、16 遍后陡降”就是这条指数曲线在 loss 上的投影。</p>
+<h3>3. 实验设计：两个受控对照</h3>
+<ul>
+<li><strong>Return 对照（固定算力、变唯一数据）</strong>：三档算力（2.8B / 55B token、4.2B / 84B、8.7B / 178B），每档内唯一数据量取 8 个梯度（如 8.7B 档从 178B 唯一 token 单遍，到 4B 唯一 token 约 44 遍），总 token 不变。唯一数据子集严格嵌套（少数据的运行是多数据运行的子集），每 epoch 后打乱，报 held-out 测试 loss 而非训练 loss，避免重复带来的极端过拟合污染结论。</li>
+<li><strong>Allocation 对照（固定唯一数据、变参数与 epoch）</strong>：唯一数据固定 100M / 400M / 1.5B token，网格扫参数量与 epoch 数，画等 loss 轮廓，看最优前沿往哪个方向走。</li>
+<li>底座是 GPT-2 架构与分词器、C4 子集、余弦学习率衰减 10 倍；不用 early stopping，为的是看清过拟合何时发生。</li>
+</ul>
+<h3>4. 主结果一（Return）：4 遍近免费，约 16 遍是拐点</h3>
+<p>固定算力下，唯一数据越少、重复越多，loss 单调变差——重复确实不如新数据。但差得极慢：8.7B 模型 44B 唯一 token 训 4 遍，最终验证 loss 只比 178B 唯一 token 训 1 遍高 0.5%。下游 19 个自然语言任务（0–5 shot 共 114 个分数）上，重复到约 4 epoch（唯一数据只剩 25% 预算）差异不显著，之后才开始掉，与 loss 曲线一致。</p>
+<p>继续重复仍有正收益直到约 16 epoch 附近，其后收益“极快”衰减到零；极端重复（如约 44 遍）会出现 loss 中途上行、模型训坏，参数公式不建模这种反噬，只建模饱和。作者的总结句是：重复的回报相当好，约 16 epoch 前都有意义。</p>
+<h3>5. 主结果二（Allocation）：epoch 涨得比参数快</h3>
+<p>固定 100M 唯一 token 时，其单遍 Chinchilla 最优模型只有约 7M 参数；实验显示靠加 epoch 与加参数能把 loss 再降 50% 以上，最优点在参数与 epoch 各放大 20–60 倍、算力约 7000 倍处——单遍最优严重欠用数据。</p>
+<p>但两者放大速度不对称：因为 $R_N^{*} &lt; R_D^{*}$ ，过剩参数贬值更快，等 loss 前沿建议新增算力优先给 epoch、其次给参数，与 Chinchilla 的等比放大相反。大规模验证：25B 唯一 token、约 $9.3\times10^{21}$ FLOPs 下，数据受限最优模型比 Chinchilla 建议少 27% 参数，loss 与下游都更好。附带好处是推理更便宜；代价是小模型并行度低、训练墙钟未必占优。作者还指出 120B 的 Galactica（106B 唯一 token 训 4.25 遍）按此定律应该显著更小。</p>
+<h3>6. 补数策略：代码填缺口约值 2 倍，过滤只对噪声数据划算</h3>
+<ul>
+<li><strong>代码填充</strong>：唯一自然语言数据不够时用 Python 代码（The Stack）补齐总 token，填到 50%（42B 代码 + 42B 语言）自然语言下游不掉，约等于 2 倍有效数据；再往上填则快速变差。个别任务（WebNLG、bAbI）在加代码后跳升，作者猜测与长程状态追踪能力有关。组合拳：代码扩 2 倍再重复 4 遍，约 8 倍训练 token，预期质量近似 8 倍唯一数据。</li>
+<li><strong>放松过滤</strong>：数据受限时，常用过滤等于主动缩小唯一数据预算。实验显示 perplexity 过滤（留最低困惑度 25%）仍有效，但去重过滤（删 100 字符重叠、只剩 21B token 重复 4 遍）对下游无帮助——注意这与 Day 07 不矛盾：D4 测的是困惑度与选择几何，本篇测的是下游且去重方式是粗暴子串删除；去重的价值可能在防记忆化而非下游分数。作者建议：过滤只留给噪声大的数据，干净数据优先靠代码填充与重复扩量。</li>
+</ul>
+<h3>7. 局限与容易误读的点</h3>
+<ul>
+<li>数据是 C4 网页文本、GPT-2 分词、最大 8.7B； $R_D^{*} \approx 15$ 是这个分布与规模下的拟合值，不是物理常数。数学教材的信息密度、结构重复度与网页完全不同，衰减尺度要自己测。</li>
+<li>公式只建模饱和、不建模反噬：极端重复会训坏（loss 上行），公式预测的仍是平台。把公式外推到几十遍时要留安全边际。</li>
+<li>“4 遍近免费”是同算力对照：它说的是没有新数据时重复不亏，不是说重复与扩源等价——有新数据永远更好，只是好得很少。</li>
+<li>学习率日程与 epoch 数耦合：每组运行按总步数定余弦衰减；中训里在已有 checkpoint 上追加 epoch（学习率已衰减）不在本篇实验形态内，退火阶段套用时要注意这个错位。</li>
+</ul>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移：嵌进八步管线的哪一步</h2>
+<ul>
+<li>主位是混合比与退火步的预算层：管线前六步决定唯一数据 $U_D$ 有多大、质量多高；本篇决定在此之上刷几遍、配多大的模型。它是配方表里“epoch”那一格的定价公式。</li>
+<li>五个可直接落地的换算与做法：</li>
+<li><strong>遍数预算三段式</strong>：教材稿默认约 4 遍（近免费区）；4–16 遍每加一遍都要与扩源成本比价；约 16 遍是硬顶，之后算力改投选源扩量、改写变体或合成新题。退火阶段的精品子集重复计入同一本账，不要退火单独再刷十几遍。</li>
+<li><strong>扩源与重复统一比价</strong>：新扩 1 单位唯一数据的价值是 1；当前第 $R_D$ 次重复一遍的价值是 $e^{-R_D/15}$ 。当重复边际价值跌破扩源的单位成本比（合成/改写一条新数据的成本 ÷ 训一遍的成本），就切换到扩源。这条不等式把 Day 05 合成、Day 06 改写的成本账接上了。</li>
+<li><strong>改写稿按“准新数据”定价</strong>：同一原文的教材改写稿不是纯重复也不是全新；可测其等效 $R_D$ 折扣——固定总 token，比较“原文刷 2 遍”与“原文 + 改写稿各 1 遍”的代理 loss，反推改写稿的有效 token 系数，再决定改写预算。</li>
+<li><strong>中训选基座规模看唯一数据量</strong>：唯一教材数据有限时，优先小一号模型多刷几遍，而不是大模型少遍；推理成本也顺带受益。但若目标是把能力注入已有大基座（continued pretraining），参数已被基座锁定，本篇的分配结论退化为只定遍数。</li>
+<li><strong>代码与形式化数据当填充物</strong>：数学管线里 Lean 代码、SymPy 可执行验证轨迹类似本篇的代码填充——与自然语言教材混合到相当比例可能不伤、反助推理。50% 是网页语境的上限参考，数学语境要自己扫混合比（接 Day 04 的消融方法）。</li>
+<li>一条红线：衰减尺度 15 不能直接搬。教材语料结构性强、重复的“新信息”本就少，衰减可能更快；但教材的教学冗余（同一概念多角度重述）又可能让重复更耐刷。方向未知，必须用小模型代理实验拟合自己的 $R_D^{*}$ ，再定遍数。</li>
+</ul>
+</section>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<ul>
+<li>数学教材语料的 $R_D^{*}$ 是多少？设计代理实验：固定唯一教材子集与小模型，扫 1 / 2 / 4 / 8 / 16 遍（同总 token 对照组用扩量子集），拟合衰减尺度。这是管线配方里最值得先测的一个常数。</li>
+<li>D4 选过的子集衰减更慢吗？Day 07 的子集训 2 遍胜随机新数据，暗示其有效 token 系数大于随机子集；交叉实验（D4 子集 × 遍数扫描）能测出“选得好”把 $R_D^{*}$ 推远多少。</li>
+<li>改写稿与合成题的等效折扣：它们在有效 token 轴上各值多少？测出来才能在扩源、改写、合成、重复四者间做预算优化，而不是各步独立拍脑袋。</li>
+<li>中训形态的错位：本篇是从零训、学习率按总步数排；continued pretraining 是在已衰减学习率的基座上追加数据。追加 epoch 的衰减曲线与从零训是否同形？退火文献（Day 04）与本篇之间缺这座桥。</li>
+<li>过剩参数贬值更快（ $R_N^{*} &lt; R_D^{*}$ ）对 MoE 是否成立？稀疏参数的“过剩”定义不同，数据受限时 MoE 的分配规则可能反转，原文未测。</li>
+</ul>
+</section>
+<section class="sec" id="sec-9"><h2><span class="n">9</span>原文金句 (1-2句)</h2>
+<blockquote class="pq">
+<p>"training with up to 4 epochs of repeated data yields negligible changes to loss compared to having unique data."</p>
+<p>"Meaningful gains from repeating data can be made up to around 16 epochs beyond which returns diminish extremely fast."</p>
+</blockquote>
+</section>
+<section class="sec sec-qa" id="sec-10"><h2><span class="n">10</span>思考题（3 问）</h2>
+<ol>
+<li>用有效 token 公式给管线算一笔账：假设唯一教材数据 $U_D$ 固定，改写一条新教材稿的成本等于训 0.5 遍的成本，合成一条验证通过的新题成本等于训 2 遍的成本。在第几遍之后改写比重复划算？第几遍之后合成比重复划算？若实测数学语料的 $R_D^{*}$ 只有 7（衰减快一倍），这两个切换点各提前多少？这个敏感性说明先测 $R_D^{*}$ 的价值有多大？</li>
+<li>设计拟合自家 $R_D^{*}$ 的便宜代理实验：模型规模、唯一数据量、遍数梯度、同算力对照组怎么设，才能用最少运行把 $R_D^{*}$ 估到 ±30% 精度？评测面选 held-out 教材 loss 还是数学基准子集？结合 Day 07 的教训（与训练同分布的验证集会系统性误判），两个评测面各有什么偏向？</li>
+<li>本篇说数据受限时小模型多遍胜大模型少遍，但 Jun 的中训是在已有大基座上做 continued pretraining，参数量不可选。此时分配问题退化成什么？若基座参数远超唯一数据所能支撑的 $U_N$ ，按 $N^{\prime}$ 公式，追加教材数据的收益上限由什么决定？这是否意味着中训的钱更该花在扩唯一数据（选源、改写、合成）而非遍数上——用公式把这句话量化。</li>
+</ol></section>
+  <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/midtrain/day-08-2023-data-constrained-scaling/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
+  }
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function() {
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = p + "%";
+  }, {passive: true});
+});
+</script>
+</body>
+</html>
