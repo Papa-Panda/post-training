@@ -19,6 +19,8 @@
 
 | [Day 08](day-08-2023-data-constrained-scaling/) | Scaling Data-Constrained Language Models（Muennighoff et al., Hugging Face, 2023-05） | 重复数据有定价：4 epoch 近免费（8.7B loss 仅高 0.5%）、约 16 epoch 后收益陡降，有效 token 指数衰减半衰尺度约 15 次重复；数据受限时 epoch 涨得比参数快，少 27% 参数反而更好；遍数预算的定价公式 |
 
+| [Day 09](day-09-2024-regmix/) | RegMix: Data Mixture as Regression for Language Model Pre-training（Liu et al., Sea AI Lab, 2024-07） | 512 个 1M 代理短跑 + LightGBM 回归搜混合比，预测 1B 排序 Spearman 97.12，定权重算力约 DoReMi 的 10%，7B / 100B 平均胜人工 2.0 点；混合比与便宜代理评测的合体参考实现 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）
