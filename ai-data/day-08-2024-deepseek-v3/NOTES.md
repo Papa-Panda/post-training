@@ -56,11 +56,9 @@ flowchart TD
 
 ## 问答补充（2026-09-08）
 
-> 来自 `ai data` side chat 用户主动问答（2026-09-08 10:26 PDT），归档时精简整理；答案保留原符号定义与结论。
+**问题**：Aux-loss-free 啥意思？
 
-**问题（用户）**：Aux-loss-free 啥意思？
-
-**核心答案**：
+**答**：
 
 先定义符号。MoE 有 $E$ 个 expert，一批 $T$ 个 token。门控网络给 token $t$ 对 expert $i$ 打亲和分 $a_{t,i}$ ，每个 token 选 top- $K$ 个 expert。
 

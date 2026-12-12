@@ -182,7 +182,7 @@ A --&gt; I[Vision adapter 冻结 LM]
 </section>
 <section class="sec" id="sec-5"><h2><span class="n">5</span>问答补充（2026-09-10）</h2>
 <h3>Q1：SFT + RS + DPO 是啥？（用户，10:14 PDT）</h3>
-<p><strong>核心答案</strong>：Day 10 后训练数据引擎的三个齿轮。先钉符号： $\pi_\theta$ = 正在训的模型， $\pi_{\text{ref}}$ = 参考模型（通常是上一轮 SFT 模型）， $r_\phi(x,y)$ = RM 给 (prompt $x$ ，响应 $y$ ) 的打分， $\beta$ = KL 惩罚系数（Llama 取 0.1）。</p>
+<p><strong>答</strong>：Day 10 后训练数据引擎的三个齿轮。先钉符号： $\pi_\theta$ = 正在训的模型， $\pi_{\text{ref}}$ = 参考模型（通常是上一轮 SFT 模型）， $r_\phi(x,y)$ = RM 给 (prompt $x$ ，响应 $y$ ) 的打分， $\beta$ = KL 惩罚系数（Llama 取 0.1）。</p>
 <ul>
 <li><strong>SFT</strong>：给定 (prompt, 好回答) 对，最小化 $-\mathbb{E}[\log \pi_\theta(y|x)]$ 。信号 dense（每 token 都有梯度），但上限被示范质量卡死——模型学不会比示范更好的东西。</li>
 <li><strong>RS</strong>：每 prompt 采样 $K$ 个响应（论文 $K$ 通常 10–30），用 $r_\phi$ 打分只留最高分进 SFT——"用模型自己的裁判提纯数据"，解决人工写不出那么多好回答的瓶颈。</li>
@@ -222,9 +222,8 @@ A --&gt; I[Vision adapter 冻结 LM]
 <p>机制（转述，非论文原话）：向下蒸馏成立因 teacher 分布有 student 没有的信息（净流入）；405B 自采样分布即自身已表示的分布，信息净流入为零，且自身系统性错误模式会被当示范强化——即 "can even degrade" 的来源。注意论文措辞是 "initial experiments revealed"，是作为引入 execution feedback 的动机，不是一次大规模消融。图谱位置："自举有规模上限"在工业论文中的最早书面证据。</p>
 </section>
 <section class="sec" id="sec-6"><h2><span class="n">6</span>问答补充（2026-09-10）</h2>
-<p><strong>思考题 (b)：tool use vs 数学推理的路线分野 + 仓库级 agent 三路分诊（跨 Day10 / Day13 / Day15 / Day29）</strong></p>
-<p><strong>问题（用户，11:20 PDT）</strong>：b1/ tool use 不需要强推理，匹配比较多；b2/ 三路分诊不知道，你讲讲。</p>
-<p><strong>核心答案</strong>：</p>
+<p><strong>问题</strong>：b1/ tool use 不需要强推理，匹配比较多；b2/ 三路分诊不知道，你讲讲。</p>
+<p><strong>答</strong>：</p>
 <p><strong>b1 的机制翻译</strong>：GRPO 的组相对优势 $\hat A_i = \frac{r_i - \text{mean}(\mathbf r)}{\text{std}(\mathbf r)}$ 能提供学习信号，当且仅当 $\text{std}(\mathbf r)$ 显著大于 0——组内得有方差。全对/全错则 $\hat A_i = 0/0$ ，无梯度方向（这就是 R1 系按难度过滤 prompt、只留"将信将疑"中间地带的原因）。tool use 的行为空间小（意图→API 签名映射 + slot filling）， $K\in[10,30]$ 的 offline 采样基本枚举完候选，execution 一跑对错立分，方差天然存在——<strong>它的学习信号不需要在线探索来制造</strong>，所以 Llama 纯 offline 成立。数学推理链长，正确 trajectory 在当前策略下是稀有事件，offline 采 $G$ 条大概率全错 → $\text{std}(\mathbf r)\approx 0$ → GRPO 断粮；online RL 的作用是让策略在训练中自己动起来，把 group 分布推回可学习区。§4.3.1 "405B 自举失效"是同一机制的 offline 版证据：采样分布锁死在生成器能力内、无外部信息注入；打破它需要外部真值（tool use 的 execution）或让 reward 在线带策略发现超典型采样更好的 trajectory（数学）。</p>
 <p><strong>b2 三路分诊</strong>（每路只写准入/退出，不写固定配比）：</p>
 <ul>

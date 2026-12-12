@@ -179,11 +179,8 @@ pre code{background:none;padding:0;color:inherit}
 </ol>
 </section>
 <section class="sec" id="sec-5"><h2><span class="n">5</span>问答补充（2026-10-07）</h2>
-<blockquote class="pq">
-<p>来自 <code>ai data</code> side chat 用户主动问答（2026-10-07 10:47 PDT），归档时精简整理。</p>
-</blockquote>
-<p><strong>问题（用户）</strong>：我们读过一篇讲 synthetic data generation 用 LLM 来做 seed 的深入推演、变化来得到更多 seed 的，是哪篇？</p>
-<p><strong>核心答案</strong>：是本篇 <strong>Day22 Evol-Instruct（WizardLM）</strong>。它拿种子指令当起点，让 LLM 做两类演化：纵深演化（In-depth：加约束、深化、具体化、增加推理步数、复杂化输入，把简单指令改难）和广度演化（In-breadth：仿照种子生成全新任务），迭代几轮后得到量更大、难度分布更宽的指令池，再筛掉退化 / 失败的演化结果。这正是问题里说的「深入推演 + 变化，从 seed 长出更多 seed」。</p>
+<p><strong>问题</strong>：我们读过一篇讲 synthetic data generation 用 LLM 来做 seed 的深入推演、变化来得到更多 seed 的，是哪篇？</p>
+<p><strong>答</strong>：是本篇 <strong>Day22 Evol-Instruct（WizardLM）</strong>。它拿种子指令当起点，让 LLM 做两类演化：纵深演化（In-depth：加约束、深化、具体化、增加推理步数、复杂化输入，把简单指令改难）和广度演化（In-breadth：仿照种子生成全新任务），迭代几轮后得到量更大、难度分布更宽的指令池，再筛掉退化 / 失败的演化结果。这正是问题里说的「深入推演 + 变化，从 seed 长出更多 seed」。</p>
 <p><strong>不要混淆的两篇同线工作</strong>：</p>
 <ul>
 <li><strong>Day21 Self-Instruct</strong> 是源头：175 条人工种子自举出 52k 指令，靠 ROUGE-L 去重；它解决的是「从少量种子扩规模」，不显式提升复杂度。</li>

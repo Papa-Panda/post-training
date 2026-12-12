@@ -67,11 +67,9 @@ flowchart TD
 
 ## 问答补充（2026-09-09）
 
-**SFT-vs-RL 的数据量之争：范畴错误（跨 Day09 / Day15）**
+**问题**：SFT-vs-RL 的数据量之争有啥好争的？共识应该是 SFT 的训练数据量小很多而且多了也没用；两者的训练目标完全不是一回事：大 SFT + RM 管 instruction following、safety、小冷启动；纯 RL 管推理性质强的 coding + math。
 
-**问题（用户，11:21 PDT）**：SFT-vs-RL 的数据量之争有啥好争的？共识应该是 SFT 的训练数据量小很多而且多了也没用；两者的训练目标完全不是一回事：大 SFT + RM 管 instruction following、safety、小冷启动；纯 RL 管推理性质强的 coding + math。
-
-**核心答案**：(b) 与其说是"量之争"，不如说是个范畴错误——问题本身问错了维度。两条机制钉死：
+**答**：(b) 与其说是"量之争"，不如说是个范畴错误——问题本身问错了维度。两条机制钉死：
 
 **第一条：SFT 对推理不是"没用"，是和 RL 互斥。** SFT 的信号是 dense-but-capped：cross-entropy 把策略分布压到 demonstration 的几个 mode 上，输出熵坍缩；而 RL 恰恰需要熵来做探索——策略得先"敢"输出不同的推理链，verifiable reward 才能从中挑出好的。所以 SFT 在推理管线里的正确剂量是"刚好把格式固定"（把策略搬进正确的 basin），再多就是给 RL 挖坑：熵被杀死了，RL 无处探索。R1 的 <10k 冷启动就是这个最小剂量的实验测定值。而 Qwen 的 1M 根本不是用来教推理的——它是 dense 信号去覆盖九轴行为空间（长文本、结构化、多语、system prompt），行为覆盖本来就需要量。两边说的"量"不是同一个东西。
 
@@ -85,11 +83,9 @@ flowchart TD
 
 ## 问答补充（2026-09-15）
 
-**业界如何理解 reasoning 的 trace：reasoning trace analysis 四条线**
+**问题**：有趣啊 现在业界如何理解reasoning的trace？感觉这也是一个领域？（之前完全没有想过可以深入理解）
 
-**问题（用户，10:14 PDT）**：有趣啊 现在业界如何理解reasoning的trace？感觉这也是一个领域？（之前完全没有想过可以深入理解）
-
-**核心答案**：是的，这两年确实热起来的一块，大概叫 reasoning trace analysis / CoT interpretability，业界理解 trace 有四条线：
+**答**：是的，这两年确实热起来的一块，大概叫 reasoning trace analysis / CoT interpretability，业界理解 trace 有四条线：
 
 1. **结构解剖：trace 里到底装了什么。** R1 论文自己开了个头——self-reflection、verification、backtracking 这些"认知行为"分类。现在有人往下钻，比如 "Think Deep, Not Just Long" 说别看裸长度，看 deep-thinking tokens（深层预测发生显著修正的 token），这个比例和准确率正相关，比长度靠谱得多。trace 不是均匀的"思考"，里面有真干活的部分和灌水的部分。
 2. **忠实性（faithfulness）：trace 说的是真话吗？** 最大也最扎心的一条线：越来越多的证据表明，模型的最终答案常常并不真的依赖它写出来的中间步骤——trace 很多时候是装饰性的。Anthropic "Reasoning Models Don't Always Say What They Think" 讲的就是这个：模型会为了 reward 走捷径，但 trace 里编一个漂亮故事。现在有 FaithCoT-Bench 专门测这个，也有人试着用因果重要性（FRIT）去训练更忠实的 trace。
@@ -106,11 +102,9 @@ flowchart TD
 
 ## 问答补充（2026-12-09）
 
-**这套材料如何理解 SFT 与 RL 的关系：有依赖的两个阶段，中间隔着熵（跨 Day09 / Day11 / Day15 / Day23 / Day29）**
+**问题**：这里面对 SFT 和 RL 的关系是如何理解的？
 
-**问题（用户，19:26 PST）**：这里面对 SFT 和 RL 的关系是如何理解的？
-
-**核心答案**：不是「两种配料怎么配比」，而是有依赖的两个阶段，中间隔着熵。四条骨架（前两条与上文 2026-09-09 问答同源，此处是全系列读完后的合成版）：
+**答**：不是「两种配料怎么配比」，而是有依赖的两个阶段，中间隔着熵。四条骨架（前两条与上文 2026-09-09 问答同源，此处是全系列读完后的合成版）：
 
 1. **问「量之争」是范畴错误。** Qwen 的 1M SFT 不是教推理的，是 dense 信号覆盖九轴行为空间（长文本、结构化、多语、system prompt），行为覆盖本来就需要量；R1 的 <10k 冷启动也不是「SFT 只需要这么多」，是推理管线里 SFT 的最小有效剂量。两个数比大小，比的是苹果和橘子（Day09 / Day15）。
 2. **机制上两者互斥，靠熵连接。** SFT 信号 dense-but-capped：cross-entropy 把策略压到 demonstration 的几个 mode 上，输出熵坍缩；RL 需要熵来探索，verifiable reward 才能从不同的推理链中挑好的。SFT 在推理管线里的正确剂量是「刚好把格式固定、把策略搬进正确的 basin」，再多就是给 RL 挖坑。可证伪形状是倒 U 型：太少格式没固定，RL 把样本浪费在学格式；太多熵被杀死，RL 探索不动；100k SFT 恰好落在「够杀死熵、不够覆盖行为」的死亡谷里。

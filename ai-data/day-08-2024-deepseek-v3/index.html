@@ -177,11 +177,8 @@ pre code{background:none;padding:0;color:inherit}
 <p><strong>(b) 冻结的路由与换挡的数据。</strong> V3 用 aux-loss-free 做负载均衡，且最后 500B tokens 把 expert bias 更新速度设为 0（§4.2）。从数据视角论证：这个选择对"训练末期换入高质 annealing 数据"是利还是弊？给出完整机制链条（数据域分布变化 → token 路由分布变化 → expert 负载失衡 → loss 里无惩罚项 → ？），并设计一个<strong>不许改架构</strong>的数据管线侧对冲方案：annealing 窗口的数据域分布要满足什么约束，才能保证冻结的路由不失衡？把这个约束写成在你 500k 池子上可执行的检查规则（输入：候选 annealing 数据集的域直方图；输出：通过 / 降权 / 拒绝；并说明阈值怎么定——不能拍脑袋，要给出定阈值用的 proxy 实验）。</p>
 </section>
 <section class="sec" id="sec-5"><h2><span class="n">5</span>问答补充（2026-09-08）</h2>
-<blockquote class="pq">
-<p>来自 <code>ai data</code> side chat 用户主动问答（2026-09-08 10:26 PDT），归档时精简整理；答案保留原符号定义与结论。</p>
-</blockquote>
-<p><strong>问题（用户）</strong>：Aux-loss-free 啥意思？</p>
-<p><strong>核心答案</strong>：</p>
+<p><strong>问题</strong>：Aux-loss-free 啥意思？</p>
+<p><strong>答</strong>：</p>
 <p>先定义符号。MoE 有 $E$ 个 expert，一批 $T$ 个 token。门控网络给 token $t$ 对 expert $i$ 打亲和分 $a_{t,i}$ ，每个 token 选 top- $K$ 个 expert。</p>
 <p><strong>问题</strong>：训练初期路由会坍缩——少数几个 expert 被所有 token 选中，其他 expert 饿死。负载记 $f_i$ = 分到 expert $i$ 的 token 比例，理想是 $f_i \approx K/E$ 。</p>
 <p><strong>传统解法（aux loss）</strong>：在总 loss 里加一项负载均衡惩罚，最常见的是：</p>

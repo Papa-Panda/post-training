@@ -57,11 +57,9 @@ flowchart TD
 
 ## 问答补充（2026-11-03）
 
-> 来自 `ai data` side chat 用户主动问答（2026-11-02 17:07 PST），归档时精简整理。
+**问题**：看一看 Day 24 D4。
 
-**问题（用户）**：看一看 Day 24 D4。
-
-**核心答案**：本篇 **Day24 D4（Document De-Duplication and Diversification，Tirumala et al. / Meta AI，arXiv 2308.12284）**。核心洞察不是「去重 + 多样化」字面拼接，而是**重复会劫持聚类**：原始数据的 k-means 质心被重复模板钉死，所以必须先把重复逐出、重新聚类让质心回到主题中心，再剪新质心周围的密集区。三步走：
+**答**：本篇 **Day24 D4（Document De-Duplication and Diversification，Tirumala et al. / Meta AI，arXiv 2308.12284）**。核心洞察不是「去重 + 多样化」字面拼接，而是**重复会劫持聚类**：原始数据的 k-means 质心被重复模板钉死，所以必须先把重复逐出、重新聚类让质心回到主题中心，再剪新质心周围的密集区。三步走：
 
 1. **SemDeDup**：文档 embedding（OPT-125M 最后一层）→ 球面 k-means → 簇内余弦相似度超过阈值的判为重复组，每组只留 1 个（默认留离质心最远者），保留率 $R_{dedup} = 0.75$ ；
 2. **re-cluster**：在去重后的数据上重做 k-means——跳过这步效果显著变差，因为旧质心仍被残余重复牵引；
@@ -77,11 +75,9 @@ flowchart TD
 
 ## 问答补充（2026-11-07）
 
-> 来自 `ai data` side chat 用户主动问答（2026-11-07 13:19 PST），归档时精简整理。
+**问题**：semdedup 的主要思路。
 
-**问题（用户）**：semdedup 的主要思路。
-
-**核心答案**：SemDeDup 是 D4 第一步，解决**词面去重抓不住的语义近重复**——比如换个措辞的模板文本、SEO 垃圾、改写过的重复段落。思路很干净：先把文档嵌成向量（D4 用 OPT-125M 最后一层表示；Abbas 等人验证过换 CLIP 也几乎不掉点），做球面 k-means 聚成 5 万量级的大簇；然后在簇内算两两余弦相似度，相似度超过 $1 - \epsilon$ 的就判为一个重复组，每组只留 1 个。
+**答**：SemDeDup 是 D4 第一步，解决**词面去重抓不住的语义近重复**——比如换个措辞的模板文本、SEO 垃圾、改写过的重复段落。思路很干净：先把文档嵌成向量（D4 用 OPT-125M 最后一层表示；Abbas 等人验证过换 CLIP 也几乎不掉点），做球面 k-means 聚成 5 万量级的大簇；然后在簇内算两两余弦相似度，相似度超过 $1 - \epsilon$ 的就判为一个重复组，每组只留 1 个。
 
 两个关键细节：
 
@@ -96,11 +92,9 @@ flowchart TD
 
 ## 问答补充（2026-11-07）
 
-**trajectory embedding：repo 里有没有、找哪 4 篇、Prismatic Synthesis / G-Vendi（跨 Day03 / Day04 / Day17–19 / Day24 / Day28–29）**
+**问题**：我的这个 repo 中有没有对 trajectory or trace 做 embedding 的？
 
-**问题（用户，13:20 PST）**：我的这个 repo 中有没有对 trajectory or trace 做 embedding 的？
-
-**核心答案**：查过了——没有。trajectory / trace 出现的地方不少，但都不是 embedding：
+**答**：查过了——没有。trajectory / trace 出现的地方不少，但都不是 embedding：
 
 - **Day 29 SWE-Gym**：trajectory 是数据本身，schema 是 `{issue, repo_snapshot, environment, tests, trajectory, outcome}`，靠单元测试结果筛轨迹，不做向量化。
 - **Day 03 TracIn**：这里的 trajectory 是训练轨迹（优化路径），影响力是沿 checkpoint 的梯度点积记账，不是把轨迹嵌成向量。
@@ -110,9 +104,9 @@ flowchart TD
 
 结论：如果要找的是「trajectory embedding」这个技术（比如把 agent rollout 嵌成向量做聚类、去重、检索），这 30 篇里没有现成的。
 
-**问题（用户，15:36 PST）**：可以，先找找（trajectory embedding 方向的论文）。
+**问题**：可以，先找找（trajectory embedding 方向的论文）。
 
-**核心答案**：最对口的 4 篇，按和这条线的贴合度排：
+**答**：最对口的 4 篇，按和这条线的贴合度排：
 
 1. **Divergent Paths: Learning an Outcome-Predictive Representation of LLM Agent Trajectories**（Gill et al., 2026-10）：最直接的一篇——把 agent 的 action–observation 序列嵌进共享空间，成功和失败的 rollout 在里面是分得开的（held-out outcome 预测最高 0.95 AUROC）。基于此做了 Precog-RM，一个 few-shot 元学习判别器，接到 GRPO 控制器上能省 47.3% 训练 FLOPs。直接接 Day 28/29 那条 agent 轨迹数据线。https://arxiv.org/abs/2610.19614
 2. **RL Squeezes, SFT Expands: A Comparative Study of Reasoning LLMs**（Matsutani & Kojima, 2025-09）：轨迹级聚类——把整条推理轨迹聚类去重后发现，RL 压缩错误轨迹、SFT 扩张正确轨迹；步级再把句子嵌成向量建推理图。接 Day 17/18（LIMO / s1 的推理链筛选）那条线。https://arxiv.org/abs/2509.21128
@@ -121,9 +115,9 @@ flowchart TD
 
 **后续（未定）**：助手问先精读哪一篇（第 1 篇和 Day 29 SWE-Gym 的轨迹数据最咬合，第 2 篇和 Day 17/18 的推理链最咬合）；用户尚未回复。
 
-**问题（用户，15:37 PST）**：https://proceedings.neurips.cc/paper_files/paper/2025/hash/82a34882f560db982d1257b5af461605-Abstract-Conference.html 这个呢？
+**问题**：https://proceedings.neurips.cc/paper_files/paper/2025/hash/82a34882f560db982d1257b5af461605-Abstract-Conference.html 这个呢？
 
-**核心答案**：这篇不是 trajectory embedding，但和这条线咬合得比上面 4 篇还深，值得认真看。
+**答**：这篇不是 trajectory embedding，但和这条线咬合得比上面 4 篇还深，值得认真看。
 
 **Prismatic Synthesis: Gradient-based Data Diversification Boosts Generalization in LLM Reasoning**（NeurIPS 2025）。核心是两件东西：
 

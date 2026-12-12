@@ -60,8 +60,6 @@ $$\lambda\to 0,\qquad \lambda\to\infty$$
 
 ## 问答补充（2026-09-04）
 
-本节收录 2026-09-04 晚侧聊中的用户问答（已按"先问题、再推导、最后几何含义"整理为结构化条目），不改动上方既有内容。
-
 ### Q1：BM25 是什么
 
 BM25 是经典的信息检索相关度公式：给定查询 $q$ 与文档池，按相关度排序文档。核心三项——词频（边际递减）、逆文档频率（罕见词权重高）、长度归一化（惩罚堆词长文档）：
@@ -146,8 +144,6 @@ $$L_*(\theta+\Delta\theta_z)-L_*(\theta)\approx -\eta\,g_*^\top\frac{\hat m_z}{\
 **知识图谱关系**：Q3–Q5 共同构成了"LESS 计分规则的完整推导链条"，上接本 NOTES"核心 §2 Data Pipeline（Adam 修正后的 influence）"与"第二轮复习 §1 核心命题"，下接 Day 19 Vendi / Day 24 D4 的"单均值 + 无 diversity"缺口讨论。Q1–Q2 澄清了 BM25 的准确位置：LESS 实验的文本相似度对照基线（与 random、DSIR、RDS 并列），非 30 篇阅读路线成员。
 
 ## 问答补充（2026-09-11）
-
-本节收录 2026-09-11 晚侧聊中的用户问答，问题来自上方"疑问 / 下一步"的两个开放问题。不改动上方既有内容。
 
 ### Q6：code generation 的 target 靶子怎么写（execution trace + rejection sampling）
 

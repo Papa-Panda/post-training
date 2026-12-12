@@ -173,7 +173,6 @@ pre code{background:none;padding:0;color:inherit}
 - 哪些跨 seed、跨 target slice、固定 token budget 的证据，才足以把该样本从默认保留改为删除。</p>
 </section>
 <section class="sec" id="sec-5"><h2><span class="n">5</span>问答补充（2026-09-04）</h2>
-<p>本节收录 2026-09-04 晚侧聊中关于 TracIn 的用户问答，不改动上方既有内容。</p>
 <h3>Q：TracIn 的数学怎么做</h3>
 <p>记号： $z=(x,y)$ 为训练样本， $z_{\text{target}}$ 为目标样本， $z_t$ 为第 $t$ 步实际采到的数据。</p>
 <p>TracIn 的问题：<strong>在真实的训练路径上，训练样本 $z$ 在哪一步、朝哪个方向改变了目标 loss？</strong>它不问"删掉它会怎样"（那是 Influence 的问题），也不问"文本有多像"（那是 BM25 的问题），而是问训练中<strong>实际发生过什么</strong>。</p>

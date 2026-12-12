@@ -180,11 +180,8 @@ pre code{background:none;padding:0;color:inherit}
 <p>相关讨论（Gemini 网页版，2026-09-24）：https://gemini.google.com/app/b10432c02e770db5</p>
 </section>
 <section class="sec" id="sec-5"><h2><span class="n">5</span>问答补充（2026-11-03）</h2>
-<blockquote class="pq">
-<p>来自 <code>ai data</code> side chat 用户主动问答（2026-11-02 17:07 PST），归档时精简整理。</p>
-</blockquote>
-<p><strong>问题（用户）</strong>：看一看 Day 24 D4。</p>
-<p><strong>核心答案</strong>：本篇 <strong>Day24 D4（Document De-Duplication and Diversification，Tirumala et al. / Meta AI，arXiv 2308.12284）</strong>。核心洞察不是「去重 + 多样化」字面拼接，而是<strong>重复会劫持聚类</strong>：原始数据的 k-means 质心被重复模板钉死，所以必须先把重复逐出、重新聚类让质心回到主题中心，再剪新质心周围的密集区。三步走：</p>
+<p><strong>问题</strong>：看一看 Day 24 D4。</p>
+<p><strong>答</strong>：本篇 <strong>Day24 D4（Document De-Duplication and Diversification，Tirumala et al. / Meta AI，arXiv 2308.12284）</strong>。核心洞察不是「去重 + 多样化」字面拼接，而是<strong>重复会劫持聚类</strong>：原始数据的 k-means 质心被重复模板钉死，所以必须先把重复逐出、重新聚类让质心回到主题中心，再剪新质心周围的密集区。三步走：</p>
 <ol>
 <li><strong>SemDeDup</strong>：文档 embedding（OPT-125M 最后一层）→ 球面 k-means → 簇内余弦相似度超过阈值的判为重复组，每组只留 1 个（默认留离质心最远者），保留率 $R_{dedup} = 0.75$ ；</li>
 <li><strong>re-cluster</strong>：在去重后的数据上重做 k-means——跳过这步效果显著变差，因为旧质心仍被残余重复牵引；</li>
@@ -196,11 +193,8 @@ pre code{background:none;padding:0;color:inherit}
 <p><strong>图谱关系</strong>：Day19（度量）→ Day24（工程流程）→ Day25（端到端瀑布）；回接 Day07 / Day14 的预训练去重管线。</p>
 </section>
 <section class="sec" id="sec-6"><h2><span class="n">6</span>问答补充（2026-11-07）</h2>
-<blockquote class="pq">
-<p>来自 <code>ai data</code> side chat 用户主动问答（2026-11-07 13:19 PST），归档时精简整理。</p>
-</blockquote>
-<p><strong>问题（用户）</strong>：semdedup 的主要思路。</p>
-<p><strong>核心答案</strong>：SemDeDup 是 D4 第一步，解决<strong>词面去重抓不住的语义近重复</strong>——比如换个措辞的模板文本、SEO 垃圾、改写过的重复段落。思路很干净：先把文档嵌成向量（D4 用 OPT-125M 最后一层表示；Abbas 等人验证过换 CLIP 也几乎不掉点），做球面 k-means 聚成 5 万量级的大簇；然后在簇内算两两余弦相似度，相似度超过 $1 - \epsilon$ 的就判为一个重复组，每组只留 1 个。</p>
+<p><strong>问题</strong>：semdedup 的主要思路。</p>
+<p><strong>答</strong>：SemDeDup 是 D4 第一步，解决<strong>词面去重抓不住的语义近重复</strong>——比如换个措辞的模板文本、SEO 垃圾、改写过的重复段落。思路很干净：先把文档嵌成向量（D4 用 OPT-125M 最后一层表示；Abbas 等人验证过换 CLIP 也几乎不掉点），做球面 k-means 聚成 5 万量级的大簇；然后在簇内算两两余弦相似度，相似度超过 $1 - \epsilon$ 的就判为一个重复组，每组只留 1 个。</p>
 <p>两个关键细节：</p>
 <ul>
 <li><strong>留谁</strong>：默认留离簇质心余弦相似度最低的那个（离质心最远者）。附录 E.3 的消融说留远 / 随机 / 留近三种策略下游差异可忽略。</li>
@@ -211,9 +205,8 @@ pre code{background:none;padding:0;color:inherit}
 <p><strong>关联</strong>：Day24 D4；对照 Day19 Vendi Score（度量）与 Day30 防污染（同一套 embedding 近邻机器）。</p>
 </section>
 <section class="sec" id="sec-7"><h2><span class="n">7</span>问答补充（2026-11-07）</h2>
-<p><strong>trajectory embedding：repo 里有没有、找哪 4 篇、Prismatic Synthesis / G-Vendi（跨 Day03 / Day04 / Day17–19 / Day24 / Day28–29）</strong></p>
-<p><strong>问题（用户，13:20 PST）</strong>：我的这个 repo 中有没有对 trajectory or trace 做 embedding 的？</p>
-<p><strong>核心答案</strong>：查过了——没有。trajectory / trace 出现的地方不少，但都不是 embedding：</p>
+<p><strong>问题</strong>：我的这个 repo 中有没有对 trajectory or trace 做 embedding 的？</p>
+<p><strong>答</strong>：查过了——没有。trajectory / trace 出现的地方不少，但都不是 embedding：</p>
 <ul>
 <li><strong>Day 29 SWE-Gym</strong>：trajectory 是数据本身，schema 是 <code>{issue, repo_snapshot, environment, tests, trajectory, outcome}</code>，靠单元测试结果筛轨迹，不做向量化。</li>
 <li><strong>Day 03 TracIn</strong>：这里的 trajectory 是训练轨迹（优化路径），影响力是沿 checkpoint 的梯度点积记账，不是把轨迹嵌成向量。</li>
@@ -222,8 +215,8 @@ pre code{background:none;padding:0;color:inherit}
 <li><strong>Day 24 D4 SemDeDup</strong>：嵌的是<strong>文档</strong>（OPT-125M 表示）做语义去重，不是轨迹。</li>
 </ul>
 <p>结论：如果要找的是「trajectory embedding」这个技术（比如把 agent rollout 嵌成向量做聚类、去重、检索），这 30 篇里没有现成的。</p>
-<p><strong>问题（用户，15:36 PST）</strong>：可以，先找找（trajectory embedding 方向的论文）。</p>
-<p><strong>核心答案</strong>：最对口的 4 篇，按和这条线的贴合度排：</p>
+<p><strong>问题</strong>：可以，先找找（trajectory embedding 方向的论文）。</p>
+<p><strong>答</strong>：最对口的 4 篇，按和这条线的贴合度排：</p>
 <ol>
 <li><strong>Divergent Paths: Learning an Outcome-Predictive Representation of LLM Agent Trajectories</strong>（Gill et al., 2026-10）：最直接的一篇——把 agent 的 action–observation 序列嵌进共享空间，成功和失败的 rollout 在里面是分得开的（held-out outcome 预测最高 0.95 AUROC）。基于此做了 Precog-RM，一个 few-shot 元学习判别器，接到 GRPO 控制器上能省 47.3% 训练 FLOPs。直接接 Day 28/29 那条 agent 轨迹数据线。https://arxiv.org/abs/2610.19614</li>
 <li><strong>RL Squeezes, SFT Expands: A Comparative Study of Reasoning LLMs</strong>（Matsutani &amp; Kojima, 2025-09）：轨迹级聚类——把整条推理轨迹聚类去重后发现，RL 压缩错误轨迹、SFT 扩张正确轨迹；步级再把句子嵌成向量建推理图。接 Day 17/18（LIMO / s1 的推理链筛选）那条线。https://arxiv.org/abs/2509.21128</li>
@@ -231,8 +224,8 @@ pre code{background:none;padding:0;color:inherit}
 <li><strong>SkillSynth: Toward Scalable Terminal Task Synthesis via Skill Graphs</strong>（2026-04）：终端 agent 的轨迹多样性分析——用 embedding 模型把轨迹里抽出的 scenario/skill 嵌成向量，聚类去重后算 unique 覆盖，直接是「轨迹 embedding + 聚类去重 + 多样性度量」三件套。https://arxiv.org/abs/2604.25727</li>
 </ol>
 <p><strong>后续（未定）</strong>：助手问先精读哪一篇（第 1 篇和 Day 29 SWE-Gym 的轨迹数据最咬合，第 2 篇和 Day 17/18 的推理链最咬合）；用户尚未回复。</p>
-<p><strong>问题（用户，15:37 PST）</strong>：https://proceedings.neurips.cc/paper_files/paper/2025/hash/82a34882f560db982d1257b5af461605-Abstract-Conference.html 这个呢？</p>
-<p><strong>核心答案</strong>：这篇不是 trajectory embedding，但和这条线咬合得比上面 4 篇还深，值得认真看。</p>
+<p><strong>问题</strong>：https://proceedings.neurips.cc/paper_files/paper/2025/hash/82a34882f560db982d1257b5af461605-Abstract-Conference.html 这个呢？</p>
+<p><strong>答</strong>：这篇不是 trajectory embedding，但和这条线咬合得比上面 4 篇还深，值得认真看。</p>
 <p><strong>Prismatic Synthesis: Gradient-based Data Diversification Boosts Generalization in LLM Reasoning</strong>（NeurIPS 2025）。核心是两件东西：</p>
 <ul>
 <li><strong>G-Vendi</strong>：把 Day 19 Vendi Score 的多样性度量从 embedding / 特征空间搬到了<strong>梯度空间</strong>——用模型诱导的 loss 梯度的熵来量多样性。在 300+ 次受控训练 run 上，G-Vendi 和 OOD 泛化性能的 Spearman 相关约 0.9，比 n-gram / embedding 那些启发式多样性指标都强，还能扩展到百万级样本。</li>

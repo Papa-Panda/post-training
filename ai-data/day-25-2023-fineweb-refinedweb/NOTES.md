@@ -67,13 +67,11 @@ flowchart TD
 
 ## 问答补充（2026-11-22）
 
-**mid-training 数学语料管线：SFT 语料生成论文总结 + 六处改进（跨 Day 19 / 24 / 25 等）**
+**问题**：总结下 SFT 语料生成的论文。
 
-**问题（用户，11:53 PST）**：总结下 SFT 语料生成的论文。
+**问题**：我现在在搞 mid-train 数学语料，不太确定我现在的做法是否能有别的改进。
 
-**问题（用户，11:54 PST）**：我现在在搞 mid-train 数学语料，不太确定我现在的做法是否能有别的改进。
-
-**核心答案**：两问相隔 26 秒，助手合并一次回答。先对齐现状——把数学研究论文转成 textbook 式内容做 mid-training，合作方 Shuchao Bi，质量关五类 QA（SymPy、数值代入、模型交叉、Lean、故意放错测检出率）。六处可抠的方向：
+**答**：先对齐现状——把数学研究论文转成 textbook 式内容做 mid-training，合作方 Shuchao Bi，质量关五类 QA（SymPy、数值代入、模型交叉、Lean、故意放错测检出率）。六处可抠的方向：
 
 1. **选源**：加教育价值分类器（FineWeb-Edu 思路，按定理密度、证明完整度、符号内容占比打分，只转高分区）；或用小模型跑 selective language modeling 式打分（Rho-1 思路），只保留对目标能力"可学"的部分。
 2. **转换**：输出格式锁死成固定结构——定义 → 直觉 → 定理 → 证明梗概 → 例题 → 习题；定理和证明核心步骤尽量贴原文，只扩写解释性文字。
@@ -84,9 +82,9 @@ flowchart TD
 
 **后续（未定）**：助手问选源、转换、验证、混合这四段里哪段最没把握、往那段深挖；用户未直接回答，随后只要求重印带阅读版链接（见下一条）。
 
-**问题（用户，15:00 PST）**：重新打印上面这些，相应的文章给一个 GitHub 阅读版链接。
+**问题**：重新打印上面这些，相应的文章给一个 GitHub 阅读版链接。
 
-**核心答案**：重印六条，每条附链接，并说明 repo 里有阅读版的只有三篇（Vendi、SemDeDup、FineWeb），Llemma、DeepSeekMath、Rho-1 在 repo 里没有，给 arXiv 原文链接：
+**答**：重印六条，每条附链接，并说明 repo 里有阅读版的只有三篇（Vendi、SemDeDup、FineWeb），Llemma、DeepSeekMath、Rho-1 在 repo 里没有，给 arXiv 原文链接：
 
 - FineWeb / RefinedWeb（最接近 FineWeb-Edu 的 repo 内阅读版）：[Day 25 阅读版](https://papa-panda.github.io/post-training/ai-data/day-25-2023-fineweb-refinedweb/)
 - Rho-1（repo 里没有阅读版）：[arXiv:2404.07965](https://arxiv.org/abs/2404.07965)
