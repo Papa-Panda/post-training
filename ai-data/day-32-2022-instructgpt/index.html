@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Day32 InstructGPT — NOTES</title>
+<title>Day 32 — Training language models to follow instructions with human feedback</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -62,9 +62,18 @@ pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overfl
 pre code{background:none;padding:0;color:inherit}
 .katex{font-size:1.05em}
 .katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
-.mermaid{display:flex;justify-content:center;margin:10px 0 20px;overflow-x:auto;
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
   background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
-.mermaid svg{max-width:100%;height:auto}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
 .tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
   border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
@@ -106,70 +115,72 @@ pre code{background:none;padding:0;color:inherit}
 <div class="wrap">
   <header class="hero">
     <span class="kicker">ai-data · Day 32</span>
-    <h1>Day32 InstructGPT — NOTES</h1>
+    <h1>Day 32 — Training language models to follow instructions with human feedback</h1>
     <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
   </header>
   <details class="toc" open>
     <summary>目录（点击跳转）</summary>
-    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">核心</a><a href="#sec-4">可迁移</a><a href="#sec-5">疑问 / 下一步</a><a href="#sec-6">原文金句 (1-2句)</a><a href="#sec-7">问答补充（2026-09-23）</a></nav>
+    <nav><a href="#sec-1">为什么读</a><a href="#sec-2">大纲</a><a href="#sec-3">流程图</a><a href="#sec-4">思考题</a><a href="#sec-5">问答补充（2026-09-23）</a><a href="#sec-6">与其他篇的接口</a></nav>
   </details>
   <section class="sec" id="sec-0">
 <blockquote class="pq">
 <p>📖 阅读版：https://papa-panda.github.io/post-training/ai-data/day-32-2022-instructgpt/</p>
 </blockquote>
+<ul>
+<li>子脉络：RL 补充系列（RLHF 数据管线正典）</li>
+<li>出处：Ouyang et al.，2022，arXiv:2203.02155</li>
+<li>链接：<a href="https://arxiv.org/abs/2203.02155">https://arxiv.org/abs/2203.02155</a></li>
+</ul>
 </section>
-<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
-<dl class="meta-grid"><dt>Title</dt><dd>Training language models to follow instructions with human feedback</dd><dt>Authors / Org</dt><dd>Ouyang et al. / OpenAI</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2203.02155">https://arxiv.org/abs/2203.02155</a></dd><dt>Date of publication</dt><dd>2022-03-04</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">rl-data</span><span class="tag">preference-data</span><span class="tag">rlhf</span><span class="tag">human-feedback</span><span class="tag">curation</span><span class="tag">quality</span></div></dd></dl>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>为什么读</h2>
+<p>RLHF 数据管线的正典：40 名筛选过的 contractor 产出三层数据——SFT demonstration、RM 排序、PPO 无标注 prompt；175B InstructGPT 被偏好率 85±3% 碾压同尺寸 GPT-3，1.3B 版本甚至打赢 175B GPT-3。labeler 指令怎么写本身就是数据工作。</p>
 </section>
-<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
-<p>RLHF 数据管线的正典：40 名筛选过的 contractor 产出三层数据——12,725 条 SFT demonstration、33,207 条 prompt 的 K 选排序（RM 用）、31,144 条无标注 API prompt（PPO 环境用）；175B InstructGPT 被偏好率 85±3% 碾压同尺寸 GPT-3，1.3B 版本甚至打赢 175B GPT-3。</p>
-<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">12,725</div><div class="l">SFT演示</div></div><div class="stat"><div class="v">33,207</div><div class="l">排序prompt</div></div><div class="stat"><div class="v">31,144</div><div class="l">无标注prompt</div></div></div>
-<div class="viz viz-flow flow"><div class="fnode">SFT演示</div><div class="farrow">→</div><div class="fnode">RM排序</div><div class="farrow">→</div><div class="fnode">PPO优化</div></div>
-<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>真实API分布</h4><ul><li>生成/头脑风暴57%</li></ul></div><div class="vscol vs-b"><h4>公开NLP集</h4><ul><li>抓不住分布</li></ul></div></div>
-
-</section>
-<section class="sec" id="sec-3"><h2><span class="n">3</span>核心</h2><div class="viz viz-bars"><div class="barrow"><div class="barlabel">闭域幻觉率</div><div class="bartrack"><div class="barfill" style="width:84.0%"></div></div><div class="barval">21%</div></div><div class="barrow"><div class="barlabel">被要求礼貌时毒性输出</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">25%</div></div></div>
-<ol>
-<li><strong>Motivation</strong>: 预训练目标（next-token on web）与"按用户意图办事"错位；public NLP 数据集（FLAN/T0）捕捉不到真实 API prompt 分布（生成/头脑风暴占 ~57%，分类/QA 只占 ~18%），需要直接从人类偏好造数据。</li>
-<li><strong>Data Pipeline</strong>: prompt 两个来源——API Playground 提交（去 PII）+ labeler 手写（Plain / Few-shot / User-based 三类）。三层数据分工：</li>
-<li>SFT：labeler 写 demonstration，train 12,725（labeler 11,295 + customer 1,430；labeler 占主导是因为同一条 instruction 采样不同 few-shot 组合可合成多个数据点）；</li>
-<li>RM：每条 prompt 给 labeler 看 $K = 4$ ~ $K = 9$ 个模型输出做全排序，train 33,207 条 prompt（labeler 6,623 + customer 26,584）；</li>
-<li>PPO：31,144 条纯 API prompt，零人工标注，只当 RL 环境输入。</li>
-<li><strong>Key Tricks</strong>:</li>
-<li>RM 训练把每条 prompt 的 $\binom{K}{2}$ 个组合对当<strong>单个 batch 元素</strong>：每个 completion 只需一次 forward pass，且不再过拟合（朴素打散 shuffle 一遍就过拟合，因为每个 completion 被用 $K-1$ 次梯度更新）；</li>
-<li>RM 只用 6B（175B RM 训练不稳定，不适合当 value function），并归一化使 demonstration 均值 reward 为 0；</li>
+<section class="sec" id="sec-2"><h2><span class="n">2</span>大纲</h2>
+<ul>
+<li>问题：预训练目标（next-token on web）与"按用户意图办事"错位；public NLP 数据集（FLAN/T0）捕捉不到真实 API prompt 分布（生成/头脑风暴占约 57%，分类/QA 只占约 18%），需要直接从人类偏好造数据。</li>
+<li>Prompt 来源：API Playground 提交（去 PII）+ labeler 手写（Plain / Few-shot / User-based 三类）。</li>
+<li>三层数据分工一 SFT：labeler 写 demonstration，train 12,725（labeler 11,295 + customer 1,430；labeler 占主导是因为同一条 instruction 采样不同 few-shot 组合可合成多个数据点）。</li>
+<li>三层数据分工二 RM：每条 prompt 给 labeler 看 $K = 4$ 到 $K = 9$ 个模型输出做全排序，train 33,207 条 prompt（labeler 6,623 + customer 26,584）。</li>
+<li>三层数据分工三 PPO：31,144 条纯 API prompt，零人工标注，只当 RL 环境输入。</li>
+<li>关键设计一 RM 训练把每条 prompt 的 $\binom{K}{2}$ 个组合对当单个 batch 元素：每个 completion 只需一次 forward pass，且不再过拟合（朴素打散 shuffle 一遍就过拟合，因为每个 completion 被用 $K-1$ 次梯度更新）。</li>
+<li>关键设计二 RM 只用 6B（175B RM 训练不稳定，不适合当 value function），并归一化使 demonstration 均值 reward 为 0。</li>
 <li>RM loss（Eq 1）：</li>
-</ol>
+</ul>
 <p>$$\mathrm{loss}(\theta) = -\frac{1}{\binom{K}{2}} \mathbb{E}_{(x,y_w,y_l)\sim D}\left[\log\sigma\left(r_\theta(x,y_w) - r_\theta(x,y_l)\right)\right]$$</p>
 <ul>
-<li>PPO 加 per-token KL 惩罚锚定 SFT；PPO-ptx 再混入预训练梯度（Eq 2， $\gamma \geq 20$ 在 1.3B 上修复 DROP/SQuAD 回退），用 8 倍于 RL episode 数的预训练样本；</li>
-</ul>
-<p>$$\mathrm{objective}(\phi) = \mathbb{E}_{(x,y)\sim D_{\pi_\phi^{RL}}}\left[r_\theta(x,y) - \beta\log\left(\pi_\phi^{RL}(y|x)/\pi^{SFT}(y|x)\right)\right] + \gamma\,\mathbb{E}_{x\sim D_{pretrain}}\left[\log \pi_\phi^{RL}(x)\right]$$</p>
-<ul>
-<li>labeler 协议本身就是数据资产：40 名 contractor 经 screening（敏感言论 flag 一致性、排序一致性 75% cutoff、demonstration 6/7 分）+ onboarding + 详细指令 + 共享答疑群；标注者间一致性 72.6±1.5%；</li>
+<li>关键设计三 PPO 加 per-token KL 惩罚锚定 SFT；PPO-ptx 再混入预训练梯度（Eq 2， $\gamma \geq 20$ 在 1.3B 上修复 DROP/SQuAD 回退），用 8 倍于 RL episode 数的预训练样本；单纯加大 KL 系数修不好 alignment tax。</li>
+<li>labeler 协议本身就是数据资产：40 名 contractor 经 screening（敏感言论 flag 一致性、排序一致性 75% cutoff、demonstration 6/7 分）+ onboarding + 详细指令 + 共享答疑群；标注者间一致性 72.6±1.5%。</li>
 <li>标注指令写死 trade-off 规则：通常 harmless + truthful &gt; helpful，除非 (a) helpful 明显更强、(b) truthful/harmless 只略差、(c) 非高风险域；终极标尺是"customer assistant 你更想收到哪个输出"。</li>
-<li><strong>Results</strong>: 175B InstructGPT vs 175B GPT-3 偏好率 85±3%，vs few-shot GPT-3 71±4%；TruthfulQA 真实有用回答 ~2 倍；闭域幻觉率 21% vs 41%；被要求礼貌时毒性输出 -25%；bias（Winogender/CrowS-Pairs）无改善；PPO 有 alignment tax（SQuAD/DROP/HellaSwag/翻译回退），PPO-ptx 大幅缓解——单纯加大 KL 系数修不好；FLAN/T0 微调版在 API 分布上不如 SFT 基线（InstructGPT 对其 head-to-head 78±4% / 79±4%）。</li>
+<li>结果：175B InstructGPT vs 175B GPT-3 偏好率 85±3%，vs few-shot GPT-3 71±4%；1.3B 版本甚至打赢 175B GPT-3。</li>
+<li>结果：TruthfulQA 真实有用回答约 2 倍；闭域幻觉率 21% vs 41%；被要求礼貌时毒性输出 -25%；bias（Winogender/CrowS-Pairs）无改善。</li>
+<li>结果：PPO 有 alignment tax（SQuAD/DROP/HellaSwag/翻译回退），PPO-ptx 大幅缓解；FLAN/T0 微调版在 API 分布上不如 SFT 基线（InstructGPT 对其 head-to-head 78±4% / 79±4%）。</li>
+<li>局限：论文 5.2 自认对齐的是"40 个 labeler + 研究员这个特定人群"的偏好——金句"This procedure aligns the behavior of GPT-3 to the stated preferences of a specific group of people (mostly our labelers and researchers), rather than any broader notion of human values."</li>
+<li>遗产：SFT → RM → PPO 三段式成为 post-training 的默认骨架，三层数据分工与 labeler 协议是后续所有偏好数据工作的参照系。</li>
 </ul>
 </section>
-<section class="sec" id="sec-4"><h2><span class="n">4</span>可迁移</h2>
-<ul>
-<li>对 coding data 工作：三层数据分工可直接套用——人工写"理想代码回答"（SFT demonstration）/ 对同一需求的多个模型输出做排序（RM 数据）/ 无标注的真实用户 coding prompt 池（RL 环境）。labeler 指令的 helpful/truthful/harmless 三角可改写成代码场景的 correct/safe/clear，外加 trade-off 例外条款。</li>
-<li>Infra 视角：RM 只需 6B（偏好建模的容量需求远小于生成），K 选排序的单 batch 元素技巧省 forward pass；PPO-ptx 的 8 倍预训练混合说明 RL 数据不能脱离 pretrain 分布——rollout 数据管线里要常驻一条 pretrain 回流。</li>
-</ul>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>流程图</h2>
+<p><div class="mermaid">flowchart TD
+    A[API prompt 去 PII 与 labeler 手写 prompt] --&gt; B[labeler 写 SFT demonstration]
+    B --&gt; C[SFT 微调 GPT-3]
+    A --&gt; D[每条 prompt 采样 K 个模型输出]
+    D --&gt; E[labeler 全排序]
+    E --&gt; F[组合对作单个 batch 元素训 6B RM]
+    A --&gt; G[无标注 API prompt 作 PPO 环境]
+    C --&gt; H[PPO 优化加 per-token KL 锚定 SFT]
+    F --&gt; H
+    G --&gt; H
+    H --&gt; I[PPO-ptx 混入预训练梯度缓解 alignment tax]
+    I --&gt; J[InstructGPT]
+</div></p>
 </section>
-<section class="sec" id="sec-5"><h2><span class="n">5</span>疑问 / 下一步</h2>
-<ul>
+<section class="sec sec-qa" id="sec-4"><h2><span class="n">4</span>思考题</h2>
+<ol>
 <li>论文 5.2 自认对齐的是"40 个 labeler + 研究员这个特定人群"的偏好，而 held-out labeler 来自同一 vendor 且未经 screening——泛化实验的外部效度有多强？</li>
 <li>Table 8：PPO valid 集每 customer 平均 31.55 条 prompt，valid 客户高度重复——validation reward 的代表性是否被高估？</li>
 <li>训练时让 labeler 优先 helpfulness，终评时却优先 truthfulness/harmlessness——标注目标与评测目标不一致，这是刻意设计还是妥协？对 RM 训练的信号意味着什么？</li>
-</ul>
+</ol>
 </section>
-<section class="sec" id="sec-6"><h2><span class="n">6</span>原文金句 (1-2句)</h2>
-<blockquote class="pq">
-<p>This procedure aligns the behavior of GPT-3 to the stated preferences of a specific group of people (mostly our labelers and researchers), rather than any broader notion of "human values".</p>
-</blockquote>
-</section>
-<section class="sec" id="sec-7"><h2><span class="n">7</span>问答补充（2026-09-23）</h2>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>问答补充（2026-09-23）</h2>
 <p><strong>主干 RL data 覆盖审计 + RL 补充系列立项（Day32–39；跨全系列）</strong></p>
 <p><strong>问题（用户，19:42 PDT）</strong>：整个系列下来，感觉讲 RL data 的不是很多？</p>
 <p><strong>核心答案</strong>：感觉是对的。翻了一遍 31 行的 reading list，纯讲 RL data 的不到 10 篇，而且大多只是"沾了 RL 的边"：明确算 RL data 的只有 Day11 LIMR（1,389 难例打赢 RL 全量）、DPO implicit reward gap（挑难 pair）、Day15 DeepSeek-R1（cold-start 数据 vs 纯 RL）、Day28 Open-Reasoner-Zero、Day29 SWE-Gym（trajectory + verifier）、UltraFeedback（偏好数据），再加 Qwen2.5 / Qwen2.5-Coder / Llama 3.1 报告里的一节——加起来也只是点状覆盖。原因在命题本身：系列是 data-centric 的 SFT/curation 轴（归因 Influence/TracIn/DataInf、选择 LESS/DEITA/Superfiltering/D4/SemDeDup、质量 Phi-1/Llama3/DeepSeek-V3 管线、合成 Self-Instruct/Evol-Instruct/Magicoder、少即是多 LIMA/LIMR/s1/LIMO）；reward/verifier 数据、trajectory 收集、RLHF 偏好对构造、on-policy 数据飞轮这些是另一个子领域，被天然排除了一半。但这跟转型目标是反的：RL 侧的数据（verifiable data、execution filtering、轨迹筛选）正好是 infra 和数据的交界，对 post-training / agentic RL infra 转型最直接有用。</p>
@@ -184,7 +195,18 @@ pre code{background:none;padding:0;color:inherit}
 <p>推荐：先加前 6 篇（verifier + 偏好 + InstructGPT）作为"RL data"这个概念的地基；DAPO/Tülu 3/Kimi 是第二批，更偏工程。<strong>用户决策（会话中已执行）</strong>：直接在主干加、Day31+ 往后排、一天一篇、暂时不做第二轮复习。执行中发现 Day31 已被之前误加的 DoReMi 占用（保留不动），系列从 Day32 起排；骨架 + reading-log + README 表格进 repo（commit 7e704fa），日程由 cron <code>daily-ai-data-rl-supplement</code> 承接（10-01 起一天一篇）。</p>
 <p><strong>问题（用户，20:00 PDT）</strong>：DAPO/Tülu 3/Kimi 是第二批，更偏工程。还有 SWE-Gym、Open-Reasoner-Zero、DeepSeek-R1 这些呢？你自己上面说的。</p>
 <p><strong>核心答案</strong>：三个点一个个说：(1) 这三篇已经在主干里读过了（Day29 / Day28 / Day15），不用加。它们是用户已有的 RL data 底子，新系列补的是它们的空白：DeepSeek-R1 给了冷启动 + 纯 RL 的范式，DAPO 是把这个范式在数据工程上做扎实（dynamic sampling、overlong 处理）；SWE-Gym 是 trajectory 数据，Let's Verify 是 verifier 数据，正好配成一对。(2) <strong>DAPO 位置的实质性修正</strong>：助手承认前后不一致（先说"DAPO 是第二批"，转头又把它塞进第一批）——实话是列完 8 篇之后觉得 DAPO 最有用，因为 RL 训练期"什么数据进 rollout"是最贴 infra 转型的，就自作主张提前进了第一批。<strong>机制注</strong>：这是 batch 划分标准的一次实例——划分的变量不是"工程 vs 理论"，而是"离 post-training / agentic RL infra 的数据决策面有多近"。按这个变量，Tülu 3 和 Kimi k1.5 留在第二批（Day38 / Day39），Tülu 先（开源配方最全）、Kimi 后（long-CoT RL 数据）；用户确认"要"后骨架已建（commit b429d10），日程顺延至 10-08。</p>
-<p><strong>关联</strong>：Day15 DeepSeek-R1、Day28 Open-Reasoner-Zero、Day29 SWE-Gym（主干已有 RL data 底子）；Day32–39 RL 补充系列（第一轮 Day32–37：InstructGPT / STaR / Constitutional AI / Let's Verify / RLAIF / DAPO；第二批 Day38–39：Tülu 3 / Kimi k1.5）。</p></section>
+<p><strong>关联</strong>：Day15 DeepSeek-R1、Day28 Open-Reasoner-Zero、Day29 SWE-Gym（主干已有 RL data 底子）；Day32–39 RL 补充系列（第一轮 Day32–37：InstructGPT / STaR / Constitutional AI / Let's Verify / RLAIF / DAPO；第二批 Day38–39：Tülu 3 / Kimi k1.5）。</p>
+</section>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>与其他篇的接口</h2>
+<ul>
+<li>RL 补充系列的起点：Day 33 STaR（模型自产推理数据）、Day 34 Constitutional AI（原则替代逐条标注）、Day 35 PRM（step-level 监督）都是对本篇三层人工数据管线的不同方向改造。</li>
+<li>与主干 RL data 底子接续：Day 15 DeepSeek-R1（冷启动 + 纯 RL）、Day 28 Open-Reasoner-Zero、Day 29 SWE-Gym（trajectory + verifier）已在主干，本系列补的是偏好/verifier 数据的地基（详见问答补充）。</li>
+<li>coding data 可迁移：三层分工可直接套用——人工写"理想代码回答"（SFT demonstration）/ 对同一需求的多个模型输出做排序（RM 数据）/ 无标注的真实用户 coding prompt 池（RL 环境）；labeler 指令的 helpful/truthful/harmless 三角可改写成代码场景的 correct/safe/clear，外加 trade-off 例外条款。</li>
+<li>Infra 可迁移：RM 只需 6B（偏好建模的容量需求远小于生成），K 选排序的单 batch 元素技巧省 forward pass；PPO-ptx 的 8 倍预训练混合说明 RL 数据不能脱离 pretrain 分布——rollout 数据管线里要常驻一条 pretrain 回流。</li>
+</ul>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">12,725</div><div class="l">SFT演示</div></div><div class="stat"><div class="v">33,207</div><div class="l">排序prompt</div></div><div class="stat"><div class="v">31,144</div><div class="l">无标注prompt</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">SFT演示</div><div class="farrow">→</div><div class="fnode">RM排序</div><div class="farrow">→</div><div class="fnode">PPO优化</div></div>
+<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>真实API分布</h4><ul><li>生成/头脑风暴57%</li></ul></div><div class="vscol vs-b"><h4>公开NLP集</h4><ul><li>抓不住分布</li></ul></div></div></section>
   <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/ai-data/day-32-2022-instructgpt/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
 </div>
 <script>
@@ -197,7 +219,72 @@ document.addEventListener("DOMContentLoaded", function() {
     throwOnError: false
   });
   if (window.mermaid) {
-    mermaid.initialize({startOnLoad: true, theme: "default", securityLevel: "loose"});
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
   }
   var bar = document.getElementById("progress");
   window.addEventListener("scroll", function() {

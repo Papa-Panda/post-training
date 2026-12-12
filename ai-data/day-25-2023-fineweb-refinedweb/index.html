@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paper 模板 - Day 25</title>
+<title>Day 25 — FineWeb: Decanting the Web for the Finest Text Data at Scale（对照 RefinedWeb）</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -62,9 +62,18 @@ pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overfl
 pre code{background:none;padding:0;color:inherit}
 .katex{font-size:1.05em}
 .katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
-.mermaid{display:flex;justify-content:center;margin:10px 0 20px;overflow-x:auto;
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
   background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
-.mermaid svg{max-width:100%;height:auto}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
 .tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
   border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
@@ -106,50 +115,68 @@ pre code{background:none;padding:0;color:inherit}
 <div class="wrap">
   <header class="hero">
     <span class="kicker">ai-data · Day 25</span>
-    <h1>Paper 模板 - Day 25</h1>
+    <h1>Day 25 — FineWeb: Decanting the Web for the Finest Text Data at Scale（对照 RefinedWeb）</h1>
     <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
   </header>
   <details class="toc" open>
     <summary>目录（点击跳转）</summary>
-    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">和之前工作的关系</a><a href="#sec-4">为什么今天读它</a><a href="#sec-5">今天的 3 问</a><a href="#sec-6">问答补充（2026-10-02）</a><a href="#sec-7">问答补充（2026-11-22）</a><a href="#sec-8">核心</a><a href="#sec-9">可迁移</a><a href="#sec-10">疑问 / 下一步</a><a href="#sec-11">原文金句 (1-2句)</a><a href="#sec-12">今晚产出</a></nav>
+    <nav><a href="#sec-1">为什么读</a><a href="#sec-2">大纲</a><a href="#sec-3">流程图</a><a href="#sec-4">思考题</a><a href="#sec-5">问答补充（2026-10-02）</a><a href="#sec-6">问答补充（2026-11-22）</a><a href="#sec-7">与其他篇的接口</a></nav>
   </details>
   <section class="sec" id="sec-0">
 <blockquote class="pq">
 <p>📖 阅读版：https://papa-panda.github.io/post-training/ai-data/day-25-2023-fineweb-refinedweb/</p>
-<p>自动生成骨架 2026-08-25，基于 PAPER_TEMPLATE.md，纯 Data 视角；算法只一句带过，不在本轨道展开。</p>
-</blockquote>
-</section>
-<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
-<dl class="meta-grid"><dt>Title</dt><dd>FineWeb: Decanting the Web for the Finest Text Data at Scale（对照 RefinedWeb）</dd><dt>Authors / Org</dt><dd>Penedo et al. / Hugging Face（RefinedWeb: Penedo et al. / Technology Innovation Institute）</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2406.17557">https://arxiv.org/abs/2406.17557</a></dd><dt>Supporting paper</dt><dd><a href="https://arxiv.org/abs/2306.01116">https://arxiv.org/abs/2306.01116</a></dd><dt>Date of publication</dt><dd>2024-06-25</dd><dt>Folder</dt><dd>day-25-2023-fineweb-refinedweb</dd><dt>GitHub</dt><dd><a href="https://github.com/Papa-Panda/post-training/tree/master/ai-data/day-25-2023-fineweb-refinedweb">https://github.com/Papa-Panda/post-training/tree/master/ai-data/day-25-2023-fineweb-refinedweb</a></dd><dt>Tags</dt><dd><div class="meta"><span class="tag">pretraining</span><span class="tag">web-data</span><span class="tag">data-curation</span><span class="tag">filtering</span><span class="tag">deduplication</span><span class="tag">quality</span><span class="tag">scale</span></div></dd></dl>
-</section>
-<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
-<p>FineWeb 把 RefinedWeb 开创的“只靠高质量 Common Crawl 也能训练强模型”路线扩展为 15T-token、可复现且经消融验证的网页语料管线，用 URL/文本过滤、语言识别、重复控制和质量评测把“过滤规则清单”升级为可审计的数据配方。</p>
-<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">15</div><div class="l">T tokens</div></div></div>
-<div class="viz viz-flow flow"><div class="fnode">URL过滤</div><div class="farrow">→</div><div class="fnode">语言识别</div><div class="farrow">→</div><div class="fnode">重复控制</div><div class="farrow">→</div><div class="fnode">质量评测</div></div>
-
-</section>
-<section class="sec" id="sec-3"><h2><span class="n">3</span>和之前工作的关系</h2>
-<blockquote class="pq">
-<p>知识图谱位置：大规模预训练过滤主干；接 Day24 D4 的“去重且保覆盖”，并把 Day07 Llama3、Day14 StarCoder2、Day16 Qwen2.5-Coder 里分散的工业清洗步骤组织成可复现、可消融的数据瀑布。</p>
 </blockquote>
 <ul>
-<li><strong>接了哪条线：</strong>接 Day24 D4 / Day19 Vendi 的 dedup-diversity 线，也回接 Day07 Llama3 的网页预训练瀑布与 Day14 StarCoder2 的规则化 code curation。</li>
-<li><strong>补了哪个短板：</strong>Day24 重点解释“怎样删语义重复并保多样性”，但没有给出从原始 Common Crawl 到训练语料的完整、可审计 web pipeline；FineWeb 补上逐步过滤、去重位置、质量代理和消融评测。</li>
-<li><strong>替代 / 分叉 / 改进：</strong>它不是替代 D4，而是上层系统化配方；相对 RefinedWeb，它把管线设计选择和过滤步骤做了更细的消融，强调每个数据决策都要由小模型训练评测验证，而不是把规则当常识。</li>
-<li><strong>对之前 Day X 的直接对比：</strong>vs Day07 Llama3，FineWeb 更像公开可复现的 web-only 对照组，便于看清每级过滤的边际收益；vs Day24 D4，D4 深挖 semantic dedup / diversification，FineWeb 覆盖端到端网页语料生产，两者应组合为“规模过滤瀑布 + 语义去重/覆盖审计”。</li>
+<li>子脉络：预训练/合成线（端到端网页语料瀑布）</li>
+<li>出处：Penedo et al.，2024，arXiv:2406.17557（对照 RefinedWeb，arXiv:2306.01116）</li>
+<li>链接：<a href="https://arxiv.org/abs/2406.17557">https://arxiv.org/abs/2406.17557</a></li>
 </ul>
 </section>
-<section class="sec" id="sec-4"><h2><span class="n">4</span>为什么今天读它</h2>
-<p>Day21→24 已完成“合成扩量 → 复杂度演化 → 少量高质策展 → 语义去重与多样化剪枝”，今天补齐预训练数据工厂本身：原始网页怎样经过可复现的门禁变成万亿 token 级训练池。对 coding data，可直接借鉴规则分层、去重顺序、每一步保留率与小规模训练消融；对 SFT / RL data，则可迁移“每个过滤器都必须用下游质量曲线验收”的方法，而不是照搬网页规则。本文只讨论数据获取、过滤、去重、质量与评测，不展开训练算法。</p>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>为什么读</h2>
+<p>Day21→24 完成了合成扩量、复杂度演化、少量策展、语义去重，今天补预训练数据工厂本身：原始网页怎样经可复现门禁变成万亿 token 级训练池。FineWeb 把 RefinedWeb「只靠高质量 Common Crawl 也能训练强模型」的路线扩展为 15T-token、可复现且经消融验证的管线，把「过滤规则清单」升级为可审计的数据配方。</p>
 </section>
-<section class="sec" id="sec-5"><h2><span class="n">5</span>今天的 3 问</h2>
+<section class="sec" id="sec-2"><h2><span class="n">2</span>大纲</h2>
+<ul>
+<li>问题：只报 token 规模不足以定义高质量 web corpus；RefinedWeb 的根本问题是流程不可复现、增益无法归因到具体哪一级过滤。</li>
+<li>贡献：15T-token 网页语料 + 完整开源管线，每一级过滤都做成可消融、可复现的步骤，数据决策由小模型训练评测验证而非当常识。</li>
+<li>Gate 1 URL 黑名单过滤：先在 URL 层删已知低质 / 违规来源。</li>
+<li>Gate 2 正文抽取：用 trafilatura 抽正文，弃用 WET 现成文本。</li>
+<li>Gate 3 语言识别：fastText 英文分数 &gt; 0.65，这是单步削减最大的一级。</li>
+<li>Gate 4 Gopher 启发式质量规则：文档词数、平均词长、符号比、项目符号行占比、字母词占比等。</li>
+<li>Gate 5 C4 规则及 FineWeb 自定义行级过滤：在行粒度再删模板化 / 低质行。</li>
+<li>Gate 6 MinHash 近重复去重：5-gram；关键选择是按每个 dump 分片独立去重、不做全局去重，用全局最优换可扩展和增量更新。</li>
+<li>Gate 7 PII 匿名化：正则处理邮箱 / IP 等个人信息。</li>
+<li>每级审计三件事：保留率、被删集的分层抽样快照（可回溯）、小模型消融结论（删掉这一级下游变好还是变坏）；误杀率靠被删集抽检估计。</li>
+<li>派生集 FineWeb-Edu：用合成标注训练教育价值分类器切尾，得到约 1.3T tokens——模型打分切尾，与 Llama3 质量分类器同构，区别只在标注来源。</li>
+<li>去重定位：FineWeb 的 MinHash 是词面文档级近重复；组合顺序应是词面 MinHash 先行（便宜，先删硬重复），Day24 SemDeDup 后行（贵，只删语义重复），反过来会把 embedding 预算浪费在硬重复上。</li>
+<li>质量消融是分水岭：FineWeb 每一级有公开的小模型消融曲线，D4 用下游任务验证语义去重阈值，Llama3 只公布最终配方无法归因——差别不在步骤多寡，在每一步有没有公开的保留 / 回滚证据。</li>
+<li>局限（迁移视角）：高分过滤器最容易系统性删掉难例、长解法和非模板化解法，这在网页语料里是特性，搬到 RL 题池就是事故；按 dump 分片去重放弃了跨分片的全局去重最优。</li>
+</ul>
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>流程图</h2>
+<p><div class="mermaid">flowchart TD
+    A[Common Crawl 原始网页] --&gt; B[URL 黑名单过滤]
+    B --&gt; C[trafilatura 正文抽取]
+    C --&gt; D[fastText 语言识别英文分数大于 0.65]
+    D --&gt; E[Gopher 启发式质量规则]
+    E --&gt; F[C4 与自定义行级过滤]
+    F --&gt; G[按 dump 分片 MinHash 近重复去重]
+    G --&gt; H[PII 正则匿名化]
+    H --&gt; I[15T tokens FineWeb 语料]
+    I --&gt; J[教育价值分类器切尾得 FineWeb-Edu]
+    B -.每级记录保留率与消融.-&gt; K[小模型训练评测验收]
+    E -.每级记录保留率与消融.-&gt; K
+    G -.每级记录保留率与消融.-&gt; K
+</div></p>
+</section>
+<section class="sec sec-qa" id="sec-4"><h2><span class="n">4</span>思考题</h2>
 <ol>
 <li>FineWeb 从 Common Crawl 到 15T-token 语料依次经过哪些 data gates？URL、语言、文本质量、重复与个人信息等过滤分别改变了什么，应该记录哪些保留率和误杀率？</li>
 <li>对比 Day24 D4 与 Day07 Llama3：FineWeb 的去重粒度、去重时机和质量消融，如何与 D4 的语义去重/多样化剪枝组合，哪些步骤与 Llama3 的闭源五级过滤可以一一对应？</li>
 <li>迁移到 coding / SFT / RL data 时，怎样建立“规则或模型过滤器 → 小规模训练/评测 → 保留或回滚”的可审计闭环，避免高分过滤器把长尾、难例或新颖解法一起删掉？</li>
 </ol>
 </section>
-<section class="sec" id="sec-6"><h2><span class="n">6</span>问答补充（2026-10-02）</h2>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>问答补充（2026-10-02）</h2>
 <p><strong>Q1：FineWeb 从 Common Crawl 到 15T-token 语料依次经过哪些 data gates？每级应记录什么？</strong></p>
 <p>答：顺序是 URL 黑名单过滤 → trafilatura 正文抽取（弃用 WET 现成文本）→ fastText 语言识别（英文分数 &gt; 0.65，这是单步削减最大的一级）→ Gopher 启发式质量规则（文档词数、平均词长、符号比、项目符号行占比、字母词占比）→ C4 规则及 FineWeb 自定义行级过滤 → MinHash 近重复去重（5-gram；关键选择是按每个 dump 分片独立去重、不做全局去重，用全局最优换可扩展和增量更新）→ PII 正则匿名化（邮箱/IP）。每一级至少记录三件事：保留率、被删集的分层抽样快照（可回溯）、以及小模型消融结论（删掉这一级，下游指标变好还是变坏）。误杀率靠被删集抽检估计。RefinedWeb 的根本问题就是流程不可复现、增益无法归因到具体哪一级；FineWeb 的主要贡献恰是把每一级都做成可消融、可复现的开源管线。派生集 FineWeb-Edu 再用合成标注训练教育价值分类器切尾，得到约 1.3T tokens。</p>
 <p><strong>Q2：对比 Day24 D4 与 Day07 Llama3：去重粒度、时机与质量消融如何对应？</strong></p>
@@ -157,7 +184,7 @@ pre code{background:none;padding:0;color:inherit}
 <p><strong>Q3：迁移到 coding / SFT / RL data 的可审计闭环怎么建？</strong></p>
 <p>答：五件套：1）过滤器注册表：规则与分类器全部版本化，记录每级输入/输出量、保留率与被删样本快照，数据集内容寻址、可回滚。2）被删集审计：固定比例抽检被删集估计误杀率；coding 有执行真值，误杀率就是被删集中本可通过测试的题占比，这是任何分类器分数都给不了的信号。3）小规模 A/B 门：过滤器变更先 shadow 训练（小模型、小步数、固定评测集），指标不升即回滚，禁止凭分数好看直接全量。4）长尾保护：按难度与来源分层设保留配额——高分过滤器最容易系统性删掉难例、长解法和非模板化解法，这在网页语料里是特性，搬到 RL 题池就是事故；删除要求双信号（分类器低分且执行失败或规则命中），单信号只降权、不删除。5）上线后持续监控长度、来源、难度分布漂移，并定期重跑被删集回归。</p>
 </section>
-<section class="sec" id="sec-7"><h2><span class="n">7</span>问答补充（2026-11-22）</h2>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>问答补充（2026-11-22）</h2>
 <p><strong>mid-training 数学语料管线：SFT 语料生成论文总结 + 六处改进（跨 Day 19 / 24 / 25 等）</strong></p>
 <p><strong>问题（用户，11:53 PST）</strong>：总结下 SFT 语料生成的论文。</p>
 <p><strong>问题（用户，11:54 PST）</strong>：我现在在搞 mid-train 数学语料，不太确定我现在的做法是否能有别的改进。</p>
@@ -183,39 +210,16 @@ pre code{background:none;padding:0;color:inherit}
 </ul>
 <p><strong>关联</strong>：Day 19 Vendi Score、Day 24 SemDeDup / D4、Day 25 FineWeb / RefinedWeb；repo 外：Rho-1（arXiv:2404.07965）、Llemma（arXiv:2310.10631）、DeepSeekMath（arXiv:2402.03300）。</p>
 </section>
-<section class="sec" id="sec-8"><h2><span class="n">8</span>核心</h2><div class="viz viz-flow flow"><div class="fnode">待读后填写] Common Crawl 获取</div><div class="farrow">→</div><div class="fnode">URL/语言/文本质量过滤</div><div class="farrow">→</div><div class="fnode">重复控制</div><div class="farrow">→</div><div class="fnode">数据混合与质量评测</div><div class="farrow">→</div><div class="fnode">发布数据集</div></div>
-<ol>
-<li><strong>Motivation</strong>: [待读后填写] 为什么仅报告 token 规模不足以定义高质量 web corpus？RefinedWeb 留下了哪些可复现性与过滤归因问题？</li>
-<li><strong>Data Pipeline</strong>: [待读后填写] Common Crawl 获取 → URL/语言/文本质量过滤 → 重复控制 → 数据混合与质量评测 → 发布数据集；记录每级输入、输出、保留率和失败样本。</li>
-<li><strong>Key Tricks</strong>: [待读后填写] 只记 data 细节：过滤规则、阈值、去重范围/顺序、质量分类器、抽样与消融设计；不展开 optimizer 或训练算法。</li>
-<li><strong>Results</strong>: [待读后填写] 只记录数据规模、保留率、污染/重复变化、与 RefinedWeb/C4 等数据集的控制变量评测及计算成本。</li>
-</ol>
-</section>
-<section class="sec" id="sec-9"><h2><span class="n">9</span>可迁移</h2>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>与其他篇的接口</h2>
 <ul>
-<li>对你现在 coding data 工作的 1-2 个直接可试的点：[待读后填写]</li>
-<li>Infra 视角：可扩展性 / 成本 / 评测自动化的启发：[待读后填写]</li>
+<li>接线：Day19 Vendi（度量）→ Day24 D4（语义去重流程）→ Day25 FineWeb（端到端瀑布）；把 Day07 Llama3、Day14 StarCoder2、Day16 Qwen2.5-Coder 里分散的工业清洗步骤组织成可复现、可消融的数据瀑布。</li>
+<li>vs Day24 D4：D4 深挖 semantic dedup / diversification，FineWeb 覆盖端到端网页语料生产；组合为「规模过滤瀑布 + 语义去重 / 覆盖审计」，词面 MinHash 先行、SemDeDup 后行。</li>
+<li>vs Day07 Llama3：FineWeb 是公开可复现的 web-only 对照组，每级过滤的边际收益可见；Llama3 是 URL 级 + 文档级 + 行级 MinHash 多层词面去重、粒度最细但仍停在词面，且去重与 mixture 决策耦合、配方不可归因。</li>
+<li>数据配比层：FineWeb 补的是配比决策的上游——每级保留率与消融决定各域进池的量，FineWeb-Edu 的教育价值切尾（15T→1.3T）本质是配比层的一次模型化选择；mid-training 混合比（数学教材 : 通用数据）应同样先小规模消融再定全量，配比错了单篇质量再好也救不回来。</li>
+<li>迁移到 coding / SFT / RL：过滤器注册表版本化 + 被删集审计（coding 有执行真值，误杀率 = 被删集中本可通过测试的题占比）+ 小规模 A/B 门（shadow 训练，指标不升即回滚）+ 长尾保护（按难度与来源分层保留配额，删除要求双信号）+ 分布漂移监控。</li>
 </ul>
-</section>
-<section class="sec" id="sec-10"><h2><span class="n">10</span>疑问 / 下一步</h2>
-<ul>
-<li>没看懂的 / 想深挖的 1 个问题：[待读后填写]</li>
-</ul>
-</section>
-<section class="sec" id="sec-11"><h2><span class="n">11</span>原文金句 (1-2句)</h2>
-<blockquote class="pq">
-<p>[阅读后补原文，勿凭记忆引用]</p>
-</blockquote>
-</section>
-<section class="sec" id="sec-12"><h2><span class="n">12</span>今晚产出</h2>
-<ul>
-<li>按模板补齐 Data Pipeline / Key Tricks / Results / 可迁移</li>
-<li>保留并完善「和之前工作的关系」小节</li>
-<li>全程只写数据：curation / selection / quality / diversity / complexity / synthetic / execution-filter；算法只一句带过</li>
-</ul>
-<blockquote class="pq">
-<p>自动化：reading-log 已追加 / commit 由本次自动化推送 / ai data sheet 由本次自动化同步</p>
-</blockquote></section>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">15</div><div class="l">T tokens</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">URL过滤</div><div class="farrow">→</div><div class="fnode">语言识别</div><div class="farrow">→</div><div class="fnode">重复控制</div><div class="farrow">→</div><div class="fnode">质量评测</div></div></section>
   <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/ai-data/day-25-2023-fineweb-refinedweb/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
 </div>
 <script>
@@ -228,7 +232,72 @@ document.addEventListener("DOMContentLoaded", function() {
     throwOnError: false
   });
   if (window.mermaid) {
-    mermaid.initialize({startOnLoad: true, theme: "default", securityLevel: "loose"});
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
   }
   var bar = document.getElementById("progress");
   window.addEventListener("scroll", function() {

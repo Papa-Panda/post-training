@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Day35 Let's Verify Step by Step — NOTES</title>
+<title>Day 35 — Let's Verify Step by Step</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -62,9 +62,18 @@ pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overfl
 pre code{background:none;padding:0;color:inherit}
 .katex{font-size:1.05em}
 .katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
-.mermaid{display:flex;justify-content:center;margin:10px 0 20px;overflow-x:auto;
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
   background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
-.mermaid svg{max-width:100%;height:auto}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
 .tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
   border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
@@ -106,79 +115,77 @@ pre code{background:none;padding:0;color:inherit}
 <div class="wrap">
   <header class="hero">
     <span class="kicker">ai-data · Day 35</span>
-    <h1>Day35 Let's Verify Step by Step — NOTES</h1>
+    <h1>Day 35 — Let's Verify Step by Step</h1>
     <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
   </header>
   <details class="toc" open>
     <summary>目录（点击跳转）</summary>
-    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">核心</a><a href="#sec-4">可迁移</a><a href="#sec-5">疑问 / 下一步</a><a href="#sec-6">原文金句 (1-2句)</a><a href="#sec-7">思考题</a></nav>
+    <nav><a href="#sec-1">为什么读</a><a href="#sec-2">大纲</a><a href="#sec-3">流程图</a><a href="#sec-4">思考题</a><a href="#sec-5">与其他篇的接口</a></nav>
   </details>
   <section class="sec" id="sec-0">
 <blockquote class="pq">
 <p>📖 阅读版：https://papa-panda.github.io/post-training/ai-data/day-35-2023-lets-verify-step-by-step/</p>
 </blockquote>
+<ul>
+<li>子脉络：RL 补充系列（verifier / 过程监督数据）</li>
+<li>出处：Lightman et al.，2023，arXiv:2305.20050</li>
+<li>链接：<a href="https://arxiv.org/abs/2305.20050">https://arxiv.org/abs/2305.20050</a></li>
+</ul>
 </section>
-<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
-<dl class="meta-grid"><dt>Title</dt><dd>"Let's Verify Step by Step"</dd><dt>Authors / Org</dt><dd>Lightman et al. / OpenAI</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2305.20050">https://arxiv.org/abs/2305.20050</a></dd><dt>Date of publication</dt><dd>2023-05-31</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">rl-data</span><span class="tag">verifier-data</span><span class="tag">process-supervision</span><span class="tag">prm</span><span class="tag">reasoning-data</span><span class="tag">quality</span></div></dd></dl>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>为什么读</h2>
+<p>PRM 训练数据的开山之作：800K 条 step-level 人工标签训出的 process-supervised reward model，在 best-of-N 搜索下以 78.2% 打赢 outcome supervision 的 72.4%。核心数据洞见是"首错截断标注 + 诱人错解主动学习"，把昂贵的人工标注预算换成 2.6× 的数据效率，还顺带拿了个"负对齐税"。</p>
 </section>
-<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
-<p>PRM 训练数据的开山之作：800K 条 step-level 人工标签（75K 条解法 / 12K 道题）训出的 process-supervised reward model，在 best-of-N 搜索下以 $78.2\%$ 打赢 outcome supervision 的 $72.4\%$ ；核心数据洞见是"首错截断标注 + 诱人错解主动学习"，把昂贵的人工标注预算换成 $2.6\times$ 的数据效率，还顺带拿了个"负对齐税"。</p>
+<section class="sec" id="sec-2"><h2><span class="n">2</span>大纲</h2>
+<ul>
+<li>问题：复杂多步推理里一个逻辑错就足以让整道题报废，而 SOTA 模型恰好经常犯这种错；训练可靠 reward model 有两条路——outcome supervision（只看最终答案对错）与 process supervision（每一步都给反馈）。</li>
+<li>前作未决：Uesato et al. 2022 在小学数学上对比两者打平，但基模型弱、人工反馈少、题太简单；本篇用更强的 GPT-4 基座、800K step-level 人工标签、在更难的 MATH 上重做头对头对比。</li>
+<li>对齐动机：process 监督奖励"人类认可的推理链本身"，而不是把"结果对"当对齐的代理指标。</li>
+<li>生成器：GPT-4 基座在 MATH 上做 1 epoch 微调，目的只有一个——学会"换行分隔的 step-by-step 输出格式"（few-shot 生成解法 → 只保留最终答案正确的 → 微调），不教新能力。</li>
+<li>人工标注：labeler 对每一步打 positive / negative / neutral；只监督到第一个错步就停（first-error-stop），之后的步不再标——outcome 与 process 的信息差恰好等于"错步的位置"，人工成本也可比（判整解对错 ≈ 找出第一个错步）。</li>
+<li>neutral 标签：给"说不清"的出口，把模糊的裁决从标注时推迟到使用时，测试时可灵活当正或负。</li>
+<li>PRM800K 规模：800K step-level 标签，覆盖 75K 条解法、12K 道题（含 4.5K 道 MATH 测试题混入训练集防过拟合；评测只用剩下的 500 道代表性子集），数据集完整开源。</li>
+<li>主动学习选样（最关键的数据工程）：不均匀送标，用 "convincing wrong-answer" 策略——把当前最优 PRM 打高分、但最终答案错的解法优先送人工标注；采集中途多次用新数据重训 PRM 再选样。</li>
+<li>主动学习配比：小规模复刻实验用 80% 最"诱人"错解 + 20% 最"诱人"其余解，估计出 2.6× 数据效率（拟合斜率对比均匀送标）；80%/20% 防止数据集过度偏向错解（作者试过把 ORM 训在这种偏置数据上，性能反而更差）。</li>
+<li>PRM 训练与打分：在每步末 token 后预测该步正确性，标准 LM 训练流程；推理时解法分数 = 各步正确概率的乘积（"每一步都对"的联合概率），一次前向得到全部 step 分数；N 越大 PRM 相对 ORM 的优势越拉开——搜索越深，信用分配越重要。</li>
+<li>ORM 对照：每题 100 条均匀采样、训整解对错分类器（最终答案自动判分，混有"推理错但答案对"的误判噪声）；训练集比 PRM800K 大一个量级且无交集，是"各自形态的最强版本"对比。</li>
+<li>混杂因素剥离（小规模实验）：用 PRM_large 当标注 oracle 训小模型，三组对照 process / outcome（PRM_large 整解监督）/ outcome（最终答案判分），process 在所有数据规模下都赢，排除了"数据集不可比"与"答案判分误判"两种解释。</li>
+<li>结果 Best-of-1860（500 道 MATH 代表性子集）：PRM 78.2% vs ORM 72.4% vs majority voting 69.6%。</li>
+<li>结果 OOD 泛化（234 道最新 AP/AMC STEM 真题，预训练后发布、防污染）：PRM aggregate 72.9% vs ORM 63.8%。</li>
+<li>局限：首错截断主动丢掉错步之后的"错误连锁"信息（后续自动标注补全正是从这里切入）；800K 标签纯人工，成本高；PRM 只做了 best-of-N rerank，明确没进 RL 训练 generator——接进 PPO/GRPO 会发生什么，Day 37 DAPO / Day 39 Kimi k1.5 会部分回答。</li>
+<li>遗产：金句"Process supervision makes credit assignment easier"与"process supervision in fact incurs a negative alignment tax"——更安全的监督方式反而性能更高，降低了采用对齐方法的阻力。</li>
+</ul>
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>流程图</h2>
+<p><div class="mermaid">flowchart TD
+    A[GPT-4 基座微调学会 step-by-step 格式] --&gt; B[生成候选解法]
+    B --&gt; C[当前 PRM 打分挑诱人错解]
+    C --&gt; D[人工逐步标注到第一个错步为止]
+    D --&gt; E[训练 PRM 预测每步正确概率]
+    E --&gt;|采集中途迭代重训再选样| C
+    E --&gt; F[best-of-N 生成多条解法]
+    F --&gt; G[各步概率乘积给解法打分]
+    G --&gt; H[选最高分解法]
+</div></p>
+</section>
+<section class="sec sec-qa" id="sec-4"><h2><span class="n">4</span>思考题</h2>
+<ol>
+<li>Day33 的 STaR 只用"答案对错"做数据阀——PRM 的 step-level 标签是不是它缺的那块拼图？coding 里"单测通过但推理胡扯"的样本，用 convincing wrong-answer 选样 + 首错截断标注能筛出来吗？</li>
+<li>PRM800K 花 800K 人工 step 标签换 2.6× 数据效率 + 负对齐税：这笔账在 coding data 上划算吗？哪些 step-level 负标签可以用"单测失败定位"自动造，哪些必须人工？</li>
+</ol>
+<p>相关讨论（Gemini 网页版，2026-09-27）：https://gemini.google.com/app/704a41c5ba8668b0</p>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>与其他篇的接口</h2>
+<ul>
+<li>与 Day 33 STaR 互补：STaR 的答案阀筛不掉"单测通过但推理胡扯"的错解，正是 ORM 的盲区与 PRM step-level 信号的用武之地。</li>
+<li>与 Day 34 CAI 对比监督来源：CAI 用原则 + AI 标注替代人工，PRM 用主动学习把人工预算花在模型最被骗的样本上——两条降标注成本的路线。</li>
+<li>coding data 可迁移：coding 天然有 step 结构（行/hunk），单测/CI 只是 outcome 信号；PRM 式 recipe 是模型高置信但单测失败的 patch 优先送审、对"第一个引入 bug 的 hunk"做首错截断标注、rerank 时取各 hunk 正确概率乘积；neutral 标签对应 code review 里"这行可疑但不确定"的后置处理。</li>
+<li>Infra 可迁移与坑：主动学习把最贵的人工预算定向花在"模型最被骗"的样本上（2.6× 效率）；但论文 4.2 末尾实证采集中途迭代重训 selector 出现不稳定、没有涨点——数据飞轮里别盲目加"在线重训选样"，先离线验证稳定性。</li>
+</ul>
 <div class="viz viz-stats stat-strip"><div class="stat"><div class="v">800K</div><div class="l">step-level标签</div></div><div class="stat"><div class="v">75K</div><div class="l">解法</div></div><div class="stat"><div class="v">12K</div><div class="l">题目</div></div><div class="stat"><div class="v">2.6×</div><div class="l">数据效率</div></div></div>
-
-</section>
-<section class="sec" id="sec-3"><h2><span class="n">3</span>核心</h2>
 <div class="viz viz-flow flow"><div class="fnode">生成器微调</div><div class="farrow">→</div><div class="fnode">人工逐步标注</div><div class="farrow">→</div><div class="fnode">PRM训练</div><div class="farrow">→</div><div class="fnode">best-of-N评测</div></div>
 <div class="viz viz-flow flow"><div class="fnode">当前PRM打分</div><div class="farrow">→</div><div class="fnode">挑诱人错解</div><div class="farrow">→</div><div class="fnode">人工标注</div><div class="farrow">→</div><div class="fnode">重训PRM</div></div>
 <div class="viz viz-vs vs"><div class="vscol vs-a"><h4>Process监督</h4><ul><li>每一步都给反馈</li><li>信用分配更容易</li></ul></div><div class="vscol vs-b"><h4>Outcome监督</h4><ul><li>只看最终答案</li><li>有误判噪声</li></ul></div></div>
-<div class="viz viz-bars"><div class="barrow"><div class="barlabel">PRM</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">78.2%</div></div><div class="barrow"><div class="barlabel">ORM</div><div class="bartrack"><div class="barfill" style="width:92.6%"></div></div><div class="barval">72.4%</div></div><div class="barrow"><div class="barlabel">多数投票</div><div class="bartrack"><div class="barfill" style="width:89.0%"></div></div><div class="barval">69.6%</div></div></div>
-<ol>
-<li><strong>Motivation</strong>: 复杂多步推理里，一个逻辑错就足以让整道题报废——而 SOTA 模型恰好经常犯这种错。训练可靠的 reward model 有两条路：outcome supervision（只看最终答案对错）和 process supervision（每一步都给反馈）。Uesato et al. 2022 在小学数学上做过对比，结论是两者打平；但那次基模型弱、人工反馈少、题太简单。本篇用更强的 GPT-4 基座、800K step-level 人工标签、在更难的 MATH 数据集上重做头对头对比。另有一层对齐动机：process 监督奖励的是"人类认可的推理链本身"，而不是把"结果对"当对齐的代理指标。</li>
-<li><strong>Data Pipeline</strong>: 生成器 → 人工逐步标注 → PRM 训练 → best-of-N 搜索评测：</li>
-<li><strong>生成器</strong>：GPT-4 基座在 MATH 上做 1 epoch 微调，目的只有一个——学会"换行分隔的 step-by-step 输出格式"（few-shot 生成解法 → 只保留最终答案正确的 → 微调），不教新能力；</li>
-<li><strong>人工标注</strong>：labeler 对每一步打 positive / negative / neutral；<strong>只监督到第一个错步就停</strong>（first-error-stop），之后的步不再标——这样 outcome 和 process 的信息差恰好等于"错步的位置"，也让人工成本可比（判整解对错 ≈ 找出第一个错步）；neutral 标签是给"说不清"的出口，模糊数据的处理后置到测试时；</li>
-<li><strong>PRM800K 规模</strong>：800K step-level 标签，覆盖 75K 条解法、12K 道题（含 4.5K 道 MATH 测试题混入训练集防过拟合；评测只用剩下的 500 道代表性子集）；</li>
-<li><strong>主动学习选样</strong>（最关键的数据工程）：不均匀送标。策略是 "convincing wrong-answer"——把当前最优 PRM 打高分、但最终答案错的解法优先送人工标注；采集中途多次用新数据重训 PRM 再选样。小规模复刻实验用 $80\%$ 最"诱人"错解 + $20\%$ 最"诱人"其余解的配比，估计出 $2.6\times$ 数据效率（拟合斜率对比均匀送标）；</li>
-<li><strong>PRM 训练</strong>：在每步末 token 后预测该步正确性，标准 LM 训练流程；推理时解法分数 = 各步正确概率的<strong>乘积</strong>（"每一步都对"的联合概率），一次前向得到全部 step 分数；</li>
-<li><strong>ORM 对照</strong>：每题 100 条均匀采样、训整解对错分类器（最终答案自动判分，混有"推理错但答案对"的误判噪声）；训练集比 PRM800K 大一个量级、且无交集——是"各自形态的最强版本"对比；</li>
-<li><strong>混杂因素剥离</strong>（小规模实验）：用 PRM_large 当标注 oracle 训小模型，三组对照——process（PRM_large 逐步监督）/ outcome（PRM_large 整解监督）/ outcome（最终答案判分），<strong>process 在所有数据规模下都赢</strong>，排除了"数据集不可比"和"答案判分误判"两种解释。</li>
-<li><strong>Key Tricks</strong>:</li>
-<li><strong>首错截断标注</strong>：只标到第一个错步——信息差精确可控、人工成本可比；错步之后的"错误连锁"信息被主动丢掉（后续工作如自动标注补全正是从这里切入）；</li>
-<li><strong>convincing wrong-answer 选样 + 迭代重训</strong>：标注预算只花在"当前模型最被骗"的样本上； $80\%$ / $20\%$ 配比防止数据集过度偏向错解（作者试过把 ORM 训在这种偏置数据上，性能反而更差）；</li>
-<li><strong>neutral 标签</strong>：允许标注员对模糊步"弃权"，测试时可灵活当正或负——把"模糊"的裁决从标注时推迟到使用时；</li>
-<li><strong>乘积式解法打分</strong>：PRM 分数 = 各步正确概率连乘； $N$ 越大，PRM 相对 ORM 的优势越拉开——搜索越深，信用分配（credit assignment）越重要，这正是 step-level 信号的用武之地。</li>
-<li><strong>Results</strong>:</li>
-<li>Best-of-1860（500 道 MATH 代表性子集）：PRM $78.2\%$ vs ORM $72.4\%$ vs majority voting $69.6\%$ ；</li>
-<li>OOD 泛化（234 道最新 AP/AMC STEM 真题，预训练后发布、防污染）：PRM aggregate $72.9\%$ vs ORM $63.8\%$ ；</li>
-<li>主动学习：约 $2.6\times$ 数据效率提升；</li>
-<li>开源 <strong>PRM800K</strong>：完整的 800K step-level 人工标签数据集；</li>
-<li>对齐意义：process supervision 是"负对齐税"——更安全的监督方式反而性能更高，降低了采用对齐方法的阻力。</li>
-</ol>
-</section>
-<section class="sec" id="sec-4"><h2><span class="n">4</span>可迁移</h2>
-<ul>
-<li>对你现在 coding data 工作的 1-2 个直接可试的点：coding 天然有 step 结构（行/hunk），而单测/CI 只是 outcome 信号——"单测通过但推理胡扯"的错解正是 ORM 的盲区，也是 Day33 STaR 思考题里悬而未决的筛法问题。PRM 式 recipe：用 convincing wrong-answer 选样——模型高置信但单测失败的 patch 优先送审，对"第一个引入 bug 的 hunk"做首错截断标注；rerank 时候选 patch 分数取各 hunk 正确概率乘积。neutral 标签对应 code review 里"这行可疑但不确定"的后置处理。</li>
-<li>Infra 视角：主动学习把最贵的人工标注预算定向花在"模型最被骗"的样本上（ $2.6\times$ 效率）；但论文 4.2 末尾实证过一个坑——采集中途<strong>迭代重训 selector 出现不稳定、没有涨点</strong>，数据飞轮里别盲目加"在线重训选样"环节，先离线验证稳定性。</li>
-</ul>
-</section>
-<section class="sec" id="sec-5"><h2><span class="n">5</span>疑问 / 下一步</h2>
-<ul>
-<li>首错截断丢掉了错步之后的全部信息：错误连锁本身是否也有训练信号？后续自动 step 标注（如 MATH-SHEPHERD 类方法）是不是把这块补上了？</li>
-<li>800K 标签是纯人工（数十人标注团队量级的工作量）：coding 场景里，哪些 step-level 负标签能用"单测失败定位到 hunk"自动构造，哪些必须人工？PRM800K 的人工 recipe 里哪个环节最先被自动化替代？</li>
-<li>PRM 只做了 best-of-N rerank，明确没进 RL 训练 generator（论文 scope 外）——把 PRM 信号接进 PPO/GRPO 会发生什么？Day37 DAPO / Day39 Kimi k1.5 会部分回答。</li>
-</ul>
-</section>
-<section class="sec" id="sec-6"><h2><span class="n">6</span>原文金句 (1-2句)</h2>
-<blockquote class="pq">
-<p>Process supervision makes credit assignment easier, and we believe that this explains its strong performance.</p>
-<p>Our results show that process supervision in fact incurs a negative alignment tax.</p>
-</blockquote>
-</section>
-<section class="sec sec-qa" id="sec-7"><h2><span class="n">7</span>思考题</h2>
-<ol>
-<li>Day33 的 STaR 只用"答案对错"做数据阀——PRM 的 step-level 标签是不是它缺的那块拼图？coding 里"单测通过但推理胡扯"的样本，用 convincing wrong-answer 选样 + 首错截断标注能筛出来吗？</li>
-<li>PRM800K 花 800K 人工 step 标签换 $2.6\times$ 数据效率 + 负对齐税：这笔账在 coding data 上划算吗？哪些 step-level 负标签可以用"单测失败定位"自动造，哪些必须人工？</li>
-</ol>
-<p>相关讨论（Gemini 网页版，2026-09-27）：https://gemini.google.com/app/704a41c5ba8668b0</p></section>
+<div class="viz viz-bars"><div class="barrow"><div class="barlabel">PRM</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">78.2%</div></div><div class="barrow"><div class="barlabel">ORM</div><div class="bartrack"><div class="barfill" style="width:92.6%"></div></div><div class="barval">72.4%</div></div><div class="barrow"><div class="barlabel">多数投票</div><div class="bartrack"><div class="barfill" style="width:89.0%"></div></div><div class="barval">69.6%</div></div></div></section>
   <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/ai-data/day-35-2023-lets-verify-step-by-step/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
 </div>
 <script>
@@ -191,7 +198,72 @@ document.addEventListener("DOMContentLoaded", function() {
     throwOnError: false
   });
   if (window.mermaid) {
-    mermaid.initialize({startOnLoad: true, theme: "default", securityLevel: "loose"});
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
   }
   var bar = document.getElementById("progress");
   window.addEventListener("scroll", function() {

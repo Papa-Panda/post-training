@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Training Software Engineering Agents and Verifiers with SWE-Gym</title>
+<title>Day 29 — Training Software Engineering Agents and Verifiers with SWE-Gym</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -62,9 +62,18 @@ pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overfl
 pre code{background:none;padding:0;color:inherit}
 .katex{font-size:1.05em}
 .katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
-.mermaid{display:flex;justify-content:center;margin:10px 0 20px;overflow-x:auto;
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
   background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
-.mermaid svg{max-width:100%;height:auto}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
 .tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
   border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
@@ -106,40 +115,55 @@ pre code{background:none;padding:0;color:inherit}
 <div class="wrap">
   <header class="hero">
     <span class="kicker">ai-data · Day 29</span>
-    <h1>Training Software Engineering Agents and Verifiers with SWE-Gym</h1>
+    <h1>Day 29 — Training Software Engineering Agents and Verifiers with SWE-Gym</h1>
     <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
   </header>
   <details class="toc" open>
     <summary>目录（点击跳转）</summary>
-    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">和之前工作的关系</a><a href="#sec-4">为什么今天读它</a><a href="#sec-5">今天的 3 问</a><a href="#sec-6">问答补充（2026-09-09）</a><a href="#sec-7">核心</a><a href="#sec-8">可迁移</a><a href="#sec-9">疑问 / 下一步</a><a href="#sec-10">原文金句 (1-2句)</a></nav>
+    <nav><a href="#sec-1">为什么读</a><a href="#sec-2">大纲</a><a href="#sec-3">流程图</a><a href="#sec-4">思考题</a><a href="#sec-5">问答补充（2026-09-09）</a><a href="#sec-6">与其他篇的接口</a></nav>
   </details>
   <section class="sec" id="sec-0">
 <blockquote class="pq">
 <p>📖 阅读版：https://papa-panda.github.io/post-training/ai-data/day-29-2024-swe-gym/</p>
 </blockquote>
-</section>
-<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
-<dl class="meta-grid"><dt>Title</dt><dd>Training Software Engineering Agents and Verifiers with SWE-Gym</dd><dt>Authors / Org</dt><dd>Jiayi Pan, Xingyao Wang, Graham Neubig, Navdeep Jaitly, Heng Ji, Alane Suhr, Yizhe Zhang / UC Berkeley, UIUC, CMU, Apple</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2412.21139">https://arxiv.org/abs/2412.21139</a></dd><dt>Date of publication</dt><dd>2024-12-30</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">coding-data</span><span class="tag">rl-data</span><span class="tag">executable-environment</span><span class="tag">trajectory-data</span><span class="tag">unit-tests</span><span class="tag">curation</span><span class="tag">quality</span></div></dd></dl>
-</section>
-<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
-<p>SWE-Gym 从 11 个开源 Python 仓库整理 2,438 个真实 issue 任务，为每题封装代码库、自然语言需求、可执行环境与单元测试，把静态 coding 样本升级为可验证的仓库级交互数据，并公开训练轨迹供 SFT / RL 数据构造使用。</p>
-<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">11</div><div class="l">开源仓库</div></div><div class="stat"><div class="v">2438</div><div class="l">真实任务</div></div></div>
-<div class="viz viz-flow flow"><div class="fnode">真实issue</div><div class="farrow">→</div><div class="fnode">封装环境</div><div class="farrow">→</div><div class="fnode">配单测</div><div class="farrow">→</div><div class="fnode">可验证轨迹</div></div>
-<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>仓库级交互数据</h4><ul><li>可验证</li></ul></div><div class="vscol vs-b"><h4>静态coding样本</h4><ul><li>不可执行验证</li></ul></div></div>
-
-</section>
-<section class="sec" id="sec-3"><h2><span class="n">3</span>和之前工作的关系</h2>
 <ul>
-<li><strong>知识图谱位置</strong>：Day 27 OSS-Instruct（开源代码锚定合成 instruction）→ Day 16 Qwen2.5-Coder（parser / compiler / execution 过滤）→ <strong>Day 29 SWE-Gym（真实 issue + repo context + executable environment + unit tests + agent trajectories）</strong>；同时把 Day 28 ORZ 的“可验证题池”从数学最终答案扩展到仓库级代码修改。</li>
-<li><strong>接上的线</strong>：它接 Day 27 的 coding synthetic 线，但把数据单位从“代码片段—合成问答”推进为“issue—完整仓库—交互轨迹—测试结果”；也接 Day 16 的 execution-filter 线，把执行从离线清洗门禁推进为每个任务自带的训练反馈。</li>
-<li><strong>补的短板</strong>：此前数据大多是静态文本或单轮答案，缺少依赖可复现、跨文件修改、测试反馈与失败轨迹。SWE-Gym 补的是可运行的环境化数据，不是新的优化算法。</li>
-<li><strong>替代 / 分叉 / 改进</strong>：它不替代 OSS-Instruct 的低成本规模化合成，而是分叉到更贵但真实性和可验证性更高的 repo-level 数据；与 Day 28 相比，verifier 从答案匹配升级为环境内单元测试，数据工程成本也显著上升。</li>
+<li>子脉络：预训练/合成线</li>
+<li>出处：Jiayi Pan et al.，2024，arXiv:2412.21139</li>
+<li>链接：<a href="https://arxiv.org/abs/2412.21139">https://arxiv.org/abs/2412.21139</a></li>
 </ul>
 </section>
-<section class="sec" id="sec-4"><h2><span class="n">4</span>为什么今天读它</h2>
-<p>它是 coding data 从静态 SFT 样本走向 agentic RL data 的关键桥：真实 issue 提供任务分布，仓库快照提供上下文，隔离执行环境与单元测试提供低噪声 verifier，agent rollout 再产出可筛选的成功 / 失败轨迹。今天只关注任务如何采集、封装、去重、验证与形成轨迹池；训练算法一句带过。</p>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>为什么读</h2>
+<p>它是 coding data 从静态 SFT 样本走向 agentic RL data 的关键桥：真实 issue 提供任务分布，仓库快照提供上下文，隔离执行环境与单元测试提供低噪声 verifier，agent rollout 再产出可筛选的成功 / 失败轨迹。这里只关注任务如何采集、封装、去重、验证与形成轨迹池，训练算法一句带过。</p>
 </section>
-<section class="sec" id="sec-5"><h2><span class="n">5</span>今天的 3 问</h2>
+<section class="sec" id="sec-2"><h2><span class="n">2</span>大纲</h2>
+<ul>
+<li>问题：静态 coding 数据缺少真实仓库上下文、依赖环境和可执行验证，无法直接支持仓库级软件工程 agent 的训练数据闭环；此前数据大多是静态文本或单轮答案，缺少依赖可复现、跨文件修改、测试反馈与失败轨迹。</li>
+<li>贡献：从 11 个开源 Python 仓库整理 2,438 个真实 issue 任务，为每题封装代码库、自然语言需求、可执行环境与单元测试，把静态 coding 样本升级为可验证的仓库级交互数据，并公开训练轨迹供 SFT / RL 数据构造使用。</li>
+<li>原文定位：自称「the first environment for training real-world software engineering (SWE) agents」，每题含 codebase、executable runtime environment、unit tests 与自然语言任务描述。</li>
+<li>数据管线：GitHub 真实 issue / 代码库 → 固定仓库状态与依赖 → 封装可执行 runtime → 配套 unit tests → agent rollout → 按测试结果形成可验证轨迹数据。</li>
+<li>数据单位升级：从「代码片段—合成问答」推进为「issue—完整仓库—交互轨迹—测试结果」。</li>
+<li>执行反馈升级：把执行从离线清洗门禁推进为每个任务自带的训练反馈，verifier 是环境内单元测试。</li>
+<li>轨迹：论文最终用于训练 491 条轨迹（其从 rollout 池的选择方式见思考题 2，笔记未记录结论）。</li>
+<li>关键设计待核：任务采集规则、环境复现门禁、测试可靠性、轨迹筛选与污染控制，原笔记标注待读论文后填写。</li>
+<li>结果待核：有效环境比例与下游 resolve-rate 增益原笔记未记录，引用前需回原文核对；算法细节不展开。</li>
+<li>局限/未答：只留成功轨迹会不会损失失败诊断信号、引入多大的 agent scaffold 偏置，未有结论。</li>
+<li>局限/未答：如何做 train / eval 的仓库、时间与语义级去重，避免来自同一代码演化链的近重复 issue 造成 benchmark contamination。</li>
+<li>定位：Day 27 OSS-Instruct（开源代码锚定合成 instruction）→ Day 16 Qwen2.5-Coder（parser / compiler / execution 过滤）→ Day 29 SWE-Gym（真实 issue + repo context + executable environment + unit tests + agent trajectories）。</li>
+<li>遗产：补的是可运行的环境化数据，不是新的优化算法；不替代 OSS-Instruct 的低成本规模化合成，而是分叉到更贵但真实性和可验证性更高的 repo-level 数据，数据工程成本也显著上升。</li>
+</ul>
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>流程图</h2>
+<p><div class="mermaid">flowchart TD
+    A[11 个开源 Python 仓库真实 issue] --&gt; B[固定仓库状态与依赖]
+    B --&gt; C[封装可执行 runtime]
+    C --&gt; D[配套 unit tests]
+    D --&gt; E[2438 个仓库级任务]
+    E --&gt; F[agent rollout]
+    F --&gt; G[按测试结果筛选轨迹]
+    G --&gt; H[可验证轨迹数据]
+</div></p>
+</section>
+<section class="sec sec-qa" id="sec-4"><h2><span class="n">4</span>思考题</h2>
 <ol>
 <li>2,438 个任务从 11 个 Python 仓库进入 SWE-Gym 前，issue / PR、仓库快照、依赖和测试分别经过了哪些过滤与可复现性门禁？</li>
 <li>论文最终用于训练的 491 条轨迹如何从 rollout 池中选择：只留成功轨迹会不会损失失败诊断信号，又会引入多大的 agent scaffold 偏置？</li>
@@ -147,7 +171,7 @@ pre code{background:none;padding:0;color:inherit}
 </ol>
 <p>相关讨论（Gemini网页版，2026-10-15）：https://gemini.google.com/app/bc6e3cbf805f2fa3</p>
 </section>
-<section class="sec" id="sec-6"><h2><span class="n">6</span>问答补充（2026-09-09）</h2>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>问答补充（2026-09-09）</h2>
 <p><strong>仓库级 agent：Qwen 式还是 R1 式？（跨 Day09 / Day15 / Day29）</strong></p>
 <p><strong>问题（用户，11:23 PDT）</strong>：对自己的 coding 数据工作：如果目标是"仓库级 agent 能力"（SWE-bench 类），选 Qwen 式还是 R1 式？啥叫仓库级 agent？如果是说出厂就有推理能力，当然是 R1。</p>
 <p><strong>核心答案</strong>：</p>
@@ -166,30 +190,17 @@ pre code{background:none;padding:0;color:inherit}
 <p>一句话：选 R1 式当主干，但"仓库级"这个定语强制你在 R1 前面加一段 Qwen 式的前置——不是因为推理需要 SFT，而是因为 <strong>100 步的稀疏奖励下，RL 需要 SFT 先把它送进 reward 非零的区域</strong>。</p>
 <p><strong>关联</strong>：Day 09 Qwen2.5（§4.2 分诊、SFT 九轴）、Day 15 DeepSeek-R1（纯 RL）、Day 29 SWE-Gym（仓库级可执行环境与 agent 轨迹数据）。</p>
 </section>
-<section class="sec" id="sec-7"><h2><span class="n">7</span>核心</h2><div class="viz viz-flow flow"><div class="fnode">GitHub 真实 issue / 代码库</div><div class="farrow">→</div><div class="fnode">固定仓库状态与依赖</div><div class="farrow">→</div><div class="fnode">封装可执行 runtime</div><div class="farrow">→</div><div class="fnode">配套 unit tests</div><div class="farrow">→</div><div class="fnode">agent rollout</div><div class="farrow">→</div><div class="fnode">按测试结果形成可验证轨迹数据</div></div>
-<ol>
-<li><strong>Motivation</strong>: 静态 coding 数据缺少真实仓库上下文、依赖环境和可执行验证，无法直接支持仓库级软件工程 agent 的训练数据闭环。</li>
-<li><strong>Data Pipeline</strong>: GitHub 真实 issue / 代码库 → 固定仓库状态与依赖 → 封装可执行 runtime → 配套 unit tests → agent rollout → 按测试结果形成可验证轨迹数据。</li>
-<li><strong>Key Tricks</strong>: 待读论文后填写，重点记录任务采集规则、环境复现门禁、测试可靠性、轨迹筛选与污染控制。</li>
-<li><strong>Results</strong>: 待读论文后核对数据规模、有效环境比例、轨迹数量与下游 resolve-rate 增益；算法细节不展开。</li>
-</ol>
-</section>
-<section class="sec" id="sec-8"><h2><span class="n">8</span>可迁移</h2>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>与其他篇的接口</h2>
 <ul>
-<li>对 coding data 工作：把数据 schema 从 <code>{prompt, answer}</code> 扩展为 <code>{issue, repo_snapshot, environment, tests, trajectory, outcome}</code>，并显式记录编译、运行、测试与基础设施失败类型。</li>
+<li>接 Day27 的 coding synthetic 线，但把数据单位从「代码片段—合成问答」推进为「issue—完整仓库—交互轨迹—测试结果」；也接 Day16 的 execution-filter 线，把执行从离线清洗门禁推进为每个任务自带的训练反馈。</li>
+<li>把 Day28 ORZ 的「可验证题池」从数学最终答案扩展到仓库级代码修改：与 Day28 相比，verifier 从答案匹配升级为环境内单元测试，数据工程成本也显著上升。</li>
+<li>防污染质量门线：repo-level 任务须过 Day30 的防污染质量门——做 train / eval 的仓库、时间与语义级去重，避免同一代码演化链的近重复 issue 造成 benchmark contamination，函数级语义相似之外还要结合 commit graph 与时间切分。</li>
+<li>对 coding data 可试：把数据 schema 从 <code>{prompt, answer}</code> 扩展为 <code>{issue, repo_snapshot, environment, tests, trajectory, outcome}</code>，并显式记录编译、运行、测试与基础设施失败类型。</li>
 <li>Infra 视角：关注环境构建成功率、冷启动成本、可复现率、测试 flakiness、sandbox 隔离、轨迹存储与 verifier 吞吐，而不是展开具体 RL 优化器。</li>
 </ul>
-</section>
-<section class="sec" id="sec-9"><h2><span class="n">9</span>疑问 / 下一步</h2>
-<ul>
-<li>如何做 train / eval 的仓库、时间与语义级去重，避免来自同一代码演化链的近重复 issue 造成 benchmark contamination？</li>
-</ul>
-</section>
-<section class="sec" id="sec-10"><h2><span class="n">10</span>原文金句 (1-2句)</h2>
-<blockquote class="pq">
-<p>We present SWE-Gym, the first environment for training real-world software engineering (SWE) agents.</p>
-<p>SWE-Gym contains 2,438 real-world Python task instances, each comprising a codebase with an executable runtime environment, unit tests, and a task specified in natural language.</p>
-</blockquote></section>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">11</div><div class="l">开源仓库</div></div><div class="stat"><div class="v">2438</div><div class="l">真实任务</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">真实issue</div><div class="farrow">→</div><div class="fnode">封装环境</div><div class="farrow">→</div><div class="fnode">配单测</div><div class="farrow">→</div><div class="fnode">可验证轨迹</div></div>
+<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>仓库级交互数据</h4><ul><li>可验证</li></ul></div><div class="vscol vs-b"><h4>静态coding样本</h4><ul><li>不可执行验证</li></ul></div></div></section>
   <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/ai-data/day-29-2024-swe-gym/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
 </div>
 <script>
@@ -202,7 +213,72 @@ document.addEventListener("DOMContentLoaded", function() {
     throwOnError: false
   });
   if (window.mermaid) {
-    mermaid.initialize({startOnLoad: true, theme: "default", securityLevel: "loose"});
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
   }
   var bar = document.getElementById("progress");
   window.addEventListener("scroll", function() {

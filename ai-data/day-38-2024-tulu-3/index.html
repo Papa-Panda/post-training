@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Day38 Tülu 3 — NOTES</title>
+<title>Day 38 — Tülu 3: Pushing Frontiers in Open Language Model Post-Training</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -62,9 +62,18 @@ pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overfl
 pre code{background:none;padding:0;color:inherit}
 .katex{font-size:1.05em}
 .katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
-.mermaid{display:flex;justify-content:center;margin:10px 0 20px;overflow-x:auto;
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
   background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
-.mermaid svg{max-width:100%;height:auto}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
 .tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
   border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
@@ -106,94 +115,75 @@ pre code{background:none;padding:0;color:inherit}
 <div class="wrap">
   <header class="hero">
     <span class="kicker">ai-data · Day 38</span>
-    <h1>Day38 Tülu 3 — NOTES</h1>
+    <h1>Day 38 — Tülu 3: Pushing Frontiers in Open Language Model Post-Training</h1>
     <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
   </header>
   <details class="toc" open>
     <summary>目录（点击跳转）</summary>
-    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">大纲</a><a href="#sec-4">流程图</a><a href="#sec-5">核心</a><a href="#sec-6">可迁移</a><a href="#sec-7">疑问 / 下一步</a><a href="#sec-8">原文金句 (1-2句)</a><a href="#sec-9">思考题</a></nav>
+    <nav><a href="#sec-1">为什么读</a><a href="#sec-2">大纲</a><a href="#sec-3">流程图</a><a href="#sec-4">思考题</a><a href="#sec-5">与其他篇的接口</a></nav>
   </details>
   <section class="sec" id="sec-0">
 <blockquote class="pq">
 <p>📖 阅读版：https://papa-panda.github.io/post-training/ai-data/day-38-2024-tulu-3/</p>
 </blockquote>
-<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">70B</div><div class="l">开发集均分76.0</div></div></div>
-<div class="viz viz-flow flow"><div class="fnode">2332万prompt池</div><div class="farrow">→</div><div class="fnode">8-gram去污</div><div class="farrow">→</div><div class="fnode">SFT</div><div class="farrow">→</div><div class="fnode">DPO</div><div class="farrow">→</div><div class="fnode">RLVR</div></div>
-<div class="viz viz-bars"><div class="barrow"><div class="barlabel">8B SFT</div><div class="bartrack"><div class="barfill" style="width:93.2%"></div></div><div class="barval">60.4</div></div><div class="barrow"><div class="barlabel">8B DPO</div><div class="bartrack"><div class="barfill" style="width:99.4%"></div></div><div class="barval">64.4</div></div><div class="barrow"><div class="barlabel">8B RLVR</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">64.8</div></div></div>
-
-</section>
-<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
-<dl class="meta-grid"><dt>Title</dt><dd>"Tülu 3: Pushing Frontiers in Open Language Model Post-Training"</dd><dt>Authors / Org</dt><dd>Lambert et al. / AllenAI</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2411.15124">https://arxiv.org/abs/2411.15124</a></dd><dt>Date of publication</dt><dd>2024-11-22</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">rl-data</span><span class="tag">post-training-recipe</span><span class="tag">sft</span><span class="tag">dpo</span><span class="tag">rlvr</span><span class="tag">verifiable-reward</span><span class="tag">decontamination</span><span class="tag">curation</span></div></dd></dl>
-</section>
-<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2><div class="viz viz-stats stat-strip"><div class="stat"><div class="v">70B</div><div class="l">开发集均分</div></div></div>
-<p>开源后训练落后闭源不是算法问题，是数据配方不透明——Tülu 3 在 Llama 3.1 base 上给出可复现的全配方：939,344 条 SFT（23,327,961 prompt 池中精选 + persona 合成）→ DPO 偏好对（8B 271,409 / 70B 334,302，含 on-policy 采样、GPT-4o 打分）→ RLVR（29,946 道可验数学题 + IF 约束，二值验证器奖励），8-gram 去污做到评测集级别；70B 开发集均分 76.0，超 GPT-4o-mini（69.6）和 Claude 3.5 Haiku（75.3）。</p>
-</section>
-<section class="sec" id="sec-3"><h2><span class="n">3</span>大纲</h2>
 <ul>
-<li>问题背景：开源 post-training 配方落后闭源；训练数据和配方"同时是最关键的部分和透明度最低的部分"——Tülu 3 把权重、数据、代码、完整报告全开源（论文只训了 8B / 70B 两个规模）</li>
-<li>SFT 数据混合（Table 6）：23,327,961 prompt 池 → 实际用 939,344；构成 = 通用（WildChat GPT-4 子集 241,307→用 100,000、OpenAssistant、No Robots）+ 知识（FLAN v2 89,982、SciRIFF）+ 数学（OpenMathInstruct-2 21,972,791→只用 50,000、NuminaMath-TIR）+ 代码（Evol CodeAlpaca 107,276）+ 安全（CoCoNot、WildJailbreak、WildGuardMix 各 5 万/1 万）+ 多语（Aya 100,000）+ persona 合成（GPT-4o-2024-08-06 生成，~250K Persona Hub 人设，产出 Persona MATH 149,960 / Persona IF 29,980 等；Python 用 claude-3-5-sonnet）</li>
-<li>DPO 偏好数据（354,192 实例总量；8B 271,409 对 / 70B 334,302 对）：三阶段——选 prompt → 4 个外部模型 + 1 个 on-policy（当前 SFT 模型）各采样 → GPT-4o-2024-0806 按 4 个维度 1–5 打分，Argilla 二值化取最高为 chosen；用 length-normalized DPO</li>
-<li>RLVR（可验证奖励 RL）：GSM8K Train 7,473 + MATH Train 7,500 + IF 可验约束 14,973 = 29,946 prompts；奖励是二值验证器（答对得 α=10，答错 0；缺 EOS 额外 −10），PPO + KL 惩罚；8B：MATH 42.0→43.7、GSM8K 84.3→87.6、IFEval-strict 81.1→82.4；70B 提升微弱（GSM8K 93.5→93.5 饱和）</li>
-<li>去污（8-gram 匹配）：测试样本 &gt;50% token 与同一训练样本共享 8-gram 判显著重叠；训练集若与任一评测集 &gt;2% 实例重叠即判污染；删掉 NuminaMath-TIR 11.3%（vs MATH）、Evol CodeAlpaca 3.5%（vs HumanEval）、WildChat GPT-4 5.4%（vs 安全评测）；发现 Evol CodeAlpaca–HumanEval 重叠 70.7%、NuminaMath-TIR–MATH 18.2%、LMSys Chat 1M–AlpacaEval 46.5%（后者直接弃用）</li>
-<li>评测设计：开发集（调模型时用）vs 未见集（只评最终模型，开发时绝不看分）；未见集含 MMLU-Pro、GPQA、BigCodeBench、IFEval-OOD（52 约束）、HREF（新）</li>
-<li>没进配方的尝试：Online DPO（200K episodes 数学）、rejection sampling、RM 分数叠加可验奖励、Persona Math/Code 偏好数据——全被判"没可靠提升"</li>
+<li>子脉络：RL 补充系列</li>
+<li>出处：Lambert et al.，2024，arXiv:2411.15124</li>
+<li>链接：<a href="https://arxiv.org/abs/2411.15124">https://arxiv.org/abs/2411.15124</a></li>
 </ul>
 </section>
-<section class="sec" id="sec-4"><h2><span class="n">4</span>流程图</h2>
-<p><div class="mermaid">graph TD
-    A[2332万prompt池] --&gt; B[8-gram去污]
-    B --&gt; C[SFT 93.9万条]
-    C --&gt; D[DPO偏好对]
-    D --&gt; E[RLVR三万可验题]
-    E --&gt; F[70B超mini]
+<section class="sec" id="sec-1"><h2><span class="n">1</span>为什么读</h2>
+<p>开源后训练落后闭源不是算法问题，是数据配方不透明——训练数据和配方同时是最关键的部分和透明度最低的部分。Tülu 3 在 Llama 3.1 base 上给出可复现的全配方，权重、数据、代码、完整报告全开源（只训 8B / 70B 两个规模），三阶段全是数据工程。</p>
+</section>
+<section class="sec" id="sec-2"><h2><span class="n">2</span>大纲</h2>
+<ul>
+<li>SFT 数据混合：23,327,961 prompt 池精选 939,344 条。构成 = 通用（WildChat GPT-4 子集 241,307→用 100,000、OpenAssistant、No Robots）+ 知识（FLAN v2 89,982、SciRIFF、TableGPT）+ 数学（OpenMathInstruct-2 池 21,972,791 占 94% 但只用 50,000、NuminaMath-TIR 64,312 全用）+ 代码（Evol CodeAlpaca 107,276）+ 安全（CoCoNot 10,983、WildJailbreak / WildGuardMix 各 50,000）+ 多语（Aya 202,285→用 100,000）+ 精确指令遵循（Persona IF 29,980）。</li>
+<li>persona 合成：按约 250K Persona Hub 人设约束合成，GPT-4o-2024-08-06 生成（数学解用 GPT-4o、Python 程序用 claude-3-5-sonnet），产出 Persona MATH 149,960 / Persona IF 29,980 等，共约 220K 数学 + 约 35K 代码实例。</li>
+<li>DPO 偏好数据：总量 354,192 实例，最终混合 8B 271,409 对 / 70B 334,302 对。三阶段：选 prompt（SFT 用过/没用过的 + 清洗后 UltraFeedback + IF-augmented）→ 4 个外部模型（Llama 3.1、GPT-4o、Qwen2.5 等）+ 1 个 on-policy（当前 Tülu SFT 模型）各采样 → GPT-4o 按 helpfulness / instruction-following / honesty / truthfulness 四维度 1–5 打分，Argilla 法取最高为 chosen、低分随机抽为 rejected；训练用 length-normalized DPO。</li>
+<li>on-policy 偏好数据：每个 prompt 必采 1 条当前 SFT 模型的回复，偏好数据不只来自更强的外部模型，on-policy 样本让 DPO 学的是自己错在哪。</li>
+<li>RLVR（可验证奖励 RL）：GSM8K Train 7,473 + MATH Train 7,500 + IF 可验约束 14,973 = 29,946 prompts；奖励是二值验证器（答对 α=10、答错 0，缺 EOS 额外 −10），数学题抽答案精确匹配，IF 约束每个模板配专用 verifier 函数；PPO + KL 惩罚，value model 从通用 RM 初始化。α=10 是 pilot 实验定的，没再调。</li>
+<li>验证器即数据：奖励函数不是模型，数据工作的形态从标注变成写 verifier。</li>
+<li>去污（8-gram 匹配，Dubey et al. 2024 做法）：测试样本 &gt;50% token 与同一训练样本共享 8-gram 判显著重叠；训练集与任一评测集重叠 &gt;2% 实例判污染，污染 vs 未见集整集弃用、vs 开发集整集删或实例级删。</li>
+<li>污染实测：Evol CodeAlpaca–HumanEval 重叠 70.7%、NuminaMath-TIR–MATH 18.2%、LMSys Chat 1M–AlpacaEval 46.5%（后者直接弃用）；实际删除 NuminaMath-TIR 11.3%、Evol CodeAlpaca 3.5%、WildChat GPT-4 5.4%、WildJailbreak 0.7%、WildGuardMix 1.1%。多轮去污导致中间混合版本 small drops in performance，宁可掉点也要做实例级删除。</li>
+<li>评测设计：开发集（MMLU、PopQA、TruthfulQA、BBH、DROP、MATH、GSM8K、HumanEval(+)、IFEval、AlpacaEval 2、Tülu3 Safety 六任务均值）调模型时用；未见集（MMLU-Pro、GPQA、AGIEval、Deepmind Mathematics、BigCodeBench、IFEval-OOD 52 约束、HREF）只评最终模型，开发时绝不看分，防评测过拟合。</li>
+<li>没进配方的尝试：Online DPO（200K episodes 数学）、rejection sampling、RM 分数叠加可验奖励（更差更噪声）、Persona Math/Code 偏好数据（轻微掉均分，只保留 Persona IF）全被判没可靠提升；SFT 训 2 epoch 最优。负结果是配方的一部分。</li>
+<li>阶段消融（开发集均值）：8B SFT 60.4 → DPO 64.4 → RLVR 64.8；70B 72.6 → 75.9 → 76.0——DPO 贡献最大，RLVR 在 8B 上对数学/IF 有实质提升（MATH 42.0→43.7、GSM8K 84.3→87.6、IFEval-strict 81.1→82.4），70B 上已饱和（GSM8K 93.5→93.5）。</li>
+<li>主结果 8B：64.8 vs Llama 3.1 8B Instruct 62.2、Qwen 2.5 7B 57.8；AlpacaEval 2 LC 胜率 34.5 vs Llama 24.2；GSM8K 87.6 vs 83.4；MATH 43.7 vs 42.5。</li>
+<li>主结果 70B：76.0 vs Llama 3.1 70B 73.4、Qwen 2.5 72B 71.5、GPT-4o-mini 69.6、Claude 3.5 Haiku 75.3；AlpacaEval 2 49.8 vs Llama 33.4、vs GPT-4o-mini 49.7；安全均值 88.3 vs Llama 76.5。</li>
+<li>局限：OpenMathInstruct-2 只用 50,000 的 multi-skill selection 具体采样策略论文没给；14,973 道 IF 可验题从约束模板批量生成的细节、Persona IF 有效而 Persona Math/Code 无效的原因（verifier 质量还是任务性质）未展开。</li>
+</ul>
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>流程图</h2>
+<p><div class="mermaid">flowchart TD
+    A[2332 万 prompt 池] --&gt; B[8-gram 去污]
+    B --&gt; C[精选 SFT 93.9 万条]
+    C --&gt; D[SFT 训练]
+    D --&gt; E[外部模型与 on-policy 采样]
+    E --&gt; F[GPT-4o 四维打分]
+    F --&gt; G[DPO 偏好对训练]
+    G --&gt; H[RLVR 三万可验题]
+    H --&gt; I[二值验证器奖励]
+    I --&gt; J[70B 开发集均分 76.0]
 </div></p>
 </section>
-<section class="sec" id="sec-5"><h2><span class="n">5</span>核心</h2><div class="viz viz-bars"><div class="barrow"><div class="barlabel">测试样本 &amp;gt</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">50%</div></div><div class="barrow"><div class="barlabel">训练集与任一评测集重叠 &amp;gt</div><div class="bartrack"><div class="barfill" style="width:4.0%"></div></div><div class="barval">2%</div></div><div class="barrow"><div class="barlabel">际删除：NuminaMath-TIR</div><div class="bartrack"><div class="barfill" style="width:22.6%"></div></div><div class="barval">11.3%</div></div><div class="barrow"><div class="barlabel">Evol CodeAlpaca</div><div class="bartrack"><div class="barfill" style="width:7.0%"></div></div><div class="barval">3.5%</div></div><div class="barrow"><div class="barlabel">WildJailbreak</div><div class="bartrack"><div class="barfill" style="width:3.0%"></div></div><div class="barval">0.7%</div></div><div class="barrow"><div class="barlabel">WildGuardMix</div><div class="bartrack"><div class="barfill" style="width:3.0%"></div></div><div class="barval">1.1%</div></div></div>
-<ol>
-<li><strong>Motivation</strong>: 开源后训练配方落后闭源，根因是"训练数据和配方同时是最关键的部分和透明度最低的部分"。Tülu 3 的立场：把 SFT → DPO → RLVR 三阶段的全部数据配方、去污工具、评测实现、训练代码开源，让社区能复现和改编。scope 限定 ai data：这篇的三个阶段全是数据工程——SFT 混合是数据选择，DPO 是偏好数据生产管线，RLVR 是可验证奖励数据设计。</li>
-<li><strong>Data Pipeline</strong>:</li>
-<li><strong>SFT</strong>：23,327,961 prompt 池 → 精选 939,344 条。池子结构：通用对话（WildChat GPT-4 真实用户对话 241,307→用 100,000、OpenAssistant、No Robots）、知识召回（FLAN v2、SciRIFF、TableGPT）、数学（OpenMathInstruct-2 池 21,972,791 占 94% 但只用 50,000、NuminaMath-TIR 64,312 全用）、代码（Evol CodeAlpaca 107,276）、安全不遵从（CoCoNot 10,983、WildJailbreak / WildGuardMix 各 50,000）、多语（Aya 202,285→用 100,000）、精确指令遵循（Persona IF 29,980）。persona 合成：按 ~250K Persona Hub 人设约束合成，GPT-4o-2024-08-06 生成（数学解用 GPT-4o、Python 程序用 claude-3-5-sonnet），共 ~220K 数学 + ~35K 代码实例。</li>
-<li><strong>DPO</strong>：总量 354,192 实例；最终混合 8B 271,409 对 / 70B 334,302 对。三阶段：(1) 从 SFT 用过/没用过的 prompt + 清洗后 UltraFeedback + IF-augmented prompt 里选；(2) 每个 prompt 由 4 个外部模型（Llama 3.1、GPT-4o、Qwen2.5 等）+ 1 个 on-policy（当前 Tülu SFT 模型）采样回复；(3) GPT-4o-2024-0806 按 helpfulness / instruction-following / honesty / truthfulness 四维度 1–5 打分，Argilla 法取最高为 chosen、低分随机抽为 rejected。训练用 length-normalized DPO。</li>
-<li><strong>RLVR</strong>：allenai/RLVR-GSM-MATH-IF-Mixed-Constraints，GSM8K Train 7,473 + MATH Train 7,500 + IF 可验约束 14,973 = 29,946 prompts（"roughly 30,000 prompts with ground truth labels"）。奖励 = 二值验证器：答对 α=10、答错 0；缺 EOS 额外 −10。数学题验证 = 抽答案精确匹配；IF 约束 = 每个约束模板的专用 verifier 函数。PPO + KL 惩罚，value model 从通用 RM 初始化。</li>
-<li><strong>去污</strong>：8-gram 匹配（Dubey et al. 2024 做法）；测试样本 &gt;50% token 与同一训练样本共享 8-gram 判显著重叠；训练集与任一评测集重叠 &gt;2% 实例即判污染。污染 vs 未见集的整集弃用（如 LMSys Chat 1M、ShareGPT）；污染 vs 开发集的整集删或实例级删。实际删除：NuminaMath-TIR 11.3%、Evol CodeAlpaca 3.5%、WildChat GPT-4 5.4%、WildJailbreak 0.7%、WildGuardMix 1.1%。多轮去污导致中间混合版本"small drops in performance"（Figure 3 caption）。</li>
-<li><strong>评测</strong>：开发集（MMLU、PopQA、TruthfulQA、BBH、DROP、MATH、GSM8K、HumanEval(+)、IFEval、AlpacaEval 2、Tülu3 Safety 六任务均值）vs 未见集（MMLU-Pro、GPQA、AGIEval、Deepmind Mathematics、BigCodeBench、IFEval-OOD、HREF；开发时绝不看未见集分数）。</li>
-<li><strong>Key Tricks</strong>:</li>
-<li><strong>On-policy 偏好数据</strong>：DPO 管线里每个 prompt 必采 1 条当前 SFT 模型的回复——偏好数据不只来自"更强的外部模型"，on-policy 样本让 DPO 学的是"自己错在哪"；</li>
-<li><strong>去污是硬门槛</strong>：Evol CodeAlpaca–HumanEval 70.7% 重叠、NuminaMath-TIR–MATH 18.2%——开源数据集的评测污染比想象中严重得多；宁可掉点分也要做实例级删除；</li>
-<li><strong>RLVR 的验证器即数据</strong>：奖励函数不是模型，是"抽答案精确匹配 + 约束模板 verifier"——数据工作的形态从"标注"变成"写 verifier"；α=10 是 pilot 实验定的，没再调；</li>
-<li><strong>失败清单同样开源</strong>：Online DPO（200K episodes）、rejection sampling、"RM 分数叠加可验奖励"（更差更噪声）、Persona Math/Code 偏好数据（轻微掉均分，只保留 Persona IF）、SFT 训 2 epoch 最优——负结果是配方的一部分；</li>
-<li><strong>开发集/未见集分离</strong>：调参只看开发集，未见集只跑最终模型——防"评测过拟合"的组织纪律。</li>
-<li><strong>Results</strong> (Table 2，开发集均值)：</li>
-<li>8B：Tülu 3 64.8 vs Llama 3.1 8B Instruct 62.2、Qwen 2.5 7B 57.8；AlpacaEval 2 LC 胜率 34.5 vs Llama 24.2；GSM8K 87.6 vs 83.4；MATH 43.7 vs 42.5；</li>
-<li>70B：76.0 vs Llama 3.1 70B 73.4、Qwen 2.5 72B 71.5、GPT-4o-mini 69.6、Claude 3.5 Haiku 75.3；AlpacaEval 2 49.8 vs Llama 33.4、vs GPT-4o-mini 49.7；安全均值 88.3 vs Llama 76.5；</li>
-<li>阶段消融：8B SFT 60.4 → DPO 64.4 → RLVR 64.8；70B 72.6 → 75.9 → 76.0——DPO 贡献最大，RLVR 在 8B 上对数学/IF 有实质提升（GSM8K 84.3→87.6），70B 上已饱和。</li>
-</ol>
-</section>
-<section class="sec" id="sec-6"><h2><span class="n">6</span>可迁移</h2>
-<ul>
-<li>对你现在 coding data 工作的 1-2 个直接可试的点：(1) On-policy 偏好采样：DPO 数据里每个 prompt 都混入当前 SFT 模型的 1 条采样——code 偏好数据别只用外部强模型（GPT-4o/Qwen）生成，混入自己模型的 on-policy 样本，用可验信号（编译通过/单测通过）做 judge，学的是"自己错在哪"。(2) "写 verifier 代替标注"：RLVR 的数据工作 = 写约束模板的 verifier 函数；code 里 lint 规则、格式约束、单测模板天然就是 verifier——Day37 DAPO 的"答案转整数"和这里的思路同源：把奖励噪声在数据源头掐死。</li>
-<li>Infra 视角：(1) 去污是评测 infra 的前置成本——8-gram 全量训练集 × 评测集比对是固定工程投入，coding 数据里"爬来的代码 vs 评测集"同样要做；(2) 开发集/未见集两套评测、开发时绝不看未见集分数——coding eval harness 设计里 holdout 测试集必须物理隔离，否则分数虚高；(3) Persona Hub 式合成（~250K 人设 × 任务约束）是防合成数据模式塌缩的低成本多样性来源，code 合成 prompt 可照抄。</li>
-</ul>
-</section>
-<section class="sec" id="sec-7"><h2><span class="n">7</span>疑问 / 下一步</h2>
-<ul>
-<li>SFT 池 23,327,961 里 OpenMathInstruct-2 占 21,972,791（94%）但只用了 50,000——这 50K 的"multi-skill selection"具体采样策略是什么？论文 Table 6 只给了结果，没给选择算法。</li>
-<li>RLVR 的 14,973 道 IF 可验题是怎么从 IFEval 约束模板批量生成的？coding 里"可验约束"（如"函数必须含类型注解"）能不能照抄这套模板→verifier 的管线？</li>
-<li>Persona Math/Code 偏好数据"轻微掉均分"被弃用，但 Persona IF 保留——为什么 IF 类 persona 合成有效、数学/代码无效？是 verifier 质量问题还是任务性质问题？</li>
-</ul>
-</section>
-<section class="sec" id="sec-8"><h2><span class="n">8</span>原文金句 (1-2句)</h2>
-<blockquote class="pq">
-<p>The underlying training data and recipes for post-training are simultaneously the most important pieces of the puzzle and the portion with the least transparency.</p>
-<p>Do Not Use the Scores from RM — adding RM scores on top of verifiable rewards is worse and noisier.</p>
-</blockquote>
-</section>
-<section class="sec sec-qa" id="sec-9"><h2><span class="n">9</span>思考题</h2>
+<section class="sec sec-qa" id="sec-4"><h2><span class="n">4</span>思考题</h2>
 <ol>
 <li>Tülu 3 用 8-gram 去污（&gt;50% token 重叠判显著、&gt;2% 判污染），代价是中间版本"small drops in performance"；而 Evol CodeAlpaca–HumanEval 70.7%、NuminaMath-TIR–MATH 18.2% 的重叠说明开源 coding/math 数据污染极重：coding data 里"爬来的代码 vs 评测集"的污染阈值该怎么定？去污的性能代价和"分数虚高"之间怎么做取舍？</li>
 <li>RLVR 在 8B 上 GSM8K 84.3→87.6 有实质提升，70B 上 93.5→93.5 零增益（饱和）；而 Online DPO、rejection sampling 根本没进最终配方：什么信号下 RL 该停、什么信号下该加数据？可验奖励的"天花板"到底是数据集饱和还是模型能力饱和，怎么区分？</li>
 </ol>
-<p>相关讨论（Gemini网页版，2026-09-30）：https://gemini.google.com/app/21bded1ac781f6f6</p></section>
+<p>相关讨论（Gemini网页版，2026-09-30）：https://gemini.google.com/app/21bded1ac781f6f6</p>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>与其他篇的接口</h2>
+<ul>
+<li>与 Day 37 DAPO 同源：答案转整数和写 verifier 代替标注都是把奖励噪声在数据源头掐死；RLVR 的 IF 约束模板→verifier 管线可类比 coding 的 lint 规则、格式约束、单测模板。</li>
+<li>coding 迁移一：on-policy 偏好采样——code 偏好数据别只用外部强模型生成，混入自己模型的 on-policy 样本，用可验信号（编译通过/单测通过）做 judge。</li>
+<li>coding 迁移二：去污是评测 infra 的前置成本，8-gram 全量训练集 × 评测集比对是固定工程投入，爬来的代码 vs 评测集同样要做。</li>
+<li>评测纪律：开发集/未见集两套评测、开发时绝不看未见集分数，coding eval harness 的 holdout 测试集必须物理隔离。</li>
+<li>Persona Hub 式合成（约 250K 人设 × 任务约束）是防合成数据模式塌缩的低成本多样性来源，code 合成 prompt 可照抄。</li>
+</ul>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">70B</div><div class="l">开发集均分76.0</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">2332万prompt池</div><div class="farrow">→</div><div class="fnode">8-gram去污</div><div class="farrow">→</div><div class="fnode">SFT</div><div class="farrow">→</div><div class="fnode">DPO</div><div class="farrow">→</div><div class="fnode">RLVR</div></div>
+<div class="viz viz-bars"><div class="barrow"><div class="barlabel">8B SFT</div><div class="bartrack"><div class="barfill" style="width:93.2%"></div></div><div class="barval">60.4</div></div><div class="barrow"><div class="barlabel">8B DPO</div><div class="bartrack"><div class="barfill" style="width:99.4%"></div></div><div class="barval">64.4</div></div><div class="barrow"><div class="barlabel">8B RLVR</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">64.8</div></div></div></section>
   <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/ai-data/day-38-2024-tulu-3/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
 </div>
 <script>
@@ -206,7 +196,72 @@ document.addEventListener("DOMContentLoaded", function() {
     throwOnError: false
   });
   if (window.mermaid) {
-    mermaid.initialize({startOnLoad: true, theme: "default", securityLevel: "loose"});
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
   }
   var bar = document.getElementById("progress");
   window.addEventListener("scroll", function() {
