@@ -69,5 +69,5 @@ flowchart TD
 - 可迁移实验：把 annealing 评估法做成 500k 合成池的廉价数据门禁（约 50% 训好的 proxy、评估窗口 30% 候选源 + 70% 默认 mix、看 HumanEval+/MBPP+ delta 定通过阈值），评估边际价值而非绝对质量，并从第一天记录每级保留率形成可审计 recipe。
 
 <!-- viz:stats: 15.6T 训练tokens | 405B 参数 | 87.3% MMLU -->
-<!-- viz:flow: heuristic过滤 → MinHash去重 → fastText过滤 → Llama2打分 → annealing -->
+<!-- viz:flow: MinHash去重 → heuristic过滤 → fastText过滤 → DistilRoberta打分 → annealing -->
 <!-- viz:vs: 5级瀑布 | 成本/召回可控 || 单级分类器 | Phi-1式; 粗 -->

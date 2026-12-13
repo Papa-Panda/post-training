@@ -186,9 +186,9 @@ pre code{background:none;padding:0;color:inherit}
 <li>vs Day16 Qwen2.5-Coder：exec 过滤保可执行池，s1 三滤做池上第二级精选，串联即 coding 1k 冷启动路线。</li>
 <li>可迁移 coding：三滤转译（格式加 repro 门、双失败加长度代理、域配额）加「答案对错 × 过程好坏」2×2 实验，再把 budget forcing 移植到 SWE-bench 扫 thinking budget 验证 TTS 是否为 coding 第二缩放轴。</li>
 </ul>
-<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">1000</div><div class="l">长链</div></div><div class="stat"><div class="v">1.7%</div><div class="l">入选率</div></div><div class="stat"><div class="v">50%</div><div class="l">AIME24</div></div></div>
-<div class="viz viz-flow flow"><div class="fnode">难度筛</div><div class="farrow">→</div><div class="fnode">去蒸馏</div><div class="farrow">→</div><div class="fnode">完整性</div><div class="farrow">→</div><div class="fnode">强制续写</div></div>
-<div class="viz viz-bars"><div class="barrow"><div class="barlabel">s1</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">50%</div></div><div class="barrow"><div class="barlabel">o1-preview</div><div class="bartrack"><div class="barfill" style="width:89.2%"></div></div><div class="barval">44.6%</div></div></div>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">1000</div><div class="l">长链</div></div><div class="stat"><div class="v">1.7%</div><div class="l">入选率</div></div><div class="stat"><div class="v">56.7%</div><div class="l">AIME24</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">难度筛</div><div class="farrow">→</div><div class="fnode">Gemini蒸馏轨迹</div><div class="farrow">→</div><div class="fnode">完整性</div><div class="farrow">→</div><div class="fnode">强制续写</div></div>
+<div class="viz viz-bars"><div class="barrow"><div class="barlabel">s1</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">56.7%</div></div><div class="barrow"><div class="barlabel">o1-preview</div><div class="bartrack"><div class="barfill" style="width:78.7%"></div></div><div class="barval">44.6%</div></div></div>
 <div class="viz viz-vs vs"><div class="vscol vs-a"><h4>SFT+TTS</h4><ul><li>1k数据+推理时缩放</li></ul></div><div class="vscol vs-b"><h4>大规模RL</h4><ul><li>可被替代</li></ul></div></div></section>
   <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/ai-data/day-18-2025-s1/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
 </div>

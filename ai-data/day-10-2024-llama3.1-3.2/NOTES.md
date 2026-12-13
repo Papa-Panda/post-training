@@ -48,9 +48,9 @@ A --> I[Vision adapter 冻结 LM]
 
 ## 思考题
 
-1. Llama 3.1/3.2 的后训练为什么从PPO转成“多轮SFT+Rejection Sampling+DPO”循环？6轮迭代里每轮的SFT/RS/DPO数据是怎么分工的（比如tool use、长上下文、多语、安全性各在哪轮加）？和 Day 9 Qwen2.5 的 RM→SFT→新RM→RL self-improvement相比，稳定性/成本trade-off在哪？
-2. 1B/3B的“在pretrain阶段融入8B/70B logits做distillation + pruning + 恢复训练”是怎么做的？logits做token-level target和普通CE loss怎么加权？prune用的是width pruning MAW还是depth？恢复训练用了多少tokens？和你如果把50万池用70B教师打logits蒸到1.3B相比，预期HumanEval涨多少、MMLU掉多少，infra成本是升是降？
-3. 对比Day7 Llama3 (15.6T pretrain、5级瀑布、code 17%、annealing；2026-09-10 纠正：初读"code 25%"有误，见 Day07 第二轮复习 §4.1)、Day8 DeepSeek-V3 (14.8T MoE、提升 math/code 配比+去冗余保多样+FIM；2026-09-10 注：本题原前提中的"MinHash0.90 / code30%+ / FIM10% PSM"已在 Day08 第二轮复习 §4 中收回，四词在论文全文零命中，比较时以存在性而非阈值数字为准)、Day9 Qwen2.5 (18T file+repo级code 5.5T、弱模型scorer、1M SFT+多阶段RL)、Day10 Llama3.1/3.2 (复用15.6T、后训练多轮专项、1B/3B distill+prune、11B/90B vision adapter)——四家在“code占比/去重阈值/合成策略/后训练轮次/小模型化”五轴上各有什么取舍？如果你要为你50万合成池定下“25%→30% code + MinHash0.90 + FIM+exec过滤 + 1M级SFT多阶段 vs 多轮DPO小步快跑”二选一，基于这四篇论文的证据你选哪个，为什么？Infra视角：Bloom+分布式MinHash vs 弱模型scorer vs distillation logits，哪一个是18T/15T规模下的真正瓶颈？
+1. Llama 3.1/3.2 的后训练为什么从PPO转成“多轮SFT+Rejection Sampling+DPO”循环？6轮迭代里每轮的SFT/RS/DPO数据是怎么分工的（比如tool use、长上下文、多语、安全性各在哪轮加）？和 Qwen2.5-Math 的 RM→SFT→新RM→RL self-improvement相比（该迭代进化不是 Day 9 Qwen2.5 主报告的，主报告链条是 SFT→offline DPO→online GRPO），稳定性/成本trade-off在哪？
+2. 1B/3B的“在pretrain阶段融入8B/70B logits做distillation + pruning + 恢复训练”，官方披露到哪一层？logits做token-level target和普通CE loss怎么加权、prune用的是width pruning MAW还是depth、恢复训练用了多少tokens——这些细节官方未披露时，你如何推断、官方为何不披露？和你如果把50万池用70B教师打logits蒸到1.3B相比，预期HumanEval涨多少、MMLU掉多少，infra成本是升是降？
+3. 对比Day7 Llama3 (15.6T pretrain、5级瀑布、code 17%、annealing；2026-09-10 纠正：初读"code 25%"有误，见 Day07 第二轮复习 §4.1)、Day8 DeepSeek-V3 (14.8T MoE、提升 math/code 配比+去冗余保多样+FIM；2026-09-10 注：本题原前提中的"MinHash0.90 / code30%+ / FIM10% PSM"已在 Day08 第二轮复习 §4 中收回，四词在论文全文零命中，比较时以存在性而非阈值数字为准)、Day9 Qwen2.5 (18T 弱模型质量过滤、合成RM过滤、1M SFT+多阶段RL)、Day10 Llama3.1/3.2 (复用15.6T、后训练多轮专项、1B/3B distill+prune、11B/90B vision adapter)——四家在“code占比/去重阈值/合成策略/后训练轮次/小模型化”五轴上各有什么取舍？如果你要为你50万合成池定下“25%→30% code + MinHash0.90 + FIM+exec过滤 + 1M级SFT多阶段 vs 多轮DPO小步快跑”二选一，基于这四篇论文的证据你选哪个，为什么？Infra视角：Bloom+分布式MinHash vs 弱模型scorer vs distillation logits，哪一个是18T/15T规模下的真正瓶颈？
 
 综合 **Day10 Llama 3.1/3.2、Day13 DPO-Gap、Day09 Qwen2.5、Day15 R1**（答案不在任何一篇原文里）：
 
@@ -141,5 +141,5 @@ A --> I[Vision adapter 冻结 LM]
 - 可迁移实验：500k 池按能力维切分跑 2–3 轮离线小步快跑（轮数由边际增益阈值决定、RM 每轮 held-out 人工校准一致率、抄四件套 QC）；tool 轨迹合成 + execution filter，失败轨迹直接做 DPO 负例零 RM 成本；pretrain-time distillation 小规模验证并查教师偏见继承。
 
 <!-- viz:stats: 128K 长上下文 | 8语言 多语 | 1B 小模型蒸馏 -->
-<!-- viz:flow: 多轮SFT → 多轮RS → DPO → 蒸馏剪枝 -->
+<!-- viz:flow: 15.6T基座 → 6轮SFT+RS+DPO主线 ∥ 1B/3B蒸馏剪枝支线 -->
 <!-- viz:vs: 后训练飞轮 | 数据飞轮+蒸馏剪枝 || 预训练堆量 | 15.6T已到头 -->

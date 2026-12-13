@@ -76,6 +76,6 @@ flowchart TD
 - vs Day24 D4/SemDeDup 与 Day12 SuperFiltering：演化池缺语义去重（Day24 补）；演化用强模型自裁判，SuperFiltering 证明 124M 弱模型 IFD 就能筛数据——弱模型能否审出演化失败是开放问题，能则成本降一个量级。
 - 迁移到 coding：OSS-Instruct 75K 当种子池 → code 版 in-depth 四算子（加边界条件 / 加多文件依赖 / 加性能约束 / 要求测试用例）→ 2 轮演化 → 淘汰裁判换客观门禁（parser + 编译 + 单元测试，Day16），执行器没有「觉得难」的偏置 → DEITA 式 $s = c \times q$ 分层采样；给 post-training 的教训是先做难度审计，再决定演化加难还是换源重造。
 
-<!-- viz:stats: 7万 演化指令 | 2种 演化算子 -->
-<!-- viz:flow: 简单指令 → In-depth演化 → In-breadth演化 → 70k复杂集 -->
+<!-- viz:stats: 25万 演化指令 | 2种 演化算子 -->
+<!-- viz:flow: 52K种子 → 每轮随机抽算子 → 4轮演化淘汰 → 25万演化指令 -->
 <!-- viz:vs: Evol-Instruct | 递归改写变复杂 || Self-Instruct | 停留简单分布 -->

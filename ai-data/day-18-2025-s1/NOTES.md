@@ -64,7 +64,7 @@ flowchart TD
 - vs Day16 Qwen2.5-Coder：exec 过滤保可执行池，s1 三滤做池上第二级精选，串联即 coding 1k 冷启动路线。
 - 可迁移 coding：三滤转译（格式加 repro 门、双失败加长度代理、域配额）加「答案对错 × 过程好坏」2×2 实验，再把 budget forcing 移植到 SWE-bench 扫 thinking budget 验证 TTS 是否为 coding 第二缩放轴。
 
-<!-- viz:stats: 1000条 长链 | 1.7% 入选率 | 50% AIME24 -->
-<!-- viz:flow: 难度筛 → 去蒸馏 → 完整性 → 强制续写 -->
-<!-- viz:bars: s1 50% | o1-preview 44.6% -->
+<!-- viz:stats: 1000条 长链 | 1.7% 入选率 | 56.7% AIME24 -->
+<!-- viz:flow: 难度筛 → Gemini蒸馏轨迹 → 完整性 → 强制续写 -->
+<!-- viz:bars: s1 56.7% | o1-preview 44.6% -->
 <!-- viz:vs: SFT+TTS | 1k数据+推理时缩放 || 大规模RL | 可被替代 -->

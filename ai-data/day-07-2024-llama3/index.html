@@ -190,7 +190,7 @@ pre code{background:none;padding:0;color:inherit}
 <li>可迁移实验：把 annealing 评估法做成 500k 合成池的廉价数据门禁（约 50% 训好的 proxy、评估窗口 30% 候选源 + 70% 默认 mix、看 HumanEval+/MBPP+ delta 定通过阈值），评估边际价值而非绝对质量，并从第一天记录每级保留率形成可审计 recipe。</li>
 </ul>
 <div class="viz viz-stats stat-strip"><div class="stat"><div class="v">15.6</div><div class="l">T 训练tokens</div></div><div class="stat"><div class="v">405B</div><div class="l">参数</div></div><div class="stat"><div class="v">87.3%</div><div class="l">MMLU</div></div></div>
-<div class="viz viz-flow flow"><div class="fnode">heuristic过滤</div><div class="farrow">→</div><div class="fnode">MinHash去重</div><div class="farrow">→</div><div class="fnode">fastText过滤</div><div class="farrow">→</div><div class="fnode">Llama2打分</div><div class="farrow">→</div><div class="fnode">annealing</div></div>
+<div class="viz viz-flow flow"><div class="fnode">MinHash去重</div><div class="farrow">→</div><div class="fnode">heuristic过滤</div><div class="farrow">→</div><div class="fnode">fastText过滤</div><div class="farrow">→</div><div class="fnode">DistilRoberta打分</div><div class="farrow">→</div><div class="fnode">annealing</div></div>
 <div class="viz viz-vs vs"><div class="vscol vs-a"><h4>5级瀑布</h4><ul><li>成本/召回可控</li></ul></div><div class="vscol vs-b"><h4>单级分类器</h4><ul><li>Phi-1式</li><li>粗</li></ul></div></div></section>
   <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/ai-data/day-07-2024-llama3/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
 </div>

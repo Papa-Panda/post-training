@@ -66,6 +66,6 @@ $$\text{格式} \in \{\text{raw}, \text{textbook}\} \times \text{验证} \in \{\
 - 平行 Day24 SemDeDup / Day25 FineWeb：Phi-1 的朴素 n-gram 去重与 classifier 筛选，分别是语义去重与开源可复现过滤工厂的精神前驱。
 - 可迁移实验：500k 合成池做「教科书重排」配对 ablation（同题同解，raw vs 概念→worked example→练习+边界测试，练习须过 execution filter），同预算 proxy 对比 HumanEval+/MBPP+、早期 loss 斜率与长尾库 recall；成立再训教育价值 classifier 对全池打分留 top 5%。
 
-<!-- viz:stats: 1.3B 参数 | 6B 精筛web | 1B 合成练习 | 50.6% HumanEval -->
+<!-- viz:stats: 1.3B 参数 | 6B 精筛web | 1B 合成教科书 | 50.6% HumanEval -->
 <!-- viz:bars: Phi-1 50.6% | Phi-1-small 45% -->
 <!-- viz:vs: 教科书合成数据 | 1B合成+6B精筛; 质量大于数量 || Web原生code训 | 7B-15B; 效果反输 -->

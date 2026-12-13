@@ -46,9 +46,9 @@ flowchart TD
 
 ## 思考题
 
-1. R1 的 <10k 冷启动如何选的？人工标注的难/多样/可验证三原则，换成你 50 万 coding 池，能否用 LIMR 的 LIM 轨迹对齐或 SuperFiltering 的 IFD 粗筛复刻一个 5k 冷启动子集？
+1. R1 的 <10k（估计）冷启动如何选的？人工加启发式的可读性/自我反思/语言一致三原则，换成你 50 万 coding 池，能否用 LIMR 的 LIM 轨迹对齐或 SuperFiltering 的 IFD 粗筛复刻一个 5k 冷启动子集？
 2. 纯 RL 阶段的 verifiable reward 在 code 上如何实现？DeepSeek 用单元测试 pass/fail，Qwen2.5-Coder 用执行过滤，你的 flywheel 里如何搭一个“合成→执行→拒采→RL”的闭环，成本/延迟是多少？
-3. 对比题：R1 说 SFT memorizes, RL generalizes，和之前 Day4 LESS（SFT 5% 打赢全量）/ Day12 SuperFiltering（125M 选 SFT 更好）是否矛盾？为什么 SFT 的少即是多在 RL 里需要换成 RL 的少即是多（LIMR）？用 R1 的 cold-start + RL 结果解释 LESS 到 RL 的失效点。
+3. 对比题：R1 说 SFT memorizes, RL generalizes，和之前 Day4 LESS（SFT 5% 打赢全量）/ Day12 SuperFiltering（124M 选 SFT 更好）是否矛盾？为什么 SFT 的少即是多在 RL 里需要换成 RL 的少即是多（LIMR）？用 R1 的 cold-start + RL 结果解释 LESS 到 RL 的失效点。
 
 > 综合 **Day15（R1）、Day17（LIMO）、Day11（LIMR）**：
 >

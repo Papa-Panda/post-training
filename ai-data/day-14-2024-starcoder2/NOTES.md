@@ -48,9 +48,9 @@ flowchart TD
 
 ## 思考题
 
-1. The Stack v2 的 5 步清洗流水是什么（来源合规性/Secrets/PII → Exact dedup → Near dedup MinHash 0.7/0.85 → 600+ 规则过滤 → 长上下文 repo 打包）？每步踢掉多少 tokens？和 Day 7 Llama3 的 5 级瀑布、Day 8 DeepSeek 的 MinHash 0.90、Day 9 Qwen 的弱模型 scorer 相比，StarCoder2 哪一步对 code 最独有（比如许可证/Opt-Out）？
+1. The Stack v2 的 5 步清洗流水是什么（来源合规性/Secrets/PII → Exact dedup → Near dedup MinHash 0.7 → 去污染/opt-out → 长上下文 repo 打包）？每步踢掉多少 tokens？和 Day 7 Llama3 的 5 级瀑布、Day 8 DeepSeek 的去冗余（方法/阈值未披露）、Day 9 Qwen 的弱模型 scorer 相比，StarCoder2 哪一步对 code 最独有（比如许可证/Opt-Out）？
 2. 它的“天然指令”数据是怎么构造的（GitHub issue+comment → 对话、PR + review、Jupyter notebook cell 链、commit message + diff）？和 Day 6 Phi-1 的 textbook 合成相比，质量/多样性/成本 trade-off 在哪？对你的 50 万合成池，你会选“StarCoder2 天然+10% 合成”还是“Phi-1 10% 精筛+90% 合成”，为什么？
-3. 【对比题】对比 Day 6 Phi-1 (1.3B 50.6% HumanEval 靠 6B 精筛+1B 合成)、Day 7 Llama3 8B code 25% (15.6T 通用)、Day 8 DeepSeek-V3 MoE code 30%+FIM 10% PSM 执行过滤、Day 9 Qwen2.5 7B 5.5T code file+repo级弱模型过滤、Day 10 Llama3.1/3.2 code专家+tool轨迹、Day 11 Superfiltering 125M 弱过滤、Day 12 LIMR 1,389 难例 RL、Day 13 DPO-gap 10% 难偏好——StarCoder2 3B 35%、7B 40%、15B 46% HumanEval 在 code 模型里算什么水平？如果让你定你 50 万池的“StarCoderData 700B 子集→Superfiltering 125M 过滤→LESS 5% 挑→LIMR/DPO-gap 10% 难留”的四段流水，每段阈值/比例你怎么设？Infra 视角：BigCode 的大规模许可证/近重去重流水 vs Llama3 的 Bloom+分布式MinHash vs Qwen 弱模型 scorer，哪个是 700B code 规模下的真正瓶颈？
+3. 【对比题】对比 Day 6 Phi-1 (1.3B 50.6% HumanEval 靠 6B 精筛+1B 合成)、Day 7 Llama3 8B code 17% (15.6T 通用)、Day 8 DeepSeek-V3 MoE 提高 code 占比（无披露数字）+FIM 10% PSM 执行过滤、Day 9 Qwen2.5 18T 弱模型质量过滤+合成RM过滤、Day 10 Llama3.1/3.2 code专家+tool轨迹、Day 11 LIMR 1,389 难例 RL、Day 12 Superfiltering 124M 弱过滤、Day 13 DPO-gap 10% 难偏好——StarCoder2 3B 35%、7B 40%、15B 46% HumanEval 在 code 模型里算什么水平？如果让你定你 50 万池的“StarCoderData 700B 子集→Superfiltering 124M 过滤→LESS 5% 挑→LIMR/DPO-gap 10% 难留”的四段流水，每段阈值/比例你怎么设？Infra 视角：BigCode 的大规模许可证/近重去重流水 vs Llama3 的 Bloom+分布式MinHash vs Qwen 弱模型 scorer，哪个是 700B code 规模下的真正瓶颈？
 
 > **综合 Day14（StarCoder2）、Day24（D4/SemDeDup）、Day31（DoReMi）、Day16（Qwen2.5-Coder exec）**：
 >
@@ -70,5 +70,5 @@ flowchart TD
 - 迁移 coding：50 万池先过静态门禁（ScanCode 许可证、MinHash 0.7 同桶按 star 保留、PII 正则、空白折叠去污染），再对 Python 子集跑沙盒 exec 分 parser 挂与 import 缺失，三组 SFT 对照量化静态与动态门禁各贡献多少。
 
 <!-- viz:stats: 600 语言 | 1T tokens | 15B 模型 -->
-<!-- viz:flow: 许可过滤 → 去重/PII → 600规则清洗 → repo打包 -->
+<!-- viz:flow: 许可过滤 → 去重/PII → 去污染/opt-out → repo打包 -->
 <!-- viz:vs: 真实大规模+重清洗 | The Stack v2; 天花板在curation || 纯合成路线 | Phi-1式; 不同路 -->

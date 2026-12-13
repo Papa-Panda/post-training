@@ -49,8 +49,8 @@ flowchart TD
 ## 思考题
 
 1. 执行过滤的pass阈值设计：Qwen2.5-Coder用二值pass/fail硬过滤vs DeepSeek-V3用更狠的去重+10% FIM，你认为对你当前code pool哪种更能提HumanEval vs Aider等仓库级任务的gap？如何用LIMR的难度分层校准exec的hardness？
-2. 对比LESS（Day 06 gradient similarity选5%打赢全量）和SuperFiltering（Day 12 125M IFD弱选强），execution signal在选数据效率/迁移性上是否本质优于influence/IFD？什么场景下influence仍不可替代？
-3. 如果要把Qwen2.5-Coder的file→repo→exec流水线搬到你现在的SFT/RL数据工厂，最小的可验证闭环（sandbox + MinHash + LLM judge级联）需要多少机器/时间？如何与Day 15 DeepSeek-R1的<10k冷启动合成接起来做RL前的clean seed？
+2. 对比LESS（Day 04 gradient similarity选5%打赢全量）和SuperFiltering（Day 12 124M IFD弱选强），execution signal在选数据效率/迁移性上是否本质优于influence/IFD？什么场景下influence仍不可替代？
+3. 如果要把Qwen2.5-Coder的file→repo→exec流水线搬到你现在的SFT/RL数据工厂，最小的可验证闭环（sandbox + MinHash + LLM judge级联）需要多少机器/时间？如何与Day 15 DeepSeek-R1的<10k（估计）冷启动合成接起来做RL前的clean seed？
 4. 综合 **Day16（Qwen2.5-Coder）、Day14（StarCoder2）、Day29（SWE-Gym）**：
 
    (a) **"规则门禁 vs 执行门禁"的归因实验**。固定同一批 GitHub 数据（Feb 2024 前），三臂：A 只跑 StarCoder2 式规则过滤（license + near-dedup + AST 可解析）；B 在 A 基础上加 Qwen 式 sandbox 执行过滤（仅 self-contained 进测试）；C 在 B 基础上对非自包含样本加 LLM checklist 打分过滤。三臂各自训同规模小模型（如 1.5B），在 HumanEval（函数级）、BigCodeBench（工具/指令）、SWE-bench-style 仓库任务三档 benchmark 上看 delta。写出可证伪判据：① 若 B−A 在 HumanEval 上显著为正、但在仓库任务上 $\approx 0$ ，则执行门禁的收益局限在"可测试分布"内，证实 §4.1 的幸存者偏差假说；② 若 C−B 在 BigCodeBench 上为正而 HumanEval 上为负，则 checklist 风格项确实在"用 HumanEval 分数换指令跟随"，量化 §4.5 的风格–正确 trade-off。追问：如何控制"三臂数据量不同"的混杂？（提示：下采样到同 token 数再比；或者把"过滤"重 framing 为"给定 token 预算下的数据选择"，与 Day04 LESS 的 5% 预算视角统一——过滤和选择是同一枚硬币。）
@@ -68,5 +68,5 @@ flowchart TD
 - vs Day04 LESS / Day12 SuperFiltering：execution 是白盒硬门禁，便宜、与模型无关，但只答能不能跑；influence/IFD 软选择答对目标任务有没有用，不可替代。
 - 可迁移：双门禁加分诊最小闭环——AST 第一道门、self-contained 进 sandbox 并记录测试来源（human/generated）、非自包含走 checklist 并用下游相关性学权重；产出四元组 $(x, \text{verifier}, \text{pass\_rate}, \text{test\_source})$ 直接对接 RL 数据格式。
 
-<!-- viz:stats: 5.5T code tokens | 32B 超同级模型 -->
+<!-- viz:stats: 5.2T final dataset | 32B 超同级模型 -->
 <!-- viz:flow: parser过滤 → 执行验证 → LLM质检 → 去重 -->

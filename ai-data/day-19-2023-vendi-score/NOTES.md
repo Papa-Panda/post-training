@@ -60,5 +60,5 @@ flowchart TD
 - 前驱：生态学 Hill numbers / Jost 有效物种数加量子统计 von Neumann 熵，替代 avg pairwise sim、distinct-n、self-BLEU、GuacaMol uniqueness/novelty。
 - 可迁移 coding：双 kernel 审计——文本 embedding cos 与 hidden-test 通过向量 RBF 各算 $VS_q$ ，gap 量化表示多样但功能单一；先过 exec 质量门再在行为 kernel 下贪心选 1k，q=0 不得下降作硬门禁。
 
-<!-- viz:stats: 80% Vendi保留 | 95% 性能保留 -->
-<!-- viz:vs: Vendi多样性选 | 可微; 样本数无关 || 影响分数选 | 缺多样性维度 -->
+<!-- viz:stats: 0 训练实验 | 4条 性质 | 5类 诊断实验 -->
+<!-- viz:vs: Vendi多样性选 | 可微; 与样本数耦合 || 影响分数选 | 缺多样性维度 -->

@@ -170,7 +170,7 @@ pre code{background:none;padding:0;color:inherit}
 <ol>
 <li>（2026-09-08 收回重写：原题干"为什么 MoE 要把 MinHash 阈值和 code 占比调得更高"的前提非论文事实，论文未披露这两项数字。）修正版：论文 §4.1 只说了"提高数学与代码占比、去冗余保多样"，如果你是数据负责人，你会设计怎样的可验证实验来补上这些缺失的披露？</li>
 <li>它的合成数据是怎么做执行过滤的？和 Day 6 Phi-1 的 textbook 合成比，多了哪一级“可验”？</li>
-<li>如果把 DeepSeek 这套搬到你 1.3B dense 上，有哪一条不能抄？为什么 MoE 能抗 30% code，dense 不行？</li>
+<li>如果把 DeepSeek 这套搬到你 1.3B dense 上，有哪一条不能抄？论文只说提高数学与代码占比、未给数字——code 占比为什么要按 MoE 与 dense 分开验证，不能直接照搬？</li>
 </ol>
 <p>综合 <strong>Day08 DeepSeek-V3、Day07 Llama 3、Day24 D4、Day31 DoReMi</strong>（答案不在任何一篇原文里）：</p>
 <p><strong>(a) 拼图与缺口。</strong> 四者恰好拼出"预训练数据决策"的完整拼图：Llama 3 给了过滤瀑布的存在性证明，FineWeb（Day25）给了可复现配方，D4 给了语义去重工程，DoReMi 给了可学习的配比——而 DeepSeek-V3 的 §4.1 只有一段话：去重无方法、配比无数字、质量门无披露。假设你是 DeepSeek 的数据负责人，要在内部复现并超越 V3 的 14.8T 配方：设计一个三层可审计流程——L1 去重（D4 式语义去重）、L2 配比（DoReMi 式可学习 domain weights）、L3 门禁（Llama 3 式 annealing 评估）——明确每一层的输入、输出信号、proxy 模型规格、"通过 / 回滚"判据。关键难点：L2 的 domain 怎么切，才能不吃掉 L1 的功劳？（提示：Day07 复习思考题 (b) 的"过滤改变域内分布、配比改变域间权重、两者不正交"问题，在这里同样成立；先想清楚你的 domain 定义要不要包含"是否被 L1 删过"这个 provenance 维度。）</p>

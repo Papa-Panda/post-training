@@ -61,7 +61,7 @@ flowchart TD
 - vs Day15 R1：反驳 SFT 等于记忆的刻板印象，精心策展的 SFT 也能泛化；与 R1 冷启动互补，两阶段都可极少样本。
 - 可迁移 coding：大池组池加 cheap-to-expensive 难度级联、三标准转译（失败率/域配额/基座 perplexity 高优先）、trace 质量门加 sandbox 执行验证，再复刻 RQ1 看选链差距在 code 上是否成立。
 
-<!-- viz:stats: 817条 精选 | 0.8% 入选率 | 63.3% AIME -->
+<!-- viz:stats: 817条 精选 | 95.6% MATH | 63.3% AIME -->
 <!-- viz:flow: 难度筛 → 模板完整性 → 817精挑 → SFT唤醒 -->
-<!-- viz:bars: LIMO 63.3% | Qwen2基线 6.5% -->
+<!-- viz:bars: LIMO 63.3% | 10万+SFT 6.5% -->
 <!-- viz:vs: 认知模板 | 817条唤醒推理 || 10万+样本训 | 被打赢 -->

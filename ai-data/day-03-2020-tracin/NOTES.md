@@ -99,5 +99,5 @@ TracIn 对所有方向做普通点积；Influence 用 $1/\lambda_i$ 做曲率校
 - 合成数据价值评估：对 LiveCodeBench 难例算 TracIn，平均为正才留，比「过得了单元测试就留」更贴近真实 eval；helpful 但梯度余弦彼此很高的样本只留一个做冗余 prune。
 - Infra 视角：不用二阶、天然 DDP-friendly，checkpoint 存量随 $K$ 线性增长，只存 LoRA 分支梯度可把成本压到约百分之一；也可扩展到 RLHF 偏好数据对 reward model 难例打分。
 
-<!-- viz:stats: 20% 数据抽查 | 80% 错标签找回 | 10% 清洗不掉点 -->
+<!-- viz:stats: 20% 数据抽查 | 80% 错标签找回 | 10% 人工错标率 -->
 <!-- viz:flow: 各ckpt梯度 → 点积累加 → 影响分数 → 排序扫脏 -->
