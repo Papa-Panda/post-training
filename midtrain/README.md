@@ -21,6 +21,8 @@
 
 | [Day 09](day-09-2024-regmix/) | RegMix: Data Mixture as Regression for Language Model Pre-training（Liu et al., Sea AI Lab, 2024-07） | 512 个 1M 代理短跑 + LightGBM 回归搜混合比，预测 1B 排序 Spearman 97.12，定权重算力约 DoReMi 的 10%，7B / 100B 平均胜人工 2.0 点；混合比与便宜代理评测的合体参考实现 |
 
+| [Day 10](day-10-2024-wsd-cooldown/) | Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations（Hägele et al., EPFL + Hugging Face, 2024-05） | 常数学习率 + 最后 5%–20% cooldown（WSD）同 token 追平 cosine，(1-sqrt) 形状最优、常数段学习率取 cosine 峰值约一半；1B/100B 聚合分 46.23 对 46.26；checkpoint 可事后分叉退火，scaling 实验省约一半 FLOPs；退火与 microanneal 代理的地基 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）

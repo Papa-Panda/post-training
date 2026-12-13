@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midtrain Day 10 — Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f7f5f1; --card:#ffffff; --ink:#23272f; --muted:#6b7280;
+  --accent:#1e40af; --accent-ink:#1e3a8a; --accent-bg:#eff6ff;
+  --border:#e8e4dc; --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:50}
+.wrap{max-width:800px;margin:0 auto;padding:32px 20px 80px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:20px;padding:40px 36px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.1em;background:rgba(255,255,255,.18);padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 10px;font-size:29px;line-height:1.45;font-weight:700}
+.hero .sub{opacity:.88;font-size:14.5px;margin:0}
+.toc{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:12px 18px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,.05);z-index:10}
+.toc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font-size:13.5px;color:var(--accent-ink);background:var(--accent-bg);padding:4px 12px;border-radius:999px;text-decoration:none}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 34px;margin:0 0 18px;box-shadow:0 1px 6px rgba(0,0,0,.03);scroll-margin-top:80px}
+.sec h2{margin:0 0 18px;font-size:21px;display:flex;align-items:center;gap:12px;line-height:1.5}
+.sec h2 .n{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--accent-bg);
+  color:var(--accent-ink);font-size:15px;align-items:center;justify-content:center;flex:none;font-weight:700}
+.sec h3{font-size:17.5px;margin:26px 0 10px}
+.sec h4{font-size:16px;margin:20px 0 8px}
+.sec p{margin:0 0 14px}
+.sec ul,.sec ol{margin:0 0 14px;padding-left:24px}
+.sec li{margin-bottom:10px}
+.sec li::marker{color:var(--accent);font-weight:600}
+.sec-lede{background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe}
+.sec-lede p{font-size:18px}
+.sec-qa ol{list-style:none;padding:0;counter-reset:q}
+.sec-qa ol>li{counter-increment:q;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px 18px 66px;position:relative;margin-bottom:14px}
+.sec-qa ol>li::before{content:counter(q);position:absolute;left:20px;top:20px;width:30px;height:30px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;
+  justify-content:center;font-size:15px}
+.sec blockquote{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 12px 12px 0;
+  padding:14px 22px;margin:0 0 16px;color:var(--accent-ink);font-size:17px}
+.sec blockquote p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px;line-height:1.6}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fafafa}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f6;padding:2px 6px;border-radius:6px;font-size:.88em}
+pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit}
+.katex{font-size:1.05em}
+.katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
+  background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
+.tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
+  border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
+.meta-grid{display:grid;grid-template-columns:132px 1fr;gap:10px 14px;font-size:15px;margin:2px 0 8px;align-items:start}
+.meta-grid dt{color:var(--muted);font-weight:600}
+.meta-grid dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.viz{margin:8px 0 22px}
+.stat-strip{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 150px;min-width:128px;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);
+  border:1px solid #bfdbfe;border-radius:12px;padding:14px 14px;text-align:center}
+.stat .v{font-size:25px;font-weight:800;color:var(--accent-ink);line-height:1.35}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.fnode{flex:1 1 0;min-width:104px;background:var(--accent-bg);border:1.5px solid #bfdbfe;border-radius:12px;
+  padding:10px 10px;font-size:13.5px;font-weight:600;color:var(--accent-ink);text-align:center;
+  display:flex;align-items:center;justify-content:center;line-height:1.5}
+.farrow{align-self:center;flex:0 0 auto;color:var(--accent);font-weight:800;font-size:19px;padding:2px 5px}
+.viz-bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(80px,150px) 1fr 72px;gap:10px;align-items:center;font-size:14px}
+.barlabel{text-align:right;font-weight:600;line-height:1.4;overflow:hidden}
+.bartrack{background:#e8eefc;border-radius:999px;height:22px;overflow:hidden}
+.barfill{background:linear-gradient(90deg,#60a5fa,#1e40af);height:100%;border-radius:999px}
+.barval{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vscol{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.vscol h4{margin:0 0 10px;font-size:15px}
+.vscol.vs-a h4{color:var(--accent-ink)}
+.vscol.vs-b h4{color:#7c3aed}
+.vscol ul{margin:0;padding-left:20px}
+.vscol li{margin-bottom:8px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin-top:36px;line-height:2}
+.foot a{color:var(--accent)}
+@media(max-width:640px){.sec{padding:22px 20px}.hero{padding:30px 24px}.hero h1{font-size:23px}body{font-size:16px}
+.vs{grid-template-columns:1fr}.barrow{grid-template-columns:86px 1fr 62px}.meta-grid{grid-template-columns:104px 1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">midtrain · Day 10</span>
+    <h1>Midtrain Day 10 — Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations</h1>
+    <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
+  </header>
+  <details class="toc" open>
+    <summary>目录（点击跳转）</summary>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">大纲</a><a href="#sec-4">和之前工作的关系</a><a href="#sec-5">为什么今天读它</a><a href="#sec-6">核心</a><a href="#sec-7">可迁移：嵌进八步管线的哪一步</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">原文金句 (1-2句)</a><a href="#sec-10">思考题（3 问）</a></nav>
+  </details>
+  <section class="sec" id="sec-0">
+<blockquote class="pq">
+<p>📖 阅读版：https://papa-panda.github.io/post-training/midtrain/day-10-2024-wsd-cooldown/</p>
+</blockquote>
+</section>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
+<dl class="meta-grid"><dt>Title</dt><dd>Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations</dd><dt>Authors / Org</dt><dd>Alexander Hägele, Elie Bakouch, Atli Kosson, Loubna Ben Allal, Leandro Von Werra, Martin Jaggi / EPFL、Hugging Face</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2405.18392">https://arxiv.org/abs/2405.18392</a></dd><dt>Date of publication</dt><dd>2024-05-28（v1；本文核对 arXiv HTML v3，2024-10-17 修订，NeurIPS 2024）</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">midtrain</span><span class="tag">wsd</span><span class="tag">cooldown</span><span class="tag">annealing</span><span class="tag">learning-rate-schedule</span><span class="tag">scaling-laws</span><span class="tag">microanneal</span><span class="tag">cheap-evaluation</span><span class="tag">swa</span></div></dd></dl>
+</section>
+<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
+<p>cosine 调度把「总共训多久」提前焊死进每一步的学习率，于是换一个训练长度、换一组数据混合比做消融，原则上都要从零重训；本篇证明一个更简单的替代——warmup 后保持常数学习率、只在最后一段短窗口里衰减到零（即 WSD / trapezoidal，作者称 constant LR + cooldown）——在相同 token 预算下与 cosine 打平：210M 模型上 20% 线性 cooldown 与最优 cosine 几乎完全重合，cooldown 收益在约 20% 处平台化、10%–20% 之间反超 cosine，长跑（200K 步、约 20B token）里仅 5% 的 (1-sqrt) cooldown 就几乎追平 cosine，且常数段最优学习率约为 cosine 峰值的一半；1B / FineWeb 训 100B token 下游聚合分 cosine（衰减到 10%）46.26 对 (1-sqrt) cooldown 46.23，460B token 时 5%–20% cooldown 聚合分 47.84–47.98 对 cosine 到零 48.03；因为 cooldown 可以从常数段任意 checkpoint 事后分叉，scaling-law 实验只需每个规模训一条长轨迹再分叉退火，作者的实验省约一半 FLOPs 与 GPU 小时，估算 Chinchilla 原实验可从 $5.59\times10^{23}$ 降到 $2.36\times10^{23}$ FLOPs 。<strong>对 Jun 的教材管线，这篇是退火步与 microanneal 便宜代理评测的理论地基：共享的常数段 checkpoint 是可复用资产，每组候选教材混合比只需付一段退火尾巴的钱就能比较——但原文全程不换数据混合比，「退火段换教材数据」的增益归因（数据好 vs 学习率衰减本身）必须靠同 checkpoint、同衰减形状、只换数据的对照分叉来测，原文没有替你测。</strong></p>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">1B</div><div class="l">/100B 聚合分 46.23 对 cosine 46.26</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">warmup</div><div class="farrow">→</div><div class="fnode">常数学习率长跑（checkpoint 可复用）</div><div class="farrow">→</div><div class="fnode">任意点分叉 cooldown 衰减到零</div><div class="farrow">→</div><div class="fnode">与 cosine 同 token 打平</div></div>
+<div class="viz viz-bars"><div class="barrow"><div class="barlabel">1B/100B 聚合分：cosine到10%</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">46.26</div></div><div class="barrow"><div class="barlabel">1-sqrt cooldown 20%</div><div class="bartrack"><div class="barfill" style="width:99.9%"></div></div><div class="barval">46.23</div></div><div class="barrow"><div class="barlabel">线性 cooldown 20%</div><div class="bartrack"><div class="barfill" style="width:99.9%"></div></div><div class="barval">46.2</div></div><div class="barrow"><div class="barlabel">cosine到0</div><div class="bartrack"><div class="barfill" style="width:99.2%"></div></div><div class="barval">45.88</div></div></div>
+<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>constant+cooldown：总时长可事后决定、checkpoint 可分叉复用</h4><ul></ul></div><div class="vscol vs-b"><h4>cosine：总时长须预先定死、换长度要从零重训</h4><ul></ul></div></div>
+
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>大纲</h2>
+<ul>
+<li>动机：cosine 把总时长焊进每一步学习率，消融与 scaling 实验被迫从零重训</li>
+<li>第一性原理：常数学习率下模型在噪声球里徘徊，衰减只是把球半径收掉——退火增益是局部的、可分叉的</li>
+<li>方法：constant + cooldown 的形式、(1-sqrt) 衰减形状、最优常数学习率约为 cosine 峰值一半</li>
+<li>主结果一：cooldown 长度约 20% 平台化，长跑 5% 即近追平；形状上 (1-sqrt) 胜线性</li>
+<li>主结果二：1B / 100B 与 460B 下游打平，8B 短跑无不稳定；SWA 免费但差一截，schedule-free 优化器更敏感</li>
+<li>主结果三：一条长轨迹 + 分叉退火做 scaling law，省约一半算力</li>
+<li>迁移：microanneal 分叉对照设计、退火增益归因、与 Day 09 RegMix 骨架合体</li>
+</ul>
+<p><div class="mermaid">flowchart TB
+    A[cosine 的病&lt;br/&gt;总时长预先定死&lt;br/&gt;换长度从零重训] --&gt; B[常数学习率长跑&lt;br/&gt;模型在噪声球中徘徊&lt;br/&gt;checkpoint 随时可用]
+    B --&gt; C[事后分叉 cooldown&lt;br/&gt;最后 5%–20% 衰减到零&lt;br/&gt;loss 陡降追平 cosine]
+    C --&gt; D[同 token 打平&lt;br/&gt;1B/100B 聚合 46.23 对 46.26&lt;br/&gt;460B 亦然]
+    B --&gt; E[SWA 权重平均&lt;br/&gt;免费逼近但差一截&lt;br/&gt;轨迹中途的便宜读数]
+    C --&gt; F[scaling 实验复用&lt;br/&gt;一条轨迹多点退火&lt;br/&gt;省约一半 FLOPs]
+    C --&gt; G[管线迁移&lt;br/&gt;同 checkpoint 分叉&lt;br/&gt;只换教材混合比做对照]
+</div></p>
+</section>
+<section class="sec" id="sec-4"><h2><span class="n">4</span>和之前工作的关系</h2>
+<blockquote class="pq">
+<p>知识图谱位置：midtrain / 退火与便宜代理评测 / 把学习率调度从「预先承诺总时长」改写成「常数段探索 + 事后分叉收尾」。接 Day 04 用了但没论证的 WSD、Day 09 的代理评测骨架。</p>
+</blockquote>
+<ul>
+<li>接了哪条线：</li>
+<li>Day 04（SmolLM2）：SmolLM2 四阶段训练用的正是 WSD——2000 步 warmup、峰值学习率 $5.0\times10^{-4}$ 、总步数 10% 内衰减到零——当时只把它当「不预设总时长、方便在线调混合比」的工具。本篇补上它为什么成立：退火增益主要来自最后一段衰减本身而非全程形状，所以 10% 的衰减窗口足够；也补上 SmolLM2 没测的旋钮——衰减形状（(1-sqrt) 胜线性）、常数段学习率应取 cosine 峰值约一半、窗口超过约 20% 不再增益。Day 04 退火阶段数学分 7.27→22.07 的大涨里，有多少是 FineMath-4+ 数据的功劳、多少是学习率衰减本身的功劳，SmolLM2 的消融（同退火换数据）回答了一部分，本篇提醒另一半：没有同 checkpoint 对照分叉时，退火段的涨幅不能整段记在数据头上。</li>
+<li>Day 09（RegMix）：RegMix 的代理是「许多极小模型从零短跑 + 回归搜混合比」，本篇给出另一种代理形态——「一条共享常数段轨迹 + 许多退火分叉」。Day 09 笔记末尾留的设想正是把 RegMix 的撒点加回归骨架套到 microanneal 上；本篇是这个设想的成立条件：分叉退火的终点与完整 cosine 训练同 token 打平，分叉之间的比较才有意义。两种代理的成本结构也不同：RegMix 每个代理付全程，本篇每个分叉只付退火尾巴（5%–20%），共享前缀只付一次。</li>
+<li>Day 08（数据受限 scaling）：退火尾巴的 token 同样计入遍数预算。若退火段用的是小而精的教材集、且每个分叉都重复刷同一批教材做比较，比较阶段的重复不进最终模型，但最终交付的那次退火刷几遍要过 Day 08 的闸：4 遍近免费、约 16 遍后收益陡降。反过来，本篇「长跑所需 cooldown 占比下降」与 Day 08「重复收益衰减」共同决定退火段该多长：尾巴越长，教材集遍数越高、边际越低。</li>
+<li>Day 03（MegaMath）与 Day 04 的 proxy 消融：两篇都用小 proxy 定管线决定。本篇的 scaling 实验（33M–360M、每规模一条轨迹多点退火、终点与 cosine 对角线对齐）是「小规模结论可外推」在调度这一维的证据，与 Day 09 的 rank invariance（混合比排序跨规模稳定）互补：一个保排序、一个保终点。</li>
+<li>补了哪个短板：</li>
+<li>此前系列退火只有 SmolLM2 的用法、没有原理与参数（窗口多长、什么形状、学习率取多少）。本篇把三个旋钮都测了，并给出 SWA 这个零成本的轨迹中途读数。</li>
+<li>便宜代理评测此前有两种形态（microanneal 直觉、RegMix 从零小代理），但 microanneal 为什么能代表完整训练一直没核过。本篇的对角线对齐与 1B 下游打平是这块地基。</li>
+<li>替代/分叉/改进：</li>
+<li>对 cosine：不是性能替代而是灵活性替代——同 token 打平，换来总时长事后决定、checkpoint 可续训可分叉。cosine 衰减到零能把 loss 追平 (1-sqrt) cooldown，但 100B 下游聚合分反而最低（45.88），作者猜测是过早饱和；峰值与终值学习率应独立设置、独立扫。</li>
+<li>对 schedule-free 优化器（Defazio et al.）：免调度但对动量参数 $(\beta_1,\beta_2)$ 敏感， (0.9, 0.95) 时 loss 后段甚至上升，最好设置 (0.95, 0.99) 仍被 cooldown 追平或反超。免退火的代价是多两个敏感旋钮。</li>
+<li>对 SWA：窗口平均（500 步窗口、2500 步即 256M token 以内最优）显著抬升常数段读数且几乎免费，但始终差显式 cooldown 一截；EMA 更差、原文未报告。定位是轨迹中途的便宜估计，不是退火的替代。</li>
+</ul>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>为什么今天读它</h2>
+<ul>
+<li>Day 09 刚把混合比搜索做成回归，留下的开放问题是代理形态：从零小代理与「基座上退火分叉」哪个与真实中训同构。本篇直接回答后者的成立条件与价格——分叉只付 5%–20% 尾巴，且终点可信。</li>
+<li>教材管线的退火步至今只有 SmolLM2 的经验值（10% 窗口）。本篇给出窗口、形状、学习率三个旋钮的实测曲线，退火配方第一次有出处。</li>
+<li>它同时是「checkpoint 即资产」的论证：常数段 checkpoint 可以续训、分叉、事后退火读数；cosine 训完的模型学习率已死、续训要 rewarm 且伴随 spike 与遗忘。管线里保存哪个 checkpoint、保存多密，这篇给了理由。</li>
+</ul>
+</section>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>核心</h2>
+<h3>1. 问题从哪来：cosine 把总时长焊进每一步</h3>
+<p>cosine 调度的学习率在第 $n$ 步的值取决于总步数 $N$ ：周期必须与训练时长匹配，终点才最优（Chinchilla 的观察，本篇复现）。代价有三层：训练中途的读数系统性低估模型（学习率还没衰减完）；想训得比计划长，学习率已降到太低、续训要 rewarm 并伴随 loss spike 与缓慢恢复；做 scaling 或混合比消融时，每个候选长度都要从零训一个完整 cosine。作者的提问是：衰减的收益真的需要摊满全程吗，还是只靠最后一段就够？</p>
+<h3>2. 第一性原理：噪声球与局部收尾</h3>
+<p>记峰值学习率为 $\eta_{\max}$ 、总步数为 $N$ 、warmup 与衰减步数为 $N_{\text{warmup}}$ 与 $N_{\text{decay}}$ 。constant + cooldown 的形式是</p>
+<p>$$\eta(n)=\begin{cases}\frac{n}{N_{\text{warmup}}}\cdot\eta_{\max}&amp;\text{if }n&lt;N_{\text{warmup}}\\\ eta_{\max}&amp;\text{if }N_{\text{warmup}}&lt;n\le N-N_{\text{decay}}\\ f(n,N,N_{\text{decay}})\cdot\eta_{\max}&amp;\text{if }n&gt;N-N_{\text{decay}}\end{cases}$$</p>
+<p>其中 $f$ 是单调递减的衰减形状。关键在反事实结构：cosine 假设终点质量是整条学习率路径的泛函——改总时长就改了每一步；cooldown 假设终点质量近似只依赖两件事：常数段把模型带到哪个盆地、以及最后一段衰减怎么收尾。若后者成立，收尾就可以事后、分叉、多次执行，探索段只需付一次。</p>
+<p>为什么这 plausible：常数学习率下 SGD 不收敛到点，而是在盆地里以与学习率成正比的半径徘徊——梯度噪声每步把参数踢开，曲率把参数拉回，平衡在噪声球上。此时读到的 loss 是球面上的平均、系统性高于球心。衰减学习率不改变盆地，只把球半径收掉，模型滑向球心，loss 陡降。三个证据与这个图景一致：cooldown 开始后训练与验证 loss 同步陡降、与学习率衰减形状贴合；衰减前后两个 checkpoint 之间做权重线性插值，loss 沿直线同样平滑下降——说明收尾是在同一个连通盆地内移动，不是跳到新盆地；SWA 把常数段的徘徊点平均起来（估计球心）也能显著抬升读数，只是估得不如显式衰减准。</p>
+<p>由此推出两个可检验的预测，原文都测了：衰减窗口不需要很长（收球是局部动作），且所需窗口占比随总训练变长而下降（盆地位置随训练推进变好，收尾的相对工作量变小）。</p>
+<h3>3. 方法旋钮：窗口、形状、学习率</h3>
+<p>实验底座：decoder-only Transformer、AdamW $(\beta_1,\beta_2)=(0.9,0.95)$ 、weight decay 0.1；小规模实验在 SlimPajama 6B token 子集上（序列长 512、batch 约 0.1M token），大规模在 FineWeb / FineWeb-Edu 上。</p>
+<ul>
+<li><strong>窗口长度</strong>：124M 模型上 cooldown 收益在约 20% 处平台化，10%–20% 之间反超 cosine，衰减占多数步数时不再改善。长跑验证：200K 步（约 20B token）每 20K 步分叉一次 20% cooldown，且仅 10K 步（5%）的 (1-sqrt) cooldown 就几乎完美追平 cosine——远超 Chinchilla 最优点的长训里，所需衰减占比确实下降。作者其余实验默认取 20%。</li>
+<li><strong>衰减形状</strong>：作者找到 $(1-\sqrt{x})$ 形（ $x$ 为衰减段内进度）稳定胜过线性，且训练越长差距越大；写成 $(1-x^{a})$ 扫指数， $a=0.5$ 最优， $a=0.1$ 与 0.2 因学习率太早降得太低而明显更差，其余指数与 0.5 差距边际。直觉上 (1-sqrt) 前段降得快（先把噪声球收掉大半）、后段拖长尾（在球心附近细磨），与收球图景一致。附录里 cosine 形、镜像 cosine、(1-square) 都不如它，排序在不同学习率与 10% 窗口下保持。</li>
+<li><strong>常数段学习率</strong>：最优值略低于 cosine 峰值的一半，敏感性也略低于 cosine。scaling 实验里作者直接把常数学习率设为 cosine 峰值的一半、20% 线性 cooldown。直觉：cosine 的峰值只在开头短暂出现、随后一路下降，平均学习率远低于峰值；常数段全程顶格，峰值自然要打折。</li>
+<li><strong>cosine 终值</strong>：惯例衰减到峰值 10%。衰减到零能把 loss 追平 (1-sqrt) cooldown，但下游聚合分变差（见下）。作者建议峰值与终值独立设置、独立扫——这也意味着「cosine vs cooldown」的比较对终值口径敏感，引用时要带口径。</li>
+</ul>
+<h3>4. 主结果一：同 token 打平，下游亦然</h3>
+<p>210M 模型、20% 线性 cooldown：不同训练时长下与最优 cosine 几乎完美重合。放大到现实规模：1B 模型、FineWeb、batch 1.8M token、学习率 $8\times10^{-4}$ （按 DeepSeek scaling law 取近似最优），训 100B token 的下游聚合分（MMLU、ARC、OpenBookQA、PIQA、HellaSwag、CommonSenseQA、SIQA、Winogrande，大基准截断到 1000 样本）：cosine 到 10% 为 46.26，(1-sqrt) cooldown 20% 为 46.23，线性 cooldown 20% 为 46.20，cosine 到零为 45.88。cooldown 开始后部分基准（MMLU、HellaSwag）出现与 loss 陡降同步的上跳，另一些（OpenBookQA）不明显——退火对下游的传导不是均匀的。</p>
+<p>460B token 长跑同表：cosine 到零 48.03，线性 cooldown 10% 为 47.98，线性 20% 为 47.92，(1-sqrt) 5% 为 47.91，线性 5% 为 47.84。两个读数：5% 窗口与 20% 窗口聚合分差在 0.1 以内，长窗口不必然更好（原文原话）；cosine 到零在 460B 反而最高，与 100B 的排序相反——终值口径的下游效应不稳定，别把单次排序当定律。8B 模型（Llama 3 架构、FineWeb-Edu 12B token、20K 步）cooldown 同样追平 cosine 且无不稳定，但作者明说这只是短跑初探，完整 8B 训练超出其算力。</p>
+<h3>5. 主结果二：不退火行不行——SWA 与 schedule-free</h3>
+<p>SWA 用 500 步固定窗口做权重平均（只多存一份参数），窗口 2500 步（256M token）以内最优。常数段上 SWA 显著抬升 loss 读数，但始终差显式 cooldown 一截；cosine 上叠 SWA 也有增益，中间 checkpoint 大体落在更短 cosine 的最优轨迹上。定位很清楚：轨迹中途的免费读数、决定「要不要现在分叉退火」的仪表，不是退火替代品。</p>
+<p>schedule-free 优化器免调度，但对动量敏感： $(\beta_1,\beta_2)=(0.9,0.95)$ 后段 loss 上升，(0.95, 0.99) 表现很好仍被同设置的 cooldown 追平或反超。作者未做进一步调参，所以结论是「默认设置下 cooldown 更稳」，不是原理性胜负。</p>
+<h3>6. 主结果三：scaling 实验只付一条轨迹</h3>
+<p>scaling law 传统做法：每个模型规模按多个 token 数各训一个完整 cosine。作者的替代：33M–360M 共 8 个规模、token/参数比取约 10、20、30 三档；cosine 组每档从零训，cooldown 组每规模只训一条常数段长轨迹、在对应 token 数处分叉 20% 线性退火（SWA 组直接取窗口平均）。结果：cooldown 终点与 cosine 终点几乎落在对角线上（同规模同 token 同 loss），SWA 略偏下；FLOPs 与 GPU 小时各省约一半。外推到 Chinchilla 原实验（token/参数比 10、15、20、25 四档、10% cooldown）估算总 FLOPs 从 $5.59\times10^{23}$ 降到 $2.36\times10^{23}$ ，不到一半；每规模档位越多，差距越大。</p>
+<p>这正是 microanneal 的账本：共享前缀付一次，每个候选只付退火尾巴。把「候选」从训练长度换成数据混合比，就是 Day 09 设想的分叉版 RegMix——但注意原文换的只是长度、数据全程同一混合比，换混合比的分叉排序是否同样可信，原文只引了 Hu et al. 与 Llama 3 在退火段换混合比的做法，未亲自测。</p>
+<h3>7. 局限与容易误读的点</h3>
+<ul>
+<li><strong>全程同一数据混合比</strong>：本篇所有分叉只改衰减时机与形状，不改数据。「退火段喂教材数据涨分」是 SmolLM2 / Llama 3 的结论，本篇只提供分叉机制与归因对照的方法，不提供该结论本身。把本篇引作「退火换数据有效」的证据是误引。</li>
+<li><strong>规模上限</strong>：系统实验到 360M，1B 有 100B / 460B 长跑，8B 只有 12B token 短跑。常数高学习率在现代规模与极长训练下更脆（loss spike），作者引 QK norm 等缓解手段但未测。把 20% / 5% 窗口搬到更大规模是外推。</li>
+<li><strong>小规模底座的口径</strong>：SlimPajama 子集只有约 6B token，长跑 20B token 意味着多遍重复（Day 08 的领地）；序列长 512、batch 约 0.1M token，与现代预训练口径差很远。窗口与形状的相对排序可信，绝对数值要打折。</li>
+<li><strong>下游评测口径</strong>：大基准截断 1000 样本，聚合分差 0.03–0.1 在噪声量级内。「打平」的正确读法是无可分辨差异，不是 cooldown 略逊或略胜。退火对各基准的传导不均匀（有的上跳、有的不动），数学类专项能力完全未测。</li>
+<li><strong>学习率与 batch 的耦合</strong>：常数段最优约为 cosine 峰值一半是在其 batch 与 weight decay 设置下测的；batch 放大、weight decay 改变都会移动最优点。搬配方时峰值、终值、窗口三个旋钮要一起小扫，不能只抄窗口百分比。</li>
+<li><strong>「省一半」是实验设计账、不是训练账</strong>：省的是消融/scaling 实验的重复前缀，单次交付训练本身不省 token。把省一半读成「训练成本减半」是误读。</li>
+</ul>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移：嵌进八步管线的哪一步</h2>
+<ul>
+<li>主位是退火步的配方与便宜代理评测的分叉形态：管线前几步产出的候选混合比（教材改写稿、原文、合成 QA、代码/Lean、通用锚的不同配比），在共享 checkpoint 上各付一段退火尾巴比较，而不是各训一个完整模型。</li>
+<li>五个可直接落地的换算与做法：</li>
+<li><strong>保存常数段 checkpoint、且保存多密</strong>：交付模型之外，退火前的 checkpoint 是可续训、可分叉的资产；cosine 训完的权重学习率已死。管线里每个中训里程碑都留退火前版本，分叉实验与续训都从它出发。</li>
+<li><strong>退火配方起点</strong>：窗口先取总步数 10%–20%（长训可试 5%），形状用 (1-sqrt)，常数段学习率取同规模 cosine 峰值约一半；三个旋钮做小扫再定版，不要只抄 SmolLM2 的 10% 线性。</li>
+<li><strong>归因对照分叉</strong>：测教材数据价值时，同一 checkpoint、同一衰减形状与窗口、同一 token 数，只换退火段数据（教材 vs 通用对照），差值才是数据的功劳；退火本身的陡降是两组共有的背景，不能记在教材头上。</li>
+<li><strong>与 RegMix 合体</strong>：混合比搜索的代理换成分叉退火——撒点采样混合比、各分叉一段短退火、以 held-out loss 与小基准分为目标拟合回归、搜最优。每个代理的成本从全程降到尾巴（5%–20%），或同预算下代理个数涨 5–20 倍；Day 09 的「个数比长度值钱」在此进一步放大。</li>
+<li><strong>SWA 当仪表</strong>：常数段训练中维护 500–2500 步窗口的 SWA 读数，免费估计「现在退火能到哪」，用来决定分叉时机与是否值得继续训；正式比较仍用显式退火终点。</li>
+<li>一条红线：分叉排序可信度（换混合比的分叉终点排序 vs 完整训练终点排序的相关性）原文未测。管线第一次用分叉定混合比前，先做一轮小验证：几组混合比同时跑分叉退火与完整小训练，量排序相关；相关不够时分叉只能当粗筛、不能当定版。</li>
+</ul>
+</section>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<ul>
+<li>换混合比的分叉排序与完整训练排序相关多少？设计验证：5 个域撒 16 组混合比，共享常数段 checkpoint 各分叉 10% 退火，再在小规模上完整训同 16 组，量 Spearman 相关。这是把本篇加 Day 09 合体前必须先测的常数。</li>
+<li>退火段换数据的增益随窗口怎么变？窗口 5% 时教材数据来不及被吸收、20% 时遍数（Day 08）开始打折，最优点在哪、与教材集唯一量什么关系？</li>
+<li>(1-sqrt) 形状在换数据退火时还最优吗？数据切换本身是一个分布跳变，衰减前段降太快可能来不及适应新分布；形状与数据切换时机的交互原文完全未测。</li>
+<li>SWA 读数对数学专项指标的估计偏差多大？loss 上的免费读数能否替代小基准分做分叉时机判断，还是会系统性漏掉退火才解锁的能力（如下游上跳不均匀所示）？</li>
+<li>常数段 checkpoint 分叉多次退火后，最终交付选哪条分叉、还是把多条分叉权重平均（model soup 式）？分叉间平均与单条最优分叉谁更好，原文未测。</li>
+</ul>
+</section>
+<section class="sec" id="sec-9"><h2><span class="n">9</span>原文金句 (1-2句)</h2>
+<blockquote class="pq">
+<p>"scaling experiments can be performed with significantly reduced compute and GPU hours by utilizing fewer but reusable training runs."</p>
+<p>"we do not claim to have established the best learning rate schedule — instead, we investigate and demonstrate how an arguably simple recipe can match the performance of the current best practice of cosine"</p>
+</blockquote>
+</section>
+<section class="sec sec-qa" id="sec-10"><h2><span class="n">10</span>思考题（3 问）</h2>
+<ol>
+<li>给教材管线算一笔分叉账：共享常数段已训 $T$ token，候选混合比有 $K$ 组。完整训练每组付 $T$ ，分叉退火每组付窗口占比 $r$ 的尾巴（ $r$ 取 0.05、0.1、0.2 三档）。 $K=16$ 时分叉总成本是完整方案的几分之几？若退火段教材集唯一量只有 $U$ 且 $U/(rT)=0.25$ ，每条分叉刷教材几遍、过不过 Day 08 的闸？这个账说明为什么「代理个数」在分叉形态下比 RegMix 从零形态更便宜——以及便宜的代价是哪个未测假设。</li>
+<li>SmolLM2 退火阶段数学分从 7.27 涨到 22.07。设计一个最小对照实验，把这段涨幅拆成「学习率衰减本身」「换 FineMath-4+ 数据」「两者交互」三部分：需要几条分叉、每条的衰减形状与数据各是什么、交互项怎么估？若交互项占大头，对管线配方的含义是什么——教材数据应该只进退火段、还是全程都喂？</li>
+<li>本篇说常数段最优学习率约为 cosine 峰值一半、窗口约 20% 平台化。Jun 的中训是在已有基座上追加数据、总步数远短于预训练——这三个旋钮（常数段学习率、窗口占比、衰减形状）在短中训里会往哪个方向移？用噪声球图景论证：基座已在盆地里、追加数据改变的是盆地位置还是球半径？据此设计一个三旋钮小扫的最小网格。</li>
+</ol></section>
+  <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/midtrain/day-10-2024-wsd-cooldown/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
+  }
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function() {
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = p + "%";
+  }, {passive: true});
+});
+</script>
+</body>
+</html>
