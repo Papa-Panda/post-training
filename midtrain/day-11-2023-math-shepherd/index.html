@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midtrain Day 11 — Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f7f5f1; --card:#ffffff; --ink:#23272f; --muted:#6b7280;
+  --accent:#1e40af; --accent-ink:#1e3a8a; --accent-bg:#eff6ff;
+  --border:#e8e4dc; --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:50}
+.wrap{max-width:800px;margin:0 auto;padding:32px 20px 80px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:20px;padding:40px 36px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.1em;background:rgba(255,255,255,.18);padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 10px;font-size:29px;line-height:1.45;font-weight:700}
+.hero .sub{opacity:.88;font-size:14.5px;margin:0}
+.toc{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:12px 18px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,.05);z-index:10}
+.toc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font-size:13.5px;color:var(--accent-ink);background:var(--accent-bg);padding:4px 12px;border-radius:999px;text-decoration:none}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 34px;margin:0 0 18px;box-shadow:0 1px 6px rgba(0,0,0,.03);scroll-margin-top:80px}
+.sec h2{margin:0 0 18px;font-size:21px;display:flex;align-items:center;gap:12px;line-height:1.5}
+.sec h2 .n{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--accent-bg);
+  color:var(--accent-ink);font-size:15px;align-items:center;justify-content:center;flex:none;font-weight:700}
+.sec h3{font-size:17.5px;margin:26px 0 10px}
+.sec h4{font-size:16px;margin:20px 0 8px}
+.sec p{margin:0 0 14px}
+.sec ul,.sec ol{margin:0 0 14px;padding-left:24px}
+.sec li{margin-bottom:10px}
+.sec li::marker{color:var(--accent);font-weight:600}
+.sec-lede{background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe}
+.sec-lede p{font-size:18px}
+.sec-qa ol{list-style:none;padding:0;counter-reset:q}
+.sec-qa ol>li{counter-increment:q;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px 18px 66px;position:relative;margin-bottom:14px}
+.sec-qa ol>li::before{content:counter(q);position:absolute;left:20px;top:20px;width:30px;height:30px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;
+  justify-content:center;font-size:15px}
+.sec blockquote{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 12px 12px 0;
+  padding:14px 22px;margin:0 0 16px;color:var(--accent-ink);font-size:17px}
+.sec blockquote p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px;line-height:1.6}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fafafa}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f6;padding:2px 6px;border-radius:6px;font-size:.88em}
+pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit}
+.katex{font-size:1.05em}
+.katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
+  background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
+.tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
+  border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
+.meta-grid{display:grid;grid-template-columns:132px 1fr;gap:10px 14px;font-size:15px;margin:2px 0 8px;align-items:start}
+.meta-grid dt{color:var(--muted);font-weight:600}
+.meta-grid dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.viz{margin:8px 0 22px}
+.stat-strip{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 150px;min-width:128px;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);
+  border:1px solid #bfdbfe;border-radius:12px;padding:14px 14px;text-align:center}
+.stat .v{font-size:25px;font-weight:800;color:var(--accent-ink);line-height:1.35}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.fnode{flex:1 1 0;min-width:104px;background:var(--accent-bg);border:1.5px solid #bfdbfe;border-radius:12px;
+  padding:10px 10px;font-size:13.5px;font-weight:600;color:var(--accent-ink);text-align:center;
+  display:flex;align-items:center;justify-content:center;line-height:1.5}
+.farrow{align-self:center;flex:0 0 auto;color:var(--accent);font-weight:800;font-size:19px;padding:2px 5px}
+.viz-bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(80px,150px) 1fr 72px;gap:10px;align-items:center;font-size:14px}
+.barlabel{text-align:right;font-weight:600;line-height:1.4;overflow:hidden}
+.bartrack{background:#e8eefc;border-radius:999px;height:22px;overflow:hidden}
+.barfill{background:linear-gradient(90deg,#60a5fa,#1e40af);height:100%;border-radius:999px}
+.barval{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vscol{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.vscol h4{margin:0 0 10px;font-size:15px}
+.vscol.vs-a h4{color:var(--accent-ink)}
+.vscol.vs-b h4{color:#7c3aed}
+.vscol ul{margin:0;padding-left:20px}
+.vscol li{margin-bottom:8px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin-top:36px;line-height:2}
+.foot a{color:var(--accent)}
+@media(max-width:640px){.sec{padding:22px 20px}.hero{padding:30px 24px}.hero h1{font-size:23px}body{font-size:16px}
+.vs{grid-template-columns:1fr}.barrow{grid-template-columns:86px 1fr 62px}.meta-grid{grid-template-columns:104px 1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">midtrain · Day 11</span>
+    <h1>Midtrain Day 11 — Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations</h1>
+    <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
+  </header>
+  <details class="toc" open>
+    <summary>目录（点击跳转）</summary>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">大纲</a><a href="#sec-4">和之前工作的关系</a><a href="#sec-5">为什么今天读它</a><a href="#sec-6">核心</a><a href="#sec-7">可迁移：嵌进八步管线的哪一步</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">原文金句 (1-2句)</a><a href="#sec-10">思考题（3 问）</a></nav>
+  </details>
+  <section class="sec" id="sec-0">
+<blockquote class="pq">
+<p>📖 阅读版：https://papa-panda.github.io/post-training/midtrain/day-11-2023-math-shepherd/</p>
+</blockquote>
+</section>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
+<dl class="meta-grid"><dt>Title</dt><dd>Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations</dd><dt>Authors / Org</dt><dd>Peiyi Wang, Lei Li, Zhihong Shao, R.X. Xu, Damai Dai, Yifei Li, Deli Chen, Y. Wu, Zhifang Sui / 北京大学、DeepSeek-AI、香港大学、清华大学、Ohio State University</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2312.08935">https://arxiv.org/abs/2312.08935</a></dd><dt>Date of publication</dt><dd>2023-12-14（v1；本文核对 arXiv HTML v3，2024-02-19 修订，ACL 2024）</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">midtrain</span><span class="tag">verification</span><span class="tag">prm</span><span class="tag">process-supervision</span><span class="tag">monte-carlo</span><span class="tag">automatic-annotation</span><span class="tag">reward-model</span><span class="tag">textbook-pipeline</span></div></dd></dl>
+</section>
+<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
+<p>过程奖励模型（PRM）能指出推理错在哪一步，但训练它历来靠人工逐步标注（PRM800K）；本篇把「这一步对不对」重新定义为「从这一步出发、由一个 completer 模型多次续写，能否到达已知正确答案」，于是只需题目加金答案就能自动给每一步打标：GSM8K 约 170k、MATH 约 270k 条解（completer 为 LLemma-7B、每步续写 $N=8$ 条），160 步人工核对下 70B completer 的硬估计标签准确率在 $N=4$ 时达 86%，且 $N$ 再增大反而因假阳性下降；训出的 Math-Shepherd 在 256 候选重排下全面胜过自洽投票与结果奖励模型（ORM），DeepSeek-67B 在 GSM8K 达 93.3%、与自洽组合后 MATH500 达 48.1%，MATH 上甚至胜过人工标注的 PRM800K（作者归因于分布对齐加数据量约 4 倍）；用作逐步 PPO 的奖励时，Mistral-7B 贪心解码 GSM8K 77.9%→84.1%、MATH 28.6%→33.0%，再叠验证（自洽加 Shepherd）到 89.1% 与 43.5%。<strong>对 Jun 的教材管线，这篇是验证步里「模型互查」这一档的参考实现与定价：它证明不需要逐步真值、只要终点可判定，蒙特卡洛续写就能把终点信号摊回每一步——但它的定义本质是「可达性」不是「正确性」，一步错了却能被续写救回来、或对了却因 completer 太弱到不了终点，都会被系统性误标；教材推导里没有金答案的步骤（定义、引理陈述、证明骨架）恰是这套方法够不着的地方，必须与 SymPy 代入、数值检验、Lean 这类硬验证分工，不能互相替代。</strong></p>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">160</div><div class="l">步核对 HE 标签准确率 86%（70B completer，N=4）</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">题目 + 金答案</div><div class="farrow">→</div><div class="fnode">采样解并切步</div><div class="farrow">→</div><div class="fnode">completer 从每步续写 N 条</div><div class="farrow">→</div><div class="fnode">按到达金答案与否打标（HE/SE）</div><div class="farrow">→</div><div class="fnode">训 PRM</div><div class="farrow">→</div><div class="fnode">重排候选 / 逐步 PPO</div></div>
+<div class="viz viz-bars"><div class="barrow"><div class="barlabel">Mistral-7B MATH 贪心：MetaMATH SFT</div><div class="bartrack"><div class="barfill" style="width:86.7%"></div></div><div class="barval">28.6</div></div><div class="barrow"><div class="barlabel">+RFT</div><div class="bartrack"><div class="barfill" style="width:90.6%"></div></div><div class="barval">29.9</div></div><div class="barrow"><div class="barlabel">+ORM-PPO</div><div class="bartrack"><div class="barfill" style="width:94.8%"></div></div><div class="barval">31.3</div></div><div class="barrow"><div class="barlabel">+Shepherd 逐步 PPO</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">33</div></div></div>
+<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>Math-Shepherd：自动标注、分布与生成器对齐、量大</h4><ul></ul></div><div class="vscol vs-b"><h4>PRM800K：人工标注、标签干净、但分布来自 GPT-4 且量小</h4><ul></ul></div></div>
+
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>大纲</h2>
+<ul>
+<li>动机：PRM 比 ORM 定位更细，但人工逐步标注太贵，PRM800K 还与开源生成器分布错位</li>
+<li>第一性原理：把步的正确性换成可达性——终点可判定性经蒙特卡洛续写摊回中间步，本质是价值函数估计</li>
+<li>方法：completer 续写、硬估计 HE 与软估计 SE、整解分数取各步最小值、逐步 PPO</li>
+<li>主结果一：256 候选重排全面胜自洽与 ORM，MATH 上胜 PRM800K，匈牙利高考 OOD 上 PRM 胜 ORM 9 分</li>
+<li>主结果二：逐步 PPO 胜 ORM-PPO 与 RFT，验证与 RL 叠加互补但奖励模型会被训强的生成器甩开</li>
+<li>分析：标签质量 86% 且 $N$ 有最优点、completer 越强标签越好、10k 数据时 PRM 已胜 ORM 约 4 点、小验证器验大生成器有害</li>
+<li>迁移：教材验证的分工表——可达性检查管哪类步、硬验证管哪类步、planted-error 如何校准</li>
+</ul>
+<p><div class="mermaid">flowchart TB
+    A[PRM 的瓶颈&lt;br/&gt;人工逐步标注贵&lt;br/&gt;PRM800K 分布错位] --&gt; B[定义换位&lt;br/&gt;步的好坏 = 能否续写&lt;br/&gt;到达金答案]
+    B --&gt; C[自动标注&lt;br/&gt;completer 每步续写 N 条&lt;br/&gt;HE / SE 打标]
+    C --&gt; D[训 Math-Shepherd&lt;br/&gt;GSM8K 约 170k 解&lt;br/&gt;MATH 约 270k 解]
+    D --&gt; E[验证重排&lt;br/&gt;256 候选取步分最小者&lt;br/&gt;胜 ORM 与自洽]
+    D --&gt; F[逐步 PPO&lt;br/&gt;每步给奖励&lt;br/&gt;胜 ORM-PPO 与 RFT]
+    C --&gt; G[管线迁移&lt;br/&gt;可达性检查与硬验证分工&lt;br/&gt;无金答案步另找判定]
+</div></p>
+</section>
+<section class="sec" id="sec-4"><h2><span class="n">4</span>和之前工作的关系</h2>
+<blockquote class="pq">
+<p>知识图谱位置：midtrain / 验证步 / 把终点可判定性摊回中间步的蒙特卡洛算子。接 ai-data Day 35 的人工 PRM、Day 05 的合成验证消融、Day 01 的采样视角。</p>
+</blockquote>
+<ul>
+<li>接了哪条线：</li>
+<li>ai-data Day 35（Let's Verify Step by Step）：那篇用人工标注的 PRM800K 证明 PRM 胜 ORM，尤其在 MATH 上。本篇不推翻结论、只换标注来源：自动标签在 MATH 上反胜 PRM800K，作者给的解释不是「自动标签更干净」，而是分布对齐（PRM800K 标的是 GPT-4 的输出，本篇标的是被验模型自己的输出分布）加数据量约 4 倍。这条归因对管线很关键：验证器的训练分布必须与被验文本的分布同源，教材改写稿的验证器就该标改写稿、而不是标原文。</li>
+<li>Day 05（OpenMathInstruct-2）：那篇的验证是终点过滤——合成解只留答案对的，SFT 扛得住约 20% 错解。本篇把同一终点信号细化到步级：答案对但中间错的解，终点过滤会整条放行，步级标注能定位并压低错步。两篇合看是验证粒度的谱：终点过滤最便宜、步级标注贵一个 completer 的续写成本、Lean 形式化最贵也最硬。</li>
+<li>Day 01（Finetuning with Sampling）：那篇把采样当投影算子，本篇把采样当测量算子——从某一步采样续写、统计到达金答案的频率，测的是这一步在 completer 策略下的价值。两篇共同的直觉是：基座分布的采样结构本身携带信息，不必事事靠外部标注。</li>
+<li>Day 06（Rephrasing the Web）与教材改写步：改写稿的质量判定一直缺便宜手段。本篇给出候选：把改写后的推导切步、从每步续写到可判定终点（数值答案、SymPy 可验的等式），到达率低的步就是改写引入错误或跳步过大的步——前提是该节推导有可判定终点。</li>
+<li>补了哪个短板：</li>
+<li>此前系列验证只有终点过滤（Day 05）与人工 PRM（ai-data Day 35）两档，中间缺「自动步级」这一档的成本与质量数字。本篇补齐：标签准确率 86% 的实测、 $N$ 的最优点、completer 强度对标签质量的传导。</li>
+<li>「验证器要多强」此前没有数字。本篇测了尺寸错配：大验证器验小生成器增益显著，小验证器验大生成器反而比自洽投票更差——验证步的算力分配第一次有方向性证据。</li>
+<li>替代/分叉/改进：</li>
+<li>对 NLI / 规则自动标注（DIVERSE）：与参考解做蕴含匹配或数字串匹配，准确率 61.3%–75.6%；本篇续写法 85.0%（LLaMA2-13B completer、 $N=4$ ），且不依赖参考解的写法——教材推导写法多样，这点尤其重要。</li>
+<li>对 ORM：步级信号在数据少时优势最大（10k 条时 PRM 胜 ORM 约 4 点），且上限更高；GSM8K 这类步数少的任务上两者接近，MATH 这类长链上 PRM 优势放大。步数越长、定位价值越大。</li>
+<li>对自洽投票：验证器足够强时再叠自洽反而有害（GSM8K 上组合掉分、MATH 上组合涨分）。组合不是免费的，要按任务难度与验证器强度选。</li>
+</ul>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>为什么今天读它</h2>
+<ul>
+<li>管线八步里验证步此前只有终点过滤的经验值；教材化改写产出的是长链推导，终点过滤定位不了错步，人工逐步又不可扩展。本篇是「自动步级验证」这一档最完整的公开实测，成本与噪声都有数字。</li>
+<li>它同时给出验证器与生成器的尺寸配比证据。管线里验证模型选多大、要不要用比改写模型更强的模型查，过去只能拍脑袋。</li>
+<li>它的失败模式（可达性不等于正确性、 $N$ 过大假阳性上升、completer 太弱误杀好步）正是设计教材验证分工时要先想清楚的边界，今天读是为了把边界画在动手之前。</li>
+</ul>
+</section>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>核心</h2>
+<h3>1. 问题从哪来：定位错误需要步级信号，步级信号历来靠人标</h3>
+<p>记题目为 $p$ 、一条解为 $s$ 、其第 $i$ 步为 $s_i$ 、步数为 $K$ 、金答案为 $a^{*}$ 。ORM 给整条解一个分，PRM 给每步一个分，整解分数取各步最小值——最弱一环决定整链，这与「任一步错、结论大概率错」的人类判断同构。PRM 的价值在定位：重排时压低含错步的解，RL 时在错步当场给负奖励，而不是等终点才结算。瓶颈在标签：PRM800K 靠人工逐步标，贵且慢；且它标的是 GPT-4 的输出分布，拿来验开源模型的输出有分布差。本篇的问题是：步级标签能不能只用题目与金答案自动生产？</p>
+<h3>2. 第一性原理：步的价值是它到终点的可达性</h3>
+<p>作者的定义换位是全篇的核：一步的好坏不定义为「这一步在逻辑上对不对」，而定义为「从这一步出发有多大潜力推出正确答案」。用强化学习的语言，这是把步看作状态、把 completer 看作后续策略、把到达金答案看作终端奖励，于是步的标签就是该状态在 completer 策略下的价值函数估计。估计方法是最朴素的蒙特卡洛：从 $s_i$ 续写 $N$ 条完整后续路径，数其中到达 $a^{*}$ 的条数。</p>
+<p>这个换位为什么成立、又在哪里不成立，要分开看。成立的一面：终点判定是免费且无噪声的（答案对不对一比便知），蒙特卡洛把这份无噪声信号摊回每一步，代价只是采样算力；标签噪声来自估计而非判定，且随 $N$ 与 completer 强度可调。不成立的一面：价值不等于正确性。一步算错了、但错误恰好被后续步骤抵消或绕开，可达性仍然高；一步完全正确、但把问题带进 completer 不擅长的写法（例如引入它不会用的记号），可达性反而低。换句话说，标签测的是「这一步与 completer 能力的相容性」，正确性只是其中一个因子。作者明说这与 ORM 的假阳性同类、定义本身带噪，但实测够用——够用的原因是训练 PRM 需要的是排序信号而非真值，系统性偏差只要不与错误方向完全对齐，就被数据量摊薄。</p>
+<p>由此推出两个可检验的预测，原文都测了：其一， $N$ 不是越大越好——硬估计下 $N$ 增大意味着错步也有更多机会被救回来，假阳性上升；其二，completer 越强、标签越准，且 completer 必须「见过这类题」才测得准。两条都成立（见第 5 节），说明价值函数的读法是对的。</p>
+<h3>3. 方法：续写、两种估计、取最小、逐步奖励</h3>
+<p>两种估计量：硬估计 HE 只要有一条续写到达金答案就标 1 ，软估计 SE 标到达频率。</p>
+<p>$$y_{s_i}^{HE}=\begin{cases}1&amp;\exists a_j\in A,\ a_j=a^{*}\\0&amp;\text{otherwise}\end{cases}$$</p>
+<p>$$y_{s_i}^{SE}=\frac{\sum_{j=1}^{N}\mathbb{I}(a_j=a^{*})}{N}$$</p>
+<p>其中 $A$ 是 $N$ 条续写的答案集合。SE 随 $N$ 增大更贴近人工标注分布（交叉熵持续下降），HE 不然；但两者训出的验证器性能无显著差异，作者为图方便用 HE——它可以借标准语言模型管线、用两个特殊 token 表示「有潜力 / 无潜力」来训，不必改模型结构。这个选择本身是个信号：标签的细粒度（频率 vs 有无）在当前规模下不如标签的量与分布对齐重要。</p>
+<p>数据构造：先在 GSM8K 与 MATH 训练集上各训 7B 与 13B 模型一轮、每题采样 15 条解、去重，再用 LLemma-7B 作 completer、每步续写 $N=8$ 条打标，得 GSM8K 约 170k 条、MATH 约 270k 条带步级标签的解。生成器与 completer 都在 MetaMATH 上训 3 轮。验证时整解分数取各步最小值；与自洽组合时先按答案分组、组内分数求和再选组。RL 时把 PRM 的步分作为每步末尾的奖励做 PPO，KL 系数 0.04 。</p>
+<p>成本结构要看清：每条解的每一步都要 $N$ 条续写，标注成本约等于「解数乘步数乘 $N$ 」次部分解码。这是它比终点过滤贵一到两个数量级的原因，也是作者在局限里第一个点名的事。换来的，是每一步都有标签。</p>
+<h3>4. 主结果一：重排全面胜 ORM 与自洽，MATH 上胜人工 PRM800K</h3>
+<p>256 候选重排、3 组采样取均值。DeepSeek-67B（MetaMATH 微调）自洽投票 GSM8K 88.2%、MATH500 45.4%；ORM 92.6% 与 45.3%；Math-Shepherd 93.3% 与 47.0%；自洽加 Shepherd 92.5% 与 48.1%。LLaMA2-70B 与 LLemma-34B 上同型：Shepherd 单独或组合均为最优档。两个结构性读数：其一，MATH 上 PRM 相对 ORM 的优势明显大于 GSM8K，作者归因于步数——链越长，定位越值钱；其二，自洽组合在 GSM8K 掉分、MATH 涨分，验证器已足够强时投票的多数派反而稀释步级信号。</p>
+<p>与 PRM800K 的对比在候选数曲线上：MATH 上自动标注的 Shepherd 胜人工标注的 PRM800K。作者的归因是分布差加数据量（约 4 倍），并在局限里诚实补了一句：PRM800K 与开源生成器的分布差可能使它「失效」，所以这场胜负不能读成「自动标签质量超过人工标签」，只能读成「同分布的大量自动标签胜过异分布的少量人工标签」。对管线而言后者恰是可操作的那句。</p>
+<p>OOD 证据：匈牙利高考数学 33 题、满分 100 ，LLemma-34B 生成 256 候选，PRM 选解比 ORM 高 9 分，且个案里 ORM 选中的错解（中间步算术错、ORM 仍给 0.84）被 Shepherd 在错步打出 0.53 与 0.38 。样本只有 33 题，方向可信、幅度不可外推。</p>
+<h3>5. 主结果二与分析：逐步 PPO、标签质量、尺寸错配</h3>
+<p>逐步 PPO（贪心解码、全测试集）：Mistral-7B 从 MetaMATH SFT 的 77.9% / 28.6%（GSM8K / MATH），RFT 到 79.0% / 29.9%，ORM-PPO 到 81.8% / 31.3%，Shepherd 逐步 PPO 到 84.1% / 33.0%；LLaMA2-7B 同型（66.6% / 19.2% 到 73.2% / 21.6%）。步级奖励相对终点奖励的增量约 2 点量级，稳定但不夸张。再叠验证：PPO 后的 Mistral-7B 用自洽加 Shepherd 重排到 89.1% / 43.5%，但此时纯 Shepherd 重排（88.4% / 41.1%）反而不如自洽（87.4% / 42.3% 的 MATH 口径下亦然）——作者的解释是奖励模型已被训强的生成器甩开，指向迭代式 RL：生成器变强后验证器要跟着重标重训。这条对管线同样成立：改写模型升级一版，验证器不重标就会过期。</p>
+<p>标签质量实测：人工标 160 步做金标准。70B completer、HE、 $N=4$ 时标签准确率 86%， $N$ 再大准确率下降（假阳性）；SE 的交叉熵随 $N$ 增大持续变好。completer 越大标签越好；completer 训练数据里剔除被测题（Weak 设置）后损失显著变大，作者推论 completer 需要事先见过这类题——这句话要小心读：它同时意味着标签质量部分来自 completer 对题型的熟悉度，换到全新题型上标签会变差，这正是教材新章节验证时要预估的折扣。</p>
+<p>尺寸与数据量：7B / 13B / 70B 三档生成器配同尺寸验证器，PRM 全面胜自洽与 ORM；但 7B 验证器的准确率随候选数增大而下降、70B 的持续上升——弱验证器在候选池变大时会被自己的假阳性淹没。错配实验更直白：大验证器验小生成器增益显著，小验证器验大生成器比自洽投票还差。数据量上 PRM 更省：10k 条训练数据时已胜 ORM 约 4 点，且天花板更高。</p>
+<h3>6. 局限与容易误读的点</h3>
+<ul>
+<li><strong>可达性不等于正确性</strong>：标签是 completer 策略下的价值估计。错步被救回、好步被 completer 写法不合误杀，都是系统性而非随机噪声。把 Shepherd 分数当「这一步对不对」的判定来过滤教材，会系统性保留「容易续写」的平庸步、删掉「写法新颖但正确」的步——对教材多样性的伤害是方向性的。</li>
+<li><strong>没有金答案就没有标签</strong>：整套方法依赖可判定终点。定义、定理陈述、证明骨架、概念讲解这类教材主体内容没有金答案，续写无从判定。本篇覆盖的是教材里「带可验终点的推导段」，不是整本教材。</li>
+<li><strong>86% 是小样本、强 completer 的数字</strong>：160 步、GSM8K、70B completer。主实验实际用的是 LLemma-7B completer、 $N=8$ ，其标签质量原文未同口径报告。引用 86% 时必须带这三个限定。</li>
+<li><strong>胜 PRM800K 不是标签质量胜</strong>：分布对齐与数据量是作者自陈的归因，且 PRM800K 可能因分布差失效。正确的迁移结论是「标注要与被验分布同源」，不是「自动标注可替代人工金标准」——校准仍需要一小批人工标签（作者自己就标了 160 步）。</li>
+<li><strong>验证增益的口径</strong>：93.3% 与 48.1% 是 256 候选重排的数字，推理成本是贪心解码的两个数量级；贪心口径的对应数字是逐步 PPO 的 84.1% / 33.0%（Mistral-7B）。两个口径混引会把验证的功劳记到模型头上。</li>
+<li><strong>任务面窄</strong>：只有 GSM8K 与 MATH 两类有金答案的竞赛式题目，步的切分靠格式约定；教材推导的步切分（按行、按等式、按段）本身就是未测的变量，步切得越粗，定位越钝、续写成本越低。</li>
+</ul>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移：嵌进八步管线的哪一步</h2>
+<ul>
+<li>主位是验证步的中间档：终点过滤（Day 05）与硬验证（SymPy 代入、数值检验、Lean）之间，插入「蒙特卡洛续写查步」这一档，专管带可判定终点的推导段。</li>
+<li>五个可直接落地的换算与做法：</li>
+<li><strong>验证分工表先行</strong>：教材每类步先分类——等式变形归 SymPy 符号验、数值结论归代入验、带金答案的例题推导归续写查步、定义与定理陈述归原文对照与模型互查、证明骨架归 Lean 或人工抽查。续写法只领它够得着的那类，不越界。</li>
+<li><strong>completer 不弱于改写者</strong>：尺寸错配实验的直接推论——验证模型至少与改写模型同级，最好更强；预算紧时宁可少验一些步，也不要用弱验证器全量验（弱验证器比不验更差，自洽投票的教训）。</li>
+<li>** $N$ 取小、SE 优先**：HE 在 $N=4$ 已达峰、再大假阳性上升；管线里续写条数先取 4–8 ，标签用 SE 频率保留细粒度，阈值按人工校准集定，不抄原文的二值化。</li>
+<li><strong>留一小批人工金标签校准</strong>：仿作者的 160 步——每类教材步人工标一小批，测自动标签准确率与假阳性 / 假阴性结构；没有这批校准，86% 这类数字对管线毫无意义。</li>
+<li><strong>planted-error 校准</strong>：在已知正确的推导里人为植入错步（符号翻转、系数改动、跳步），测续写法与 PRM 的检出率随错误类型与位置的变化。检出率低的错误类型（例如被后续抵消的错）就是可达性定义的盲区，要靠硬验证补。</li>
+<li>一条红线：验证器随改写模型版本过期。改写模型或改写提示升级后，旧验证器的分布对齐即失效（PPO 后纯 Shepherd 反输自洽即是前车），必须用新分布的文本重标重训，或至少用校准集复测后再用。</li>
+</ul>
+</section>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<ul>
+<li>教材推导的步怎么切？按等式行切、按自然段切、按「断言」切，三种切法下续写标签的准确率与成本各是多少？步切分是本篇在竞赛题里被格式免费解决、到教材里必须自己付的账。</li>
+<li>没有金答案的步，能否用「续写到可判定子终点」部分覆盖？例如证明中途的中间断言可数值验、引理可代入特例验——把长链拆成多个可判定子终点后，续写法覆盖率能到多少？</li>
+<li>SE 标签的阈值与教材保留率怎么定？步分低是删步、整节重写、还是打回改写模型局部修复？三种处置的成本与最终教材质量关系原文未涉及，需要管线自己的消融。</li>
+<li>completer 与改写者同源（同一模型自查）时，盲区是否重合——改写者常犯的错 completer 也觉得可达，标签系统性放行。用异源模型作 completer 能否测出差异？</li>
+<li>续写查步与 SymPy 硬验在同一批推导上的一致率多高？不一致的步长什么样——那批步正是两种验证定义分歧的样本，值得单独建集。</li>
+</ul>
+</section>
+<section class="sec" id="sec-9"><h2><span class="n">9</span>原文金句 (1-2句)</h2>
+<blockquote class="pq">
+<p>"we define the quality of a reasoning step as its potential to deduce the correct answer."</p>
+<p>"we should utilize a more potent reward model for validating or supervising the generator."</p>
+</blockquote>
+</section>
+<section class="sec sec-qa" id="sec-10"><h2><span class="n">10</span>思考题（3 问）</h2>
+<ol>
+<li>给教材验证算一笔续写账：一节教材推导切成 $K$ 步，每步续写 $N$ 条、每条平均续写长度为剩余步数的一半。整节标注的解码量约是「把这节完整生成一遍」的多少倍？ $K=20$ 、 $N=4$ 与 $N=8$ 两档各算一次。再与终点过滤（只生成一遍加判定）比：步级定位贵出的倍数，换来的是什么——在什么错误密度下这笔账划算？</li>
+<li>可达性定义有两个系统性盲区：错步被救回（假阳性）与好步被误杀（假阴性）。设计 planted-error 实验分别测两者：植入哪几类错步测假阳性、植入哪几类「正确但写法非常规」的步测假阴性？若假阴性主要打在写法新颖的步上，长期用它过滤教材会对教材风格造成什么选择压力、怎么对冲？</li>
+<li>原文说 completer 见过这类题时标签更好。这对教材验证是双刃：completer 熟悉教材内容则标签准，但也意味着它可能「背出」后续而非真正检验当前步——当前步错了它照样续写到金答案。设计一个对照，把「真检验」与「背诵续写」分开：例如把题目数字扰动后重测同一批步，标签变化说明什么？</li>
+</ol></section>
+  <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/midtrain/day-11-2023-math-shepherd/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
+  }
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function() {
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = p + "%";
+  }, {passive: true});
+});
+</script>
+</body>
+</html>

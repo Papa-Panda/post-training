@@ -23,6 +23,8 @@
 
 | [Day 10](day-10-2024-wsd-cooldown/) | Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations（Hägele et al., EPFL + Hugging Face, 2024-05） | 常数学习率 + 最后 5%–20% cooldown（WSD）同 token 追平 cosine，(1-sqrt) 形状最优、常数段学习率取 cosine 峰值约一半；1B/100B 聚合分 46.23 对 46.26；checkpoint 可事后分叉退火，scaling 实验省约一半 FLOPs；退火与 microanneal 代理的地基 |
 
+| [Day 11](day-11-2023-math-shepherd/) | Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations（Wang et al., 北大 + DeepSeek-AI, 2023-12） | 步的好坏定义为续写到达金答案的可达性，completer 蒙特卡洛续写自动打步级标签（HE 准确率 86%，N=4）；256 候选重排胜 ORM 与自洽、MATH 胜人工 PRM800K，逐步 PPO 使 Mistral-7B MATH 28.6%→33.0%；验证步模型互查档的参考实现 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）
