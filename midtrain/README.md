@@ -27,6 +27,8 @@
 
 | [Day 12](day-12-2024-data-mixing-laws/) | Data Mixing Laws: Optimizing Data Mixtures by Predicting Language Modeling Performance（Ye et al., 复旦 + 上海 AI Lab, 2024-03） | 验证 loss 对混合比呈指数律、系数读作域间促进或冲突，三层嵌套 scaling 外推后优化的 RedPajama 混合让 1B/100B 只用 73% 步数追平默认、终点约当多训 48%；与 RegMix 构成排序代理对曲面外推的对照，混合比与便宜代理评测的函数形参考实现 |
 
+| [Day 13](day-13-2023-textbooks-are-all-you-need/) | Textbooks Are All You Need（Gunasekar et al., Microsoft Research, 2023-06） | 教材四性（清晰/自包含/有教学性/均衡）做成选源与合成标准：GPT-4 标注 100k 蒸馏分类器筛 35B+→6B，GPT-3.5 合成教材 <1B 与习题约 180M，1.3B 约 8 遍训 HumanEval 50.6%；350M 消融未过滤饱和 12.19%、过滤 17.68%、加合成 20.12%；去污染剪 40% 重训仍胜 StarCoder；整个教材管线的命名源头 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）

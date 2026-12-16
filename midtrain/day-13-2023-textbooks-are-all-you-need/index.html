@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midtrain Day 13 — Textbooks Are All You Need</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f7f5f1; --card:#ffffff; --ink:#23272f; --muted:#6b7280;
+  --accent:#1e40af; --accent-ink:#1e3a8a; --accent-bg:#eff6ff;
+  --border:#e8e4dc; --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:50}
+.wrap{max-width:800px;margin:0 auto;padding:32px 20px 80px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:20px;padding:40px 36px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.1em;background:rgba(255,255,255,.18);padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 10px;font-size:29px;line-height:1.45;font-weight:700}
+.hero .sub{opacity:.88;font-size:14.5px;margin:0}
+.toc{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:12px 18px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,.05);z-index:10}
+.toc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font-size:13.5px;color:var(--accent-ink);background:var(--accent-bg);padding:4px 12px;border-radius:999px;text-decoration:none}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 34px;margin:0 0 18px;box-shadow:0 1px 6px rgba(0,0,0,.03);scroll-margin-top:80px}
+.sec h2{margin:0 0 18px;font-size:21px;display:flex;align-items:center;gap:12px;line-height:1.5}
+.sec h2 .n{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--accent-bg);
+  color:var(--accent-ink);font-size:15px;align-items:center;justify-content:center;flex:none;font-weight:700}
+.sec h3{font-size:17.5px;margin:26px 0 10px}
+.sec h4{font-size:16px;margin:20px 0 8px}
+.sec p{margin:0 0 14px}
+.sec ul,.sec ol{margin:0 0 14px;padding-left:24px}
+.sec li{margin-bottom:10px}
+.sec li::marker{color:var(--accent);font-weight:600}
+.sec-lede{background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe}
+.sec-lede p{font-size:18px}
+.sec-qa ol{list-style:none;padding:0;counter-reset:q}
+.sec-qa ol>li{counter-increment:q;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px 18px 66px;position:relative;margin-bottom:14px}
+.sec-qa ol>li::before{content:counter(q);position:absolute;left:20px;top:20px;width:30px;height:30px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;
+  justify-content:center;font-size:15px}
+.sec blockquote{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 12px 12px 0;
+  padding:14px 22px;margin:0 0 16px;color:var(--accent-ink);font-size:17px}
+.sec blockquote p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px;line-height:1.6}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fafafa}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f6;padding:2px 6px;border-radius:6px;font-size:.88em}
+pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit}
+.katex{font-size:1.05em}
+.katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
+  background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
+.tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
+  border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
+.meta-grid{display:grid;grid-template-columns:132px 1fr;gap:10px 14px;font-size:15px;margin:2px 0 8px;align-items:start}
+.meta-grid dt{color:var(--muted);font-weight:600}
+.meta-grid dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.viz{margin:8px 0 22px}
+.stat-strip{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 150px;min-width:128px;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);
+  border:1px solid #bfdbfe;border-radius:12px;padding:14px 14px;text-align:center}
+.stat .v{font-size:25px;font-weight:800;color:var(--accent-ink);line-height:1.35}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.fnode{flex:1 1 0;min-width:104px;background:var(--accent-bg);border:1.5px solid #bfdbfe;border-radius:12px;
+  padding:10px 10px;font-size:13.5px;font-weight:600;color:var(--accent-ink);text-align:center;
+  display:flex;align-items:center;justify-content:center;line-height:1.5}
+.farrow{align-self:center;flex:0 0 auto;color:var(--accent);font-weight:800;font-size:19px;padding:2px 5px}
+.viz-bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(80px,150px) 1fr 72px;gap:10px;align-items:center;font-size:14px}
+.barlabel{text-align:right;font-weight:600;line-height:1.4;overflow:hidden}
+.bartrack{background:#e8eefc;border-radius:999px;height:22px;overflow:hidden}
+.barfill{background:linear-gradient(90deg,#60a5fa,#1e40af);height:100%;border-radius:999px}
+.barval{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vscol{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.vscol h4{margin:0 0 10px;font-size:15px}
+.vscol.vs-a h4{color:var(--accent-ink)}
+.vscol.vs-b h4{color:#7c3aed}
+.vscol ul{margin:0;padding-left:20px}
+.vscol li{margin-bottom:8px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin-top:36px;line-height:2}
+.foot a{color:var(--accent)}
+@media(max-width:640px){.sec{padding:22px 20px}.hero{padding:30px 24px}.hero h1{font-size:23px}body{font-size:16px}
+.vs{grid-template-columns:1fr}.barrow{grid-template-columns:86px 1fr 62px}.meta-grid{grid-template-columns:104px 1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">midtrain · Day 13</span>
+    <h1>Midtrain Day 13 — Textbooks Are All You Need</h1>
+    <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
+  </header>
+  <details class="toc" open>
+    <summary>目录（点击跳转）</summary>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">大纲</a><a href="#sec-4">和之前工作的关系</a><a href="#sec-5">为什么今天读它</a><a href="#sec-6">核心</a><a href="#sec-7">可迁移：嵌进八步管线的哪一步</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">原文金句 (1-2句)</a><a href="#sec-10">思考题（3 问）</a></nav>
+  </details>
+  <section class="sec" id="sec-0">
+<blockquote class="pq">
+<p>📖 阅读版：https://papa-panda.github.io/post-training/midtrain/day-13-2023-textbooks-are-all-you-need/</p>
+</blockquote>
+</section>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
+<dl class="meta-grid"><dt>Title</dt><dd>Textbooks Are All You Need</dd><dt>Authors / Org</dt><dd>Suriya Gunasekar, Yi Zhang, Jyoti Aneja, Caio César Teodoro Mendes, Allie Del Giorno, Sivakanth Gopi, Mojan Javaheripi, Piero Kauffmann, Gustavo de Rosa, Olli Saarikivi, Adil Salim, Shital Shah, Harkirat Singh Behl, Xin Wang, Sébastien Bubeck, Ronen Eldan, Adam Tauman Kalai, Yin Tat Lee, Yuanzhi Li / Microsoft Research</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2306.11644">https://arxiv.org/abs/2306.11644</a></dd><dt>Date of publication</dt><dd>2023-06-20（v1；v2 修订 2023-10-02，本文核对 arXiv 原文）</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">midtrain</span><span class="tag">textbook-quality</span><span class="tag">data-filtering</span><span class="tag">synthetic-data</span><span class="tag">decontamination</span><span class="tag">textbook-pipeline</span></div></dd></dl>
+</section>
+<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
+<p>Scaling law 此前把数据当作只有数量一个维度的资源，本篇把「教材质量」做成可操作的选源与合成标准——清晰、自包含、有教学性、概念均衡——并给出三件套实现：用 GPT-4 给约 100k 个代码文件标注教育价值、训一个随机森林分类器（特征是预训练 CodeGen 的 embedding）从 The Stack 与 StackOverflow 的 35B+ token 里筛出约 6B token，再用 GPT-3.5 合成不到 1B token 的教材文本（靠随机约束主题与目标读者逼出多样性）和约 180M token 的习题集（靠约束函数名逼多样性，约 88 万道题）；1.3B 的 phi-1 在约 7B 唯一 token 上训约 8 遍（约 51B token、8 张 A100 训 4 天）得 phi-1-base，HumanEval 29%，再在习题集上微调 7 小时到 50.6%、MBPP 55.5%，350M 的同管线小模型也有 45%。最干净的反事实在 350M 消融里：未过滤数据训到约 200B token 时 HumanEval 饱和在 12.19%，过滤子集 36k 步就到 17.68%，加合成教材到 20.12%。去污染也不是只报 n-gram 重叠：13-gram 只找到 4 道题且全是假阳性，作者再用 embedding 距离加 AST 编辑距离把习题集激进剪掉 40% 以上重训，HumanEval 仍有 45.1%–50.6%，高于 StarCoder-Prompted 的 41.5%。<strong>对 Jun 的 paper-to-textbook 管线，这篇是整个系列的命名源头与质量观原点：选源步的分类器打分（Day 02 OpenWebMath、Day 04 FineMath 都是它的后代）、改写/合成步的多样性注入、去污染步的「剪掉重训」强验证，都能在这篇找到最初形态；但也要记住它的证据边界——合成细节因专有原因被省略、GPT-3.5 数据自陈错误率高、模型只会 Python 且对 prompt 拼写错误脆弱，教材质量换来的是窄域的极高样本效率，不是通用能力。</strong></p>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">350M</div><div class="l">消融：未过滤饱和 12.19%（约 200B token）、过滤 17.68%、加合成教材 20.12%</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">GPT-4 标注 100k 教育价值</div><div class="farrow">→</div><div class="fnode">随机森林分类器筛 35B+</div><div class="farrow">→</div><div class="fnode">6B</div><div class="farrow">→</div><div class="fnode">GPT-3.5 合成教材 &lt;1B（主题×读者约束）</div><div class="farrow">→</div><div class="fnode">CodeTextbook 预训练</div><div class="farrow">→</div><div class="fnode">GPT-3.5 合成习题约 180M（函数名约束）</div><div class="farrow">→</div><div class="fnode">微调 phi-1</div></div>
+<div class="viz viz-bars"><div class="barrow"><div class="barlabel">HumanEval pass@1：phi-1</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">50.6</div></div><div class="barrow"><div class="barlabel">phi-1-small 350M</div><div class="bartrack"><div class="barfill" style="width:88.9%"></div></div><div class="barval">45</div></div><div class="barrow"><div class="barlabel">StarCoder-Prompted 15.5B</div><div class="bartrack"><div class="barfill" style="width:82.0%"></div></div><div class="barval">41.5</div></div><div class="barrow"><div class="barlabel">phi-1-base</div><div class="bartrack"><div class="barfill" style="width:57.3%"></div></div><div class="barval">29</div></div><div class="barrow"><div class="barlabel">StarCoder 15.5B</div><div class="bartrack"><div class="barfill" style="width:66.4%"></div></div><div class="barval">33.6</div></div></div>
+<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>教材质量路线：小唯一数据集多遍训、窄域样本效率极高、质量标准可迁移</h4><ul></ul></div><div class="vscol vs-b"><h4>网页规模路线：大唯一数据集一遍训、覆盖与鲁棒性好、每 token 教学信号稀</h4><ul></ul></div></div>
+
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>大纲</h2>
+<ul>
+<li>动机：网页代码不是好老师——不自包含、样板多、算法埋得深、概念分布偏</li>
+<li>第一性原理：固定架构与算力、只换数据分布的反事实；教材四性（清晰、自包含、有教学性、均衡）提高每 token 的可学信号密度</li>
+<li>方法一：教育价值分类器——GPT-4 标注约 100k、随机森林蒸馏打分、35B+ 筛到约 6B</li>
+<li>方法二：合成教材与习题——GPT-3.5 生成，靠提示词里注入随机约束（主题、读者、函数名）对抗模式坍缩</li>
+<li>主结果：phi-1-base 29% → phi-1 50.6%；350M 消融给出过滤与合成各自的增益</li>
+<li>去污染强验证：50 道非常规新题 LLM 评分 + embedding/AST 剪枝重训，剪 40% 以上仍胜 StarCoder</li>
+<li>局限：合成细节省略、教师错误率高、窄域与鲁棒性差、多样性无度量</li>
+</ul>
+<p><div class="mermaid">flowchart TB
+    A[网页代码的四宗罪&lt;br/&gt;不自包含 样板多&lt;br/&gt;算法埋深 分布偏] --&gt; B[教材四性&lt;br/&gt;清晰 自包含&lt;br/&gt;有教学性 均衡]
+    B --&gt; C[选源&lt;br/&gt;GPT-4 标注 100k&lt;br/&gt;随机森林筛 35B+ 到 6B]
+    B --&gt; D[合成教材&lt;br/&gt;GPT-3.5 小于 1B&lt;br/&gt;主题与读者约束]
+    C --&gt; E[CodeTextbook 预训练&lt;br/&gt;约 8 遍 51B token&lt;br/&gt;phi-1-base 29%]
+    D --&gt; E
+    E --&gt; F[习题微调&lt;br/&gt;约 180M token 88 万题&lt;br/&gt;phi-1 50.6%]
+    F --&gt; G[去污染强验证&lt;br/&gt;非常规新题&lt;br/&gt;剪 40% 重训仍胜]
+    G --&gt; H[管线迁移&lt;br/&gt;质量分类器与多样性注入&lt;br/&gt;是选源与改写步的原点]
+</div></p>
+</section>
+<section class="sec" id="sec-4"><h2><span class="n">4</span>和之前工作的关系</h2>
+<blockquote class="pq">
+<p>知识图谱位置：midtrain / 教材质量与选源 / 整个 paper-to-textbook 管线的命名源头。接 Day 02 OpenWebMath、Day 04 SmolLM2、Day 05 OpenMathInstruct-2、Day 06 Rephrasing the Web、Day 08 数据受限 scaling。</p>
+</blockquote>
+<ul>
+<li>接了哪条线：</li>
+<li>Day 02（OpenWebMath）与 Day 04（SmolLM2 的 FineMath）：两篇的「分类器打分选源」都源于本篇的教育价值分类器——先用强模型标注一小批、再蒸馏成便宜分类器全量打分。差别在标注者与特征：本篇 GPT-4 标注约 100k、随机森林吃 CodeGen embedding；FineMath 用 Llama-3-70B-Instruct 标注、训 BERT 式分类器。方法骨架三年没变，变的是标注质量与阈值校准，这条线本身就是选源步的演化史。</li>
+<li>Day 06（Rephrasing the Web）：改写步的对照。本篇是「无中生有合成教材」，Day 06 是「把已有网页改写成教材风格」——前者知识来自教师模型、覆盖靠约束设计，后者知识来自原文、覆盖靠源语料。Jun 的管线是第三种：知识来自论文原文、形式改成教材，两篇的失败模式（教师错误与覆盖坍缩 vs 改写丢信息）都要防。</li>
+<li>Day 05（OpenMathInstruct-2）：合成习题的后代。本篇习题集约 88 万道、180M token 就把 HumanEval 从 29% 拉到 50.6%；Day 05 用 14M 问答对且消融出「多样性才是命脉」。两篇合读的结论是：习题阶段的增益主要来自格式对齐加概念覆盖，不是题目数量本身。</li>
+<li>Day 08（数据受限 scaling）：本篇约 7B 唯一 token 训约 8 遍，正落在 Day 08「4 遍近免费、约 16 遍后陡降」的区间内。教材路线本质是拿重复遍数换唯一数据量，Day 08 给这笔交换定了价；本篇的成功也反过来说明高质量数据的重复折扣比普通网页数据小——这是 Day 08 公式里没有的质量维度。</li>
+<li>Day 07（D4 语义去重）：本篇去污染用的 embedding 距离剪枝与 D4 的语义聚类是同一族工具，一个用于去污染、一个用于去重。数学管线里两步可以共用同一套 embedding 基础设施，阈值分别校准。</li>
+<li>补了哪个短板：</li>
+<li>此前系列的质量观是隐含的：OpenWebMath 筛数学相关性、FineMath 筛教育价值，但「为什么教材形态学得快」没有被正面定义。本篇给出四性定义（清晰、自包含、有教学性、均衡）并逐条对应网页数据的缺陷，这是管线改写步的验收标准来源。</li>
+<li>去污染此前只有 n-gram 档。本篇示范强验证：不只测重叠，而是把疑似污染数据剪掉重训、看分数掉多少，再加一批设计上不可能被污染的非常规新题。数学管线的评测去污染应该照这个标准做，而不是报一个重叠率了事。</li>
+<li>替代/分叉/改进：</li>
+<li>对 TinyStories（Eldan &amp; Li）：本篇自陈是其续作，把「合成高质量小数据改变 scaling 形状」从玩具英语搬到真实代码任务，并首次在 SOTA 级别验证。多样性注入（提示词里塞随机约束）直接继承 TinyStories 的随机词表技巧。</li>
+<li>对规模路线（StarCoder 15.5B / 1T token，HumanEval 33.6%）：本篇 1.3B / 7B 唯一 token 反超。但对照不完全公平——phi-1 只做 Python、习题格式与 HumanEval 高度对齐，StarCoder 是通用多语言模型。读成「窄域任务上质量可抵两个数量级的规模」是对的，读成「规模无用」是误读，作者结论部分也自陈了窄域与鲁棒性代价。</li>
+</ul>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>为什么今天读它</h2>
+<ul>
+<li>系列读了 12 篇，选源、改写、去重、混合、退火、验证都读过，唯独「教材」这个词本身的出处没读。Jun 的管线叫 paper-to-textbook，质量标准若不回原点核对，后面每一步的验收都在用转述的转述。</li>
+<li>它的 350M 消融是全系列最干净的「只换数据」反事实之一：未过滤饱和 12.19%、过滤 17.68%、加合成 20.12%，三个数字把选源与合成各自的边际贡献分开标价，正好校准管线两步的预算分配。</li>
+<li>去污染强验证（剪 40% 重训 + 非常规新题）是数学语料管线最容易偷懒的一步——教材改写天然会碰到评测题的同源概念。本篇给出可直接搬的验证协议。</li>
+</ul>
+</section>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>核心</h2>
+<h3>1. 问题从哪来：网页数据是坏老师</h3>
+<p>作者人工抽查 The Stack 与 StackOverflow 的随机样本，归纳出四类缺陷：不自包含（依赖外部模块与文件，脱离上下文读不懂）、样板多（常数定义、参数配置、GUI 搭建，没有有意义的计算）、算法埋得深（有逻辑的样本藏在复杂且文档差的函数里）、概念分布偏（主题与用例倾斜）。把学习问题形式化：记目标能力为概念集合上的条件分布 $P(\text{解} \mid \text{题面})$ ，训练数据是它的带噪观测。网页数据的噪声不是对称的——它系统性地把「题面到解」的映射埋进无关上下文，模型每个 token 的梯度里只有一小部分在学目标映射，其余在学样板、依赖与风格。教材的定义因此是操作性的：清晰（映射显式）、自包含（上下文完整）、有教学性（每段都有概念增量）、均衡（概念覆盖不偏）。这四性逐条对着四类缺陷，是本篇最可迁移的一段文字。</p>
+<h3>2. 第一性原理：固定一切、只换数据分布</h3>
+<p>本篇的实验设计是一个干净的反事实：架构是常规 decoder-only Transformer（24 层、隐藏维 2048、32 头，350M 版 20 层、隐藏维 1024），训练是常规 next-token 预测，没有新算法；唯一变量是数据分布。于是性能差只能归因于数据。350M 消融把归因做到了最细：未过滤的 Stack 加 StackOverflow 训 96k 步、约 200B token，HumanEval 饱和在 12.19%；过滤子集 36k 步到 17.68%；过滤加合成教材到 20.12%。注意未过滤组用的 token 更多、分数更低——这排除了「只是训得久」的解释，证明饱和点本身被数据分布决定。用一句话说：scaling law 的曲线位置是数据的函数，质量移动整条曲线，而不只是沿曲线滑动。作者引 TinyStories 的说法是高质量数据「改变 scaling law 的形状」，本篇在真实任务上验证了这一点。</p>
+<p>可以给这个直觉一个粗糙的形式化（这是我们的读法，不是原文公式）：设每个训练 token 对目标能力的有效信号为 $q \in [0,1]$ ，有效数据量 $D_{\text{eff}} = \sum_i q_i$ 。网页数据的 $q$ 分布长尾贴地，教材数据把 $q$ 的均值抬高，于是同样的 $D$ 给出更大的 $D_{\text{eff}}$ ，且重复遍数的折扣更小——因为每遍重看的都是高信号样本。这也解释了为什么约 8 遍重复没有崩：Day 08 的重复折扣定价的是平均质量数据，教材数据的折扣曲线应当更平，这是可以拿管线自己的消融去测的假设。</p>
+<h3>3. 方法：分类器选源、约束注入合成、习题对齐</h3>
+<p>选源步：从 The Stack 去重版 Python 子集与 StackOverflow（合计 3500 万+ 文件、35B+ token）出发，用 GPT-4 标注约 100k 个样本的「教育价值」（提示词大意：判断这段代码对学基础编程概念的学生有多大教育价值），再训随机森林分类器，以预训练 CodeGen 模型的输出 embedding 为特征预测该分数，全量打分后筛出约 6B token。作者强调 GPT-4 只用在这一小批标注上、相当于替代人工标注，合成主力是 GPT-3.5。这个「强模型标注一小批 → 便宜分类器全量蒸馏」的骨架，后来被 FineMath、FineWeb-Edu 等原样继承。</p>
+<p>合成步的难点作者讲得很清楚：直接让 LLM 写教材，它会沿最高概率路径走，产出高度同质、概念重复的数据——模式坍缩是合成数据的默认结局。对策是往提示词里注入随机约束：教材合成随机约束主题与目标读者，习题合成约束函数名。合成教材不到 1B token，是自然语言重、代码片段交错的文本，主题瞄准推理与基础算法；习题集约 180M token、约 88 万道 docstring 补全题。两者与过滤数据合称 CodeTextbook（预训练）与 CodeExercises（微调）。</p>
+<p>训练步没有花样：序列长 2048，phi-1-base 有效批 1024、峰值学习率 $10^{-3}$ 、训 36k 步取 24k 步 checkpoint（约 8 遍、51B+ token），8 张 A100 不到 4 天；微调有效批 256、峰值学习率 $10^{-4}$ 、6000 步每 1000 步存 checkpoint 取最优，额外 7 小时。注意微调取最优 checkpoint 这一点：50.6% 是选出来的峰值，不是终点值，引用时要知道这层选择偏差。</p>
+<h3>4. 主结果与去污染强验证</h3>
+<p>主结果：phi-1-base HumanEval 29%（此前最接近 30% 的最小模型是 2.7B 的 Replit-Finetuned，训练 token 约为本篇 100 倍），微调后 phi-1 达 50.6%、MBPP 55.5%，350M 的 phi-1-small 同管线 45%。习题微调还带来定性的能力跃升：作者展示 phi-1 能用预训练里见过、习题里没有的外部库（Pygame、Tkinter、PyTorch、pyplot），并把这解释为微调帮助模型「重组与巩固」预训练知识——这个解释是假说而非测量，但现象本身（小规模对齐数据解锁大范围能力）后来在多个领域重现。</p>
+<p>去污染是本篇方法论上最扎实的一节，分三层。第一层 n-gram：13-gram 重叠只命中 4 道 HumanEval 题，逐查全是假阳性。第二层非常规新题：由没接触过习题集与最终模型的团队新编 50 道设计上不可能出现在真实代码库的题，GPT-4 按 0–10 分评分，phi-1 得 52%、phi-1-small 45%、phi-1-base 37%、StarCoder 51%，排名与 HumanEval 一致。第三层剪枝重训：用 CodeGen embedding 的 L2 距离加 AST 编辑距离定义相似度，AST 匹配率阈值 $\tau$ 从 0.95 到 0.8 对应剪掉 42.5k 到 354k 道题（总 879.5k），重训后 HumanEval 总分分别为 50.6%、45.1%、46.3%、45.1%，全部高于 StarCoder-Prompted 的 41.5%。第三层是关键：它回答的不是「有没有重叠」而是「把所有可疑的都删了，结论还成不成立」，这是去污染的正确问法。</p>
+<h3>5. 局限与容易误读的点</h3>
+<ul>
+<li><strong>合成细节被省略</strong>：作者明说因专有原因不公布合成数据的部分细节。主题与读者的约束空间长什么样、提示词原文、过滤阈值，都不可复现。本篇能学的是骨架与量级，不是配方。</li>
+<li><strong>教师错误率高</strong>：作者自陈 GPT-3.5 数据错误率高，并猜测换 GPT-4 合成会更好。教材形态对、内容错，是合成教材的固有风险；数学教材的错误比代码更难自动验，这正是 Jun 管线验证步（SymPy、数值代入、Lean）存在的理由，本篇没有这一步。</li>
+<li><strong>窄域与鲁棒性</strong>：只会 Python、缺冷门 API 知识、对 prompt 语法错误敏感（作者自陈性能显著退化）。教材分布越纯，分布外越脆——均衡性在概念维度做到了，在风格维度反而被牺牲。</li>
+<li><strong>对照的公平性</strong>：与 StarCoder 等通用模型的对比混杂了任务对齐程度。phi-1 的习题格式就是 HumanEval 格式，通用模型没有这个对齐。50.6% 里有多少是能力、多少是格式对齐，原文用非常规新题部分回答了（排名不变），但量级归因仍不干净。</li>
+<li><strong>多样性无度量</strong>：作者自陈缺乏度量合成数据多样性与冗余的方法，约束注入是启发式。概念覆盖是否均衡，从未被直接测量——四性里「均衡」一条只有设计意图、没有验收。</li>
+<li><strong>checkpoint 选择</strong>：微调 6000 步取最优 checkpoint 报告，峰值选择会高估期望性能，小数据微调时尤其明显。</li>
+</ul>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移：嵌进八步管线的哪一步</h2>
+<ul>
+<li>主位是选源步与改写步的共同原点，外加去污染步的验证协议。四个可直接落地的换算与做法：</li>
+<li><strong>教育价值标注的提示词即质量定义</strong>：本篇把「教材质量」压缩进一句标注提示词，再蒸馏成分类器。数学管线选源时，标注提示词要显式写四性（自包含、推导完整、概念增量、难度可定位），且标注集要留人工复核样本校准强模型标注的偏差——分类器学到的上限就是标注提示词的定义。</li>
+<li><strong>多样性靠约束注入、不靠温度</strong>：改写论文为教材时，随机约束讲解视角、目标读者层级、例题类型、记号风格，逼改写者离开最高概率路径；同时按概念清单核查覆盖，把本篇缺失的「均衡验收」补上——概念覆盖表就是教材语料的资产负债表。</li>
+<li><strong>习题阶段单独预算</strong>：本篇 180M token 习题换来 21 个百分点。数学管线应把「教材正文」与「习题与解答」分成两个数据集、两个阶段，前者管知识、后者管格式对齐与概念调用，消融时分开标价，不要混成一锅。</li>
+<li><strong>去污染照三层协议做</strong>：n-gram 查重只是入场券；再加 embedding 相似度剪枝重训（剪掉与评测集最像的教材章节，看分数掉多少）；最后留一批设计上与教材源无关的新题做干净评测。三层都过，分数才可信。</li>
+<li>一条红线：教材纯度与鲁棒性是交易。退火段教材占比拉满之前，先测分布外退化（换记号、换题面表述、带噪声的题面），本篇 prompt 拼写错误就崩的教训不要在数学版重演。</li>
+</ul>
+</section>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<ul>
+<li>教材数据的重复折扣是否真的比网页数据平：本篇约 8 遍不崩是单点证据。管线自己的消融可以测同一教材语料 1/2/4/8/16 遍的边际收益，与 Day 08 的有效 token 公式对照，量出质量对折扣曲线的修正。</li>
+<li>教育价值分类器的阈值怎么定：本篇 35B+ 筛到 6B，保留率约六分之一，阈值依据未公布。数学选源的保留率应该由下游消融定（Day 09/Day 12 的代理方法），而不是照抄量级。</li>
+<li>合成教材的错误率与下游性能的关系：GPT-3.5 错误率高但结果仍强，说明代码域对错误有容忍；数学推导的错误是逻辑链断裂，容忍度可能低得多。验证步的投入产出要单独测：同一批教材，验与不验的下游差多少。</li>
+<li>习题微调的「重组巩固」假说能否测量：微调前后对未见概念的探针测试，可以把定性展示变成定量曲线，决定习题阶段该放在退火前还是退火后。</li>
+</ul>
+</section>
+<section class="sec" id="sec-9"><h2><span class="n">9</span>原文金句 (1-2句)</h2>
+<blockquote class="pq">
+<p>"it should be clear, self-contained, instructive, and balanced."</p>
+<p>"even after aggressively pruning more than 40% of the CodeExercises dataset ... the retrained phi-1 still outperforms StarCoder."</p>
+</blockquote>
+</section>
+<section class="sec sec-qa" id="sec-10"><h2><span class="n">10</span>思考题（3 问）</h2>
+<ol>
+<li>给选源步算一笔标注账：本篇用 GPT-4 标注约 100k 样本、蒸馏分类器筛 35B+ 到 6B。若数学管线源语料是 20B token 论文与网页数学文本，标注量取多少、分类器特征用什么（通用 embedding 还是数学专用编码器）、保留率定多少，才能让标注成本低于直接用强模型全量打分的百分之一？把三档方案（全量强模型打分、蒸馏分类器、规则过滤）的成本与预期质量差写成可测的对照，并说明标注提示词里四性各占什么权重会怎样改变筛出集的构成。</li>
+<li>形式化「教材移动 scaling 曲线」：设有效数据量 $D_{\text{eff}} = \sum_i q_i$ 且重复第 $k$ 遍的折扣因子为 $\delta^{k-1}$ （ $0&lt;\delta&lt;1$ ）。用本篇 350M 消融三点（未过滤约 200B token 饱和 12.19%、过滤 17.68%、加合成 20.12%）粗估三组数据的平均 $q$ 之比，并讨论这个估计对饱和模型假设（性能是 $D_{\text{eff}}$ 的凹函数）的敏感性。再想：若教材的 $\delta$ 更接近 1，最优遍数如何移动，与 Day 08 的结论冲突还是互补？</li>
+<li>设计数学版去污染三层协议：教材改写自论文，评测题也常源自同领域经典问题，概念同源不可避免。第一层 n-gram、第二层非常规新题、第三层 embedding 剪枝重训，各自在数学场景的相似度定义该用什么（题面文本、证明结构、概念标签）？剪枝阈值剪掉多少比例时结论仍可信、剪过头又会误杀什么？写出判定「分数不是污染来的」的预注册标准。</li>
+</ol></section>
+  <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/midtrain/day-13-2023-textbooks-are-all-you-need/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
+  }
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function() {
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = p + "%";
+  }, {passive: true});
+});
+</script>
+</body>
+</html>
