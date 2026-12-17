@@ -29,6 +29,8 @@
 
 | [Day 13](day-13-2023-textbooks-are-all-you-need/) | Textbooks Are All You Need（Gunasekar et al., Microsoft Research, 2023-06） | 教材四性（清晰/自包含/有教学性/均衡）做成选源与合成标准：GPT-4 标注 100k 蒸馏分类器筛 35B+→6B，GPT-3.5 合成教材 <1B 与习题约 180M，1.3B 约 8 遍训 HumanEval 50.6%；350M 消融未过滤饱和 12.19%、过滤 17.68%、加合成 20.12%；去污染剪 40% 重训仍胜 StarCoder；整个教材管线的命名源头 |
 
+| [Day 14](day-14-2023-metamath/) | MetaMath: Bootstrap Your Own Mathematical Questions for Large Language Models（Yu et al., Cambridge + Huawei Noah's Ark, 2023-09） | 约 15K 道种子题四视角展开成 395K：AnsAug 155K / 改写 130K / SV 与 FOBAR 反向题各 55K，金答案一致性验收；7B GSM8K 66.5% / MATH 19.8%，正向两算子冗余、反向题补新信息，多样性增益与涨分相关 0.972；改写步的算子清单与多样性定价表 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）

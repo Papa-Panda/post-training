@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midtrain Day 14 — MetaMath: Bootstrap Your Own Mathematical Questions</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f7f5f1; --card:#ffffff; --ink:#23272f; --muted:#6b7280;
+  --accent:#1e40af; --accent-ink:#1e3a8a; --accent-bg:#eff6ff;
+  --border:#e8e4dc; --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:50}
+.wrap{max-width:800px;margin:0 auto;padding:32px 20px 80px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:20px;padding:40px 36px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.1em;background:rgba(255,255,255,.18);padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 10px;font-size:29px;line-height:1.45;font-weight:700}
+.hero .sub{opacity:.88;font-size:14.5px;margin:0}
+.toc{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:12px 18px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,.05);z-index:10}
+.toc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font-size:13.5px;color:var(--accent-ink);background:var(--accent-bg);padding:4px 12px;border-radius:999px;text-decoration:none}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 34px;margin:0 0 18px;box-shadow:0 1px 6px rgba(0,0,0,.03);scroll-margin-top:80px}
+.sec h2{margin:0 0 18px;font-size:21px;display:flex;align-items:center;gap:12px;line-height:1.5}
+.sec h2 .n{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--accent-bg);
+  color:var(--accent-ink);font-size:15px;align-items:center;justify-content:center;flex:none;font-weight:700}
+.sec h3{font-size:17.5px;margin:26px 0 10px}
+.sec h4{font-size:16px;margin:20px 0 8px}
+.sec p{margin:0 0 14px}
+.sec ul,.sec ol{margin:0 0 14px;padding-left:24px}
+.sec li{margin-bottom:10px}
+.sec li::marker{color:var(--accent);font-weight:600}
+.sec-lede{background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe}
+.sec-lede p{font-size:18px}
+.sec-qa ol{list-style:none;padding:0;counter-reset:q}
+.sec-qa ol>li{counter-increment:q;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px 18px 66px;position:relative;margin-bottom:14px}
+.sec-qa ol>li::before{content:counter(q);position:absolute;left:20px;top:20px;width:30px;height:30px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;
+  justify-content:center;font-size:15px}
+.sec blockquote{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 12px 12px 0;
+  padding:14px 22px;margin:0 0 16px;color:var(--accent-ink);font-size:17px}
+.sec blockquote p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px;line-height:1.6}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fafafa}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f6;padding:2px 6px;border-radius:6px;font-size:.88em}
+pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit}
+.katex{font-size:1.05em}
+.katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
+  background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
+.tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
+  border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
+.meta-grid{display:grid;grid-template-columns:132px 1fr;gap:10px 14px;font-size:15px;margin:2px 0 8px;align-items:start}
+.meta-grid dt{color:var(--muted);font-weight:600}
+.meta-grid dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.viz{margin:8px 0 22px}
+.stat-strip{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 150px;min-width:128px;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);
+  border:1px solid #bfdbfe;border-radius:12px;padding:14px 14px;text-align:center}
+.stat .v{font-size:25px;font-weight:800;color:var(--accent-ink);line-height:1.35}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.fnode{flex:1 1 0;min-width:104px;background:var(--accent-bg);border:1.5px solid #bfdbfe;border-radius:12px;
+  padding:10px 10px;font-size:13.5px;font-weight:600;color:var(--accent-ink);text-align:center;
+  display:flex;align-items:center;justify-content:center;line-height:1.5}
+.farrow{align-self:center;flex:0 0 auto;color:var(--accent);font-weight:800;font-size:19px;padding:2px 5px}
+.viz-bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(80px,150px) 1fr 72px;gap:10px;align-items:center;font-size:14px}
+.barlabel{text-align:right;font-weight:600;line-height:1.4;overflow:hidden}
+.bartrack{background:#e8eefc;border-radius:999px;height:22px;overflow:hidden}
+.barfill{background:linear-gradient(90deg,#60a5fa,#1e40af);height:100%;border-radius:999px}
+.barval{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vscol{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.vscol h4{margin:0 0 10px;font-size:15px}
+.vscol.vs-a h4{color:var(--accent-ink)}
+.vscol.vs-b h4{color:#7c3aed}
+.vscol ul{margin:0;padding-left:20px}
+.vscol li{margin-bottom:8px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin-top:36px;line-height:2}
+.foot a{color:var(--accent)}
+@media(max-width:640px){.sec{padding:22px 20px}.hero{padding:30px 24px}.hero h1{font-size:23px}body{font-size:16px}
+.vs{grid-template-columns:1fr}.barrow{grid-template-columns:86px 1fr 62px}.meta-grid{grid-template-columns:104px 1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">midtrain · Day 14</span>
+    <h1>Midtrain Day 14 — MetaMath: Bootstrap Your Own Mathematical Questions</h1>
+    <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
+  </header>
+  <details class="toc" open>
+    <summary>目录（点击跳转）</summary>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">大纲</a><a href="#sec-4">和之前工作的关系</a><a href="#sec-5">为什么今天读它</a><a href="#sec-6">核心</a><a href="#sec-7">可迁移：嵌进八步管线的哪一步</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">原文金句 (1-2句)</a></nav>
+  </details>
+  <section class="sec" id="sec-0">
+<blockquote class="pq">
+<p>📖 阅读版：https://papa-panda.github.io/post-training/midtrain/day-14-2023-metamath/</p>
+</blockquote>
+</section>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
+<dl class="meta-grid"><dt>Title</dt><dd>MetaMath: Bootstrap Your Own Mathematical Questions for Large Language Models</dd><dt>Authors / Org</dt><dd>Longhui Yu, Weisen Jiang, Han Shi, Jincheng Yu, Zhengying Liu, Yu Zhang, James T. Kwok, Zhenguo Li, Adrian Weller, Weiyang Liu / University of Cambridge、Southern University of Science and Technology、Hong Kong University of Science and Technology、Huawei Noah's Ark Lab 等</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2309.12284">https://arxiv.org/abs/2309.12284</a></dd><dt>Date of publication</dt><dd>2023-09-21（v1；v4 修订 2024-05-03，ICLR 2024，本文核对 arXiv 原文）</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">midtrain</span><span class="tag">question-bootstrapping</span><span class="tag">rephrasing</span><span class="tag">backward-reasoning</span><span class="tag">answer-augmentation</span><span class="tag">diversity</span><span class="tag">textbook-pipeline</span></div></dd></dl>
+</section>
+<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
+<p>种子题只有 GSM8K 训练集 7,473 道加 MATH 训练集 7,500 道，本篇不去找新题，而是把每道种子题当作同一份「元知识」的一个视角，用 GPT-3.5-Turbo（温度 0.7）从四个方向展开成 395K 条训练样本：答案增广 AnsAug 155K（同一题采样多条推理路径，只留最终答案与金答案一致的）、问题改写 Rephrasing 130K（改写题面后重新作答，答案对上金答案才收）、以及两种反向推理题 SV 与 FOBAR 各 55K（把题面里一个数遮成 x、把金答案告诉模型、让它反推被遮的数）；LLaMA-2-7B 在其上全量微调 3 个 epoch 得 GSM8K 66.5%、MATH 19.8%，比此前同尺寸最好开源模型 WizardMath-7B 的 54.9% / 10.7% 高 11.6 与 9.1 个百分点，70B 版（QLoRA）GSM8K 82.3%，略高于生成这些数据的 GPT-3.5-Turbo 本身的 80.8%。最有信息量的不是主分数，而是三组消融：只用 GSM8K 增广训 7B 时，AnsAug 与 Rephrasing 各自到 59.6% / 59.7%，两者合并只到 60.6%，再加 SV+FOBAR 跳到 64.4%——前向视角彼此冗余，反向视角才是新信息；在 80K AnsAug 已饱和的点上再加 20K 同类数据只涨 0.1 个百分点，加 20K 改写涨 0.4、FOBAR 涨 2.3、SV 涨 2.6，且增益与 embedding 多样性增益的 Pearson 相关达 0.972；甚至 7,473 条最终答案错误的推理路径训出的模型（43.6%）也胜过原训练集 SFT（41.6%），说明过程信号与最终对错是两个可分别定价的量。<strong>对 Jun 的 paper-to-textbook 管线，这篇是改写步的算子清单与多样性定价表：教材章节不应只被改写成一种讲法，而应被展开成正向讲解、换述、以及「给定结论反推条件 / 遮住关键量求它」的反向习题；每种展开的边际价值可以先用多样性增益廉价预测、再用小代理训练验证，且验收标准始终是可机检的金答案一致性——这正是论文教材化里 SymPy / 数值代入验证能扮演的角色。</strong></p>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">70B</div><div class="l">GSM8K 82.3% &gt; 教师 GPT-3.5-Turbo 80.8%</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">种子题（金答案已知）</div><div class="farrow">→</div><div class="fnode">四种展开算子</div><div class="farrow">→</div><div class="fnode">金答案一致性过滤</div><div class="farrow">→</div><div class="fnode">395K MetaMathQA</div><div class="farrow">→</div><div class="fnode">LLaMA-2 微调 3 epoch</div><div class="farrow">→</div><div class="fnode">GSM8K 66.5% / MATH 19.8%</div></div>
+<div class="viz viz-bars"><div class="barrow"><div class="barlabel">GSM8K（7B，仅 GSM8K 增广消融）：SFT</div><div class="bartrack"><div class="barfill" style="width:64.6%"></div></div><div class="barval">41.6</div></div><div class="barrow"><div class="barlabel">AnsAug</div><div class="bartrack"><div class="barfill" style="width:92.5%"></div></div><div class="barval">59.6</div></div><div class="barrow"><div class="barlabel">Rephrasing</div><div class="bartrack"><div class="barfill" style="width:92.7%"></div></div><div class="barval">59.7</div></div><div class="barrow"><div class="barlabel">AnsAug+Rephrasing</div><div class="bartrack"><div class="barfill" style="width:94.1%"></div></div><div class="barval">60.6</div></div><div class="barrow"><div class="barlabel">全四种</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">64.4</div></div></div>
+<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>问题侧增广（换视角问同一份知识，反向题带来新信息、多样性增益可预测收益）</h4><ul></ul></div><div class="vscol vs-b"><h4>答案侧增广（同题多条路径，涨得快但饱和也快，80K 后再加 20K 只涨 0.1 点）</h4><ul></ul></div></div>
+
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>大纲</h2>
+<ul>
+<li>动机：数学题贵在题目不在答案——教师出题慢，模型采样答案便宜；已有增广只增答案、不增问题</li>
+<li>第一性原理：一道题是元知识的一个视角；增广的价值等于新视角带来的多样性增益，而非样本数</li>
+<li>四个算子：AnsAug（多路径）、Rephrasing（换述题面）、SV / FOBAR（遮数反推），统一用金答案一致性验收</li>
+<li>主结果：7B 66.5% / 19.8%，13B 72.3% / 22.4%，70B 82.3% / 26.6%；换底座（Mistral、Llemma）同样大涨</li>
+<li>消融定价：前向两算子冗余、反向算子补新信息；多样性增益与准确率增益相关 0.972</li>
+<li>反直觉两条：错答案路径也有用（43.6% &gt; SFT 41.6%）；并入外部 RFT 数据反而掉分</li>
+<li>局限：种子与评测同源、验证只有最终答案一档、改写保真靠答案对上间接证明、多样性度量是 embedding 启发式</li>
+</ul>
+<p><div class="mermaid">flowchart TB
+    A[种子题&lt;br/&gt;GSM8K 7473 + MATH 7500&lt;br/&gt;金答案已知] --&gt; B[AnsAug 155K&lt;br/&gt;同题多条推理路径]
+    A --&gt; C[Rephrasing 130K&lt;br/&gt;换述题面再作答]
+    A --&gt; D[SV 55K&lt;br/&gt;改陈述句后遮数反推]
+    A --&gt; E[FOBAR 55K&lt;br/&gt;直接附答案遮数反推]
+    B --&gt; F[金答案一致性过滤&lt;br/&gt;对不上就丢]
+    C --&gt; F
+    D --&gt; F
+    E --&gt; F
+    F --&gt; G[MetaMathQA 395K&lt;br/&gt;LLaMA-2 微调 3 epoch]
+    G --&gt; H[7B GSM8K 66.5% MATH 19.8%&lt;br/&gt;70B GSM8K 82.3%]
+    H --&gt; I[管线迁移&lt;br/&gt;教材章节多视角展开&lt;br/&gt;多样性增益先行定价]
+</div></p>
+</section>
+<section class="sec" id="sec-4"><h2><span class="n">4</span>和之前工作的关系</h2>
+<blockquote class="pq">
+<p>知识图谱位置：midtrain / 改写与合成习题 / 问题侧增广的算子清单。接 Day 05 OpenMathInstruct-2、Day 06 Rephrasing the Web、Day 11 Math-Shepherd、Day 13 Textbooks Are All You Need。</p>
+</blockquote>
+<ul>
+<li>接了哪条线：</li>
+<li>Day 06（Rephrasing the Web）：同是改写，对象不同。Day 06 改写的是语料文本的风格、知识来自原文；本篇改写的是问题本身、且改写后必须重新作答并对上金答案才收——改写保真不是靠改写者的自觉，而是靠一道可机检的验收。Jun 的教材改写缺的正是这一环：改写出的章节应附带可验的习题或恒等式，验不过就丢。</li>
+<li>Day 05（OpenMathInstruct-2）：合成习题的对照。Day 05 从约 600K 唯一问题生成 14M 问答对，消融结论是多样性才是命脉；本篇把「多样性」从结论推进到可测量的量——多样性增益与准确率增益相关 0.972。两篇合读：Day 05 告诉你预算该花在问题多样性上，本篇给你一个便宜的仪表盘去估每种增广值多少钱。</li>
+<li>Day 13（Textbooks Are All You Need）：习题阶段的展开方式。Day 13 的习题靠随机约束函数名逼多样性，本篇的习题靠视角变换（换述、遮数、反推）逼多样性，且每道题自带金答案验收。教材正文管知识、习题管调用（Day 13 的分工），本篇补的是习题从哪来、怎么验、每种值多少。</li>
+<li>Day 11（Math-Shepherd）：验证档位的对照。本篇的验证只有最终答案一档（对上金答案才收），Day 11 把验证细化到每一步的可达性。本篇「错答案路径也有用」恰好从反面说明最终答案一档太粗：被丢掉的路径里有正确的中间步，步级验证能把这部分信号捞回来。</li>
+<li>Day 08（数据受限 scaling）：重复的另一种形态。395K 样本源于约 15K 道种子题，平均每道题被展开约 26 次——这是视角重复而非原文重复。Day 08 定价的是原文重复的折扣；本篇的饱和曲线（AnsAug 80K 后再加 20K 只涨 0.1 点）说明同视角展开的折扣同样陡，换视角（反向题）才能把曲线重新抬起来。</li>
+<li>补了哪个短板：</li>
+<li>系列此前讲改写（Day 06）、合成（Day 05、Day 13），但没有一篇正面回答「同一份知识展开成几种讲法、每种值多少」。本篇的四算子消融加多样性定价，是改写步做预算分配的直接依据。</li>
+<li>反向推理题是新算子：给定结论反推条件。此前系列的习题全是正向的；SV / FOBAR 证明反向视角带来的增益（合并后约 +3.8 个百分点）远大于再加一种正向视角（约 +1 个百分点）。</li>
+<li>替代/分叉/改进：</li>
+<li>对 RFT（拒绝采样微调，只增答案）：本篇证明答案增广饱和快，且把 RFT 的约 47K 数据并入 MetaMathQA 反而掉分——更多同类数据不是中性的，是负的。这是对「数据越多越好」最干净的一次反例之一。</li>
+<li>对 WizardMath（Evol-Instruct 式增广加奖励模型筛选）：本篇不用奖励模型、不用 PPO，只靠金答案过滤就高出 11.6 个百分点。可机检的验收信号存在时，学出来的筛选器是多余的——这条对数学管线尤其重要，因为数学恰好是可机检信号最丰富的域。</li>
+<li>对 Reversal Curse：本篇把「A 是 B 学不会 B 是 A」搬到数学上，构造 GSM8K-Backward（1,270 道反向题）测出已有模型反向能力普遍弱、MetaMath 显著改善。反向题既是训练算子，也是诊断工具。</li>
+</ul>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>为什么今天读它</h2>
+<ul>
+<li>Day 13 刚把教材质量观立起来，紧接着的问题是教材章节怎么展开成训练数据。本篇是现成的算子清单：正向讲解、换述、遮量反推、给结论求条件，每种都有定价。</li>
+<li>Jun 管线的验证步（SymPy、数值代入、模型互查、Lean）需要一个「验收信号如何决定增广质量」的参照系。本篇的金答案一致性是最便宜的一档验证，且证明了这一档就足以支撑大规模增广——贵的那几档应该花在金答案不存在的地方（如教材正文的推导步）。</li>
+<li>多样性增益这个仪表盘直接服务便宜代理评测：先算 embedding 多样性增益预测哪种展开值得做，再用小代理训练确认，比每种展开都全量试一遍便宜得多。</li>
+</ul>
+</section>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>核心</h2>
+<h3>1. 问题从哪来：答案便宜、问题贵</h3>
+<p>2023 年的开源数学模型卡在一个不对称上：让 GPT-3.5 对一道已有题采样几十条推理路径很便宜，但出新题要靠教师。已有增广方法（RFT 等）因此全在答案侧做文章——同题多路径、只留答对的。作者的出发点是把增广搬到问题侧：一道数学题只是其底层元知识的一个视角，换个问法、换个未知量、把答案当已知反推条件，问的还是同一份知识，但模型被迫从不同方向调用它。形式化地，记种子题为 $q$ 、金答案为 $a^{\star}$ ，四个算子各自生成新题与新路径，统一的验收是生成答案与已知真值一致。这个框架的关键约束是：所有展开都必须自带可机检的验收，否则增广就退化成无监督的文本生成、质量无从谈起。</p>
+<h3>2. 第一性原理：增广的价值是多样性增益，不是样本数</h3>
+<p>本篇给「多样性」一个可计算的定义：新数据相对已有数据的多样性增益，是新样本到已有样本最近邻的 embedding 距离平方的均值（特征用 text-embedding-ada-002）。</p>
+<p>$$d_{\text{gain}} = \frac{1}{M} \sum_{x_i \in \mathcal{D}_{\text{new}}} \min_{x_j \in \mathcal{D}_{\text{base}}} \| f(x_i) - f(x_j) \|_2^2$$</p>
+<p>这个量回答的反事实是：如果把这批新数据加进训练集，它带来了多少已有数据没有覆盖的方向。实验把这条关系测得很干净：在 80K AnsAug 训到 59.6% 的饱和点上，再加 20K AnsAug，多样性增益只有 0.05，准确率只涨 0.1 个百分点；加 20K 改写题涨 0.4、FOBAR 涨 2.3、SV 涨 2.6，四种增广的增益与多样性增益的 Pearson 相关为 0.972。也就是说，样本数是记账单位，多样性增益才是价值单位——同视角的第 N 份拷贝几乎不值钱，新视角的第一份最值钱。这与 Day 08 的重复折扣是同一条曲线的两种读法：折扣的本质不是「见过」，而是「这个方向已经被覆盖」。</p>
+<h3>3. 方法：四个算子、一个验收</h3>
+<p>AnsAug（155K）：对每道种子题用 few-shot CoT 温度采样多条推理路径，只留最终答案等于金答案的。这就是 RFT 的做法，本篇把它降格为四个算子之一。</p>
+<p>Rephrasing（130K）：让 GPT-3.5 换述题面，再对新题面作答，答案对上金答案才收。改写保真没有人工检查，靠两个间接证据：GPT-3.5 答改写题的准确率 76.30%，接近答原题的 80.74%；且答不对的改写题会被金答案过滤自动丢掉——改坏了的题大概率答不出原答案。注意这个过滤有偏：它同时丢掉「改坏的题」和「改对但变难的题」，留下的改写题系统性偏易。</p>
+<p>SV 与 FOBAR（各 55K）：把题面里一个数遮成 x，把金答案告诉模型，让它反推 x。SV 先把问题加答案改写成陈述句再提问，FOBAR 省掉改写、直接在题后附一句「已知答案是 a，求 x」。两者的真值就是被遮掉的那个数，验收同样是机检的。反向题的训练价值在于：正向解题学的是从条件到结论的映射，反向题逼模型学这个映射的逆，等于要求它真正掌握条件与结论之间的函数关系，而不是记住一条单向的推理套路。</p>
+<p>训练本身无花样：LLaMA-2 全量微调（70B 用 QLoRA），3 个 epoch、批大小 128、学习率 $2 \times 10^{-5}$ ，答案末尾统一加「The answer is:」便于抽取，评测零样本、温度 0。</p>
+<h3>4. 主结果与消融定价</h3>
+<p>主结果：MetaMath-7B GSM8K 66.5%、MATH 19.8%（WizardMath-7B 为 54.9% / 10.7%，SFT 为 41.6%，RFT 为 50.3%）；13B 为 72.3% / 22.4%；70B 为 82.3% / 26.6%，GSM8K 上超过教师 GPT-3.5-Turbo 的 80.8%（MATH 上仍低于教师的 34.1%）。换底座同样有效：Mistral-7B 从 52.2% / 13.1% 涨到 77.7% / 28.2%，Llemma-7B 从 36.4% / 18.0% 涨到 69.2% / 30.0%——数据是可迁移资产，不绑定某个底座。分布外也有增益：DROP 数值题零样本精确匹配 7B 版 37.1%，高于 WizardMath 的 31.5% 与 SFT 的 25.8%。</p>
+<p>消融是本篇的精华。只用 GSM8K 增广训 7B：SFT 41.6%，AnsAug 59.6%，Rephrasing 59.7%，两者合并 60.6%，四种全上 64.4%（MATH 迁移分也从 3.0% 涨到 5.7%）。只用 MATH 增广训 7B：MATH 分 SFT 4.7%，AnsAug 12.9%，Rephrasing 12.4%，合并 15.3%，全上 17.7%，且 GSM8K 迁移分从 13.8% 涨到 34.6%。读法：两个正向算子高度冗余（合并只比单个多约 1 个百分点），反向算子带来的是正交信息（再加约 3.8 个百分点）。13B 上同一格局复现（68.1% → 72.3%）。</p>
+<p>两条反直觉结果值得单独记。其一，错答案也有用：7,473 条最终答案错误的路径训出 43.6%，胜过原训练集 SFT 的 41.6%（同规模正确路径是 52.2%）。作者的解释是中间步大多是对的、错在最后几步——过程信号的价值独立于最终对错，这给 Day 11 的步级验证提供了存在性证明，也提醒金答案过滤在丢数据的同时丢信号。其二，更多数据可以更差：把 RFT 的约 47K 数据并入 MetaMathQA，在 20K 到 100K 的各个规模上都掉分。数据合并不是免费的，分布不一致的增广会互相稀释。</p>
+<h3>5. 局限与容易误读的点</h3>
+<ul>
+<li><strong>种子与评测同源</strong>：增广的种子就是 GSM8K 与 MATH 的训练集，评测就是这两个基准的测试集。395K 样本是对约 15K 道题的展开，模型对题型分布的熟悉程度被极大放大。66.5% 证明的是「同分布内展开增广极有效」，不是「数学能力普适提升」；DROP 的增益部分缓解了这个担忧，但量级小得多。</li>
+<li><strong>验证只有最终答案一档</strong>：答对不等于推理对——蒙对、抄近路、两处错误抵消的路径都会被收进来。MATH 侧教师本身只有 34.1%，增广数据的推理质量上限被教师锁死，这也是 70B 版 MATH（26.6%）仍低于教师的原因之一。</li>
+<li><strong>改写过滤的偏差</strong>：金答案过滤同时筛掉改坏的题和变难的题，留下的改写分布偏易、偏像原题。改写算子的真实多样性被这个过滤低估了，它的定价（+0.4）是过滤后的下限。</li>
+<li><strong>多样性度量是启发式</strong>：embedding 距离测的是文本表面的新颖度，不是推理结构的新颖度。0.972 的相关在四种算子这个小样本上成立，换到教材章节这种长文本上是否还成立，需要管线自己测，不能直接搬。</li>
+<li><strong>增广成本未报</strong>：395K 条数据全部由 GPT-3.5-Turbo 生成，API 成本与被过滤丢弃的比例没有报告。做预算时要注意，收进来的每条背后有若干条被丢掉的生成。</li>
+<li><strong>摘要与正文数字小出入</strong>：摘要说比此前最好高 11.5 / 8.7 个百分点，按表 2 的数字算应为 11.6 / 9.1（66.5 减 54.9、19.8 减 10.7），正文 4.2 节用的也是后者。本文按表格算。</li>
+</ul>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移：嵌进八步管线的哪一步</h2>
+<ul>
+<li>主位是改写步的展开算子与习题生成，外加一条多样性定价的仪表盘。四个可直接落地的换算与做法：</li>
+<li><strong>教材章节四视角展开</strong>：每章教材至少展开成正向讲解、换述版（换记号 / 换例题 / 换读者层级）、遮量习题（遮住关键常数或条件、给定结论求它）、反推习题（给定定理结论、反推需要哪些条件）。本篇的定价说反向两种最值钱，预算应向反向倾斜，而不是把正向讲解改写五遍。</li>
+<li><strong>每种展开自带机检验收</strong>：习题的金答案、恒等式的 SymPy 化简、数值例的代入复算，都是本篇金答案过滤的对应物。没有验收信号的展开（如纯讲解换述）要么补一道附带习题来验，要么降权——验不了的增广无法定价。</li>
+<li><strong>先测多样性增益再决定展开量</strong>：对候选展开批次算 embedding 多样性增益，预测边际收益；增益贴地的批次直接砍掉，省下的生成预算转给新视角。这把 Day 09 / Day 12 的代理思想下沉到了数据生产环节。</li>
+<li><strong>错路径不要直接扔</strong>：被金答案过滤丢掉的路径里有正确的中间步（43.6% 的证据）。管线里验证不过的教材段落同理——定位错在哪一步，错步之前的部分仍可回收，或把错误本身做成 planted-error 检测的训练样本。</li>
+<li>一条红线：展开增广放大的是种子分布。种子题 / 种子论文的覆盖面决定天花板，展开只能把天花板以内的空间填满。选源步（Day 02、Day 03）决定上限，展开步决定兑现率，两步的预算不能互相替代。</li>
+</ul>
+</section>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<ul>
+<li>反向算子在教材长文本上怎么定义：遮一个数是题面级操作；章节级反推（给定结论、重构证明骨架）没有现成的金答案验收，需要 Lean 或模型互查来验，成本结构完全不同，值得单独做一个小实验定价。</li>
+<li>多样性增益在长文本上还灵不灵：embedding 距离对章节级文本测的是主题新颖度，可能与推理结构新颖度脱钩。管线自己的消融可以测：同一批教材的几种展开，多样性增益排序与下游增益排序是否一致。</li>
+<li>展开倍数的上限：约 15K 种子展开到 395K（约 26 倍）仍未饱和（全算子版还在涨）。教材语料的种子是论文，展开倍数到多少开始掉头，与 Day 08 的重复折扣曲线对照，能量出视角重复与原文重复的折扣差。</li>
+<li>教师质量与增广质量的交换率：GPT-3.5 生成的数据训出的 70B 在 GSM8K 上反超教师、在 MATH 上没有。换更强教师生成、或用学生自己的正确路径回灌（自蒸馏），哪条更划算，是合成步的长期账。</li>
+</ul>
+</section>
+<section class="sec" id="sec-9"><h2><span class="n">9</span>原文金句 (1-2句)</h2>
+<blockquote class="pq">
+<p>"a mathematical question represents merely a single view of the underlying meta-knowledge."</p>
+<p>"more augmented data does not always help the generalization."</p>
+</blockquote></section>
+  <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/midtrain/day-14-2023-metamath/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
+  }
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function() {
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = p + "%";
+  }, {passive: true});
+});
+</script>
+</body>
+</html>
