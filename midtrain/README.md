@@ -31,6 +31,8 @@
 
 | [Day 14](day-14-2023-metamath/) | MetaMath: Bootstrap Your Own Mathematical Questions for Large Language Models（Yu et al., Cambridge + Huawei Noah's Ark, 2023-09） | 约 15K 道种子题四视角展开成 395K：AnsAug 155K / 改写 130K / SV 与 FOBAR 反向题各 55K，金答案一致性验收；7B GSM8K 66.5% / MATH 19.8%，正向两算子冗余、反向题补新信息，多样性增益与涨分相关 0.972；改写步的算子清单与多样性定价表 |
 
+| [Day 15](day-15-2025-olmo3-microanneal/) | Olmo 3 §3.5 Midtraining（Team Olmo, AI2, 2025-12-15） | 100B Dolmino Mix 两层定价：microanneal 同 checkpoint 分叉筛源（5B 候选 + 5B web 对 10B 纯 web，数学 25 源 80 跑留 5 源），100B integration 五轮平均 49.7→53.1、SFT 后 35.2→37.3；偏斜混合此消彼长，去污染删全部 split 效应双向；便宜代理第三档（分叉净效应）的参考实现 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）
