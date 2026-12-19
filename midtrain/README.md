@@ -33,6 +33,8 @@
 
 | [Day 15](day-15-2025-olmo3-microanneal/) | Olmo 3 §3.5 Midtraining（Team Olmo, AI2, 2025-12-15） | 100B Dolmino Mix 两层定价：microanneal 同 checkpoint 分叉筛源（5B 候选 + 5B web 对 10B 纯 web，数学 25 源 80 跑留 5 源），100B integration 五轮平均 49.7→53.1、SFT 后 35.2→37.3；偏斜混合此消彼长，去污染删全部 split 效应双向；便宜代理第三档（分叉净效应）的参考实现 |
 
+| [Day 16](day-16-2025-swallowmath-rewriting/) | Rewriting Pre-Training Data Boosts LLM Performance in Math and Code（Fujii et al., Institute of Science Tokyo + AIST, 2025-05） | transform-and-retain 胜筛选：FineMath-4+ 五条指令改写成 SwallowMath 约 2.3B，同槽位替换 GSM8K 52.92→65.35、MATH 24.0→31.6，GSM-Plus 验自污染；代码线分解过滤 1–2 点、打分 <1 点、两段改写约 14 点且成本仅打分 1.22 倍；教材化改写步的定价实验 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）

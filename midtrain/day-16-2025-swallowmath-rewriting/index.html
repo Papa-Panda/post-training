@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midtrain Day 16 — SwallowMath / SwallowCode：改写（transform-and-retain）胜过筛选</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f7f5f1; --card:#ffffff; --ink:#23272f; --muted:#6b7280;
+  --accent:#1e40af; --accent-ink:#1e3a8a; --accent-bg:#eff6ff;
+  --border:#e8e4dc; --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:50}
+.wrap{max-width:800px;margin:0 auto;padding:32px 20px 80px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:20px;padding:40px 36px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.1em;background:rgba(255,255,255,.18);padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 10px;font-size:29px;line-height:1.45;font-weight:700}
+.hero .sub{opacity:.88;font-size:14.5px;margin:0}
+.toc{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:12px 18px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,.05);z-index:10}
+.toc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font-size:13.5px;color:var(--accent-ink);background:var(--accent-bg);padding:4px 12px;border-radius:999px;text-decoration:none}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 34px;margin:0 0 18px;box-shadow:0 1px 6px rgba(0,0,0,.03);scroll-margin-top:80px}
+.sec h2{margin:0 0 18px;font-size:21px;display:flex;align-items:center;gap:12px;line-height:1.5}
+.sec h2 .n{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--accent-bg);
+  color:var(--accent-ink);font-size:15px;align-items:center;justify-content:center;flex:none;font-weight:700}
+.sec h3{font-size:17.5px;margin:26px 0 10px}
+.sec h4{font-size:16px;margin:20px 0 8px}
+.sec p{margin:0 0 14px}
+.sec ul,.sec ol{margin:0 0 14px;padding-left:24px}
+.sec li{margin-bottom:10px}
+.sec li::marker{color:var(--accent);font-weight:600}
+.sec-lede{background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe}
+.sec-lede p{font-size:18px}
+.sec-qa ol{list-style:none;padding:0;counter-reset:q}
+.sec-qa ol>li{counter-increment:q;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px 18px 66px;position:relative;margin-bottom:14px}
+.sec-qa ol>li::before{content:counter(q);position:absolute;left:20px;top:20px;width:30px;height:30px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;
+  justify-content:center;font-size:15px}
+.sec blockquote{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 12px 12px 0;
+  padding:14px 22px;margin:0 0 16px;color:var(--accent-ink);font-size:17px}
+.sec blockquote p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px;line-height:1.6}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fafafa}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f6;padding:2px 6px;border-radius:6px;font-size:.88em}
+pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit}
+.katex{font-size:1.05em}
+.katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
+  background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
+.tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
+  border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
+.meta-grid{display:grid;grid-template-columns:132px 1fr;gap:10px 14px;font-size:15px;margin:2px 0 8px;align-items:start}
+.meta-grid dt{color:var(--muted);font-weight:600}
+.meta-grid dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.viz{margin:8px 0 22px}
+.stat-strip{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 150px;min-width:128px;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);
+  border:1px solid #bfdbfe;border-radius:12px;padding:14px 14px;text-align:center}
+.stat .v{font-size:25px;font-weight:800;color:var(--accent-ink);line-height:1.35}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.fnode{flex:1 1 0;min-width:104px;background:var(--accent-bg);border:1.5px solid #bfdbfe;border-radius:12px;
+  padding:10px 10px;font-size:13.5px;font-weight:600;color:var(--accent-ink);text-align:center;
+  display:flex;align-items:center;justify-content:center;line-height:1.5}
+.farrow{align-self:center;flex:0 0 auto;color:var(--accent);font-weight:800;font-size:19px;padding:2px 5px}
+.viz-bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(80px,150px) 1fr 72px;gap:10px;align-items:center;font-size:14px}
+.barlabel{text-align:right;font-weight:600;line-height:1.4;overflow:hidden}
+.bartrack{background:#e8eefc;border-radius:999px;height:22px;overflow:hidden}
+.barfill{background:linear-gradient(90deg,#60a5fa,#1e40af);height:100%;border-radius:999px}
+.barval{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vscol{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.vscol h4{margin:0 0 10px;font-size:15px}
+.vscol.vs-a h4{color:var(--accent-ink)}
+.vscol.vs-b h4{color:#7c3aed}
+.vscol ul{margin:0;padding-left:20px}
+.vscol li{margin-bottom:8px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin-top:36px;line-height:2}
+.foot a{color:var(--accent)}
+@media(max-width:640px){.sec{padding:22px 20px}.hero{padding:30px 24px}.hero h1{font-size:23px}body{font-size:16px}
+.vs{grid-template-columns:1fr}.barrow{grid-template-columns:86px 1fr 62px}.meta-grid{grid-template-columns:104px 1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">midtrain · Day 16</span>
+    <h1>Midtrain Day 16 — SwallowMath / SwallowCode：改写（transform-and-retain）胜过筛选</h1>
+    <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
+  </header>
+  <details class="toc" open>
+    <summary>目录（点击跳转）</summary>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">大纲</a><a href="#sec-4">和之前工作的关系</a><a href="#sec-5">为什么今天读它</a><a href="#sec-6">核心</a><a href="#sec-7">可迁移：嵌进八步管线的哪一步</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">思考题</a><a href="#sec-10">原文金句 (1-2句)</a></nav>
+  </details>
+  <section class="sec" id="sec-0">
+<blockquote class="pq">
+<p>📖 阅读版：https://papa-panda.github.io/post-training/midtrain/day-16-2025-swallowmath-rewriting/</p>
+</blockquote>
+</section>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
+<dl class="meta-grid"><dt>Title</dt><dd>Rewriting Pre-Training Data Boosts LLM Performance in Math and Code（本文以数学线 SwallowMath 为主、代码线 SwallowCode 的消融分解为辅）</dd><dt>Authors / Org</dt><dd>Kazuki Fujii、Yukito Tajima、Sakae Mizuki 等 / Institute of Science Tokyo、AIST</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2505.02881">https://arxiv.org/abs/2505.02881</a></dd><dt>Date of publication</dt><dd>2025-05-05（v1；本文核对 arXiv HTML v4，2026-03-01 修订，正文 §3–§4 与附录 A/B/E/G/H/J）</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">midtrain</span><span class="tag">rewriting</span><span class="tag">textbook-pipeline</span><span class="tag">data-curation</span><span class="tag">decontamination</span><span class="tag">swallowmath</span></div></dd></dl>
+</section>
+<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
+<p>这篇把数据治理的算子从「筛选」换成「改写并保留」（transform-and-retain）：数学线用 Llama-3.3-70B-Instruct 把已经是精品档的 FineMath-4+ 按五条指令重写一遍——去网页残留与元数据、补全缺失上下文、把推导改成简洁而信息密的分步解——得到约 2.3B token 的 SwallowMath；其余条件全同（Llama-3.1-8B、约 50B token 续训、数学槽位 4.79% 即约 2.4B token），只把数学槽位从 FineMath-4+ 换成改写版，GSM8K 从 52.92% 涨到 65.35%（+12.4 点）、MATH 从 24.0% 涨到 31.6%（+7.6 点），且改写者知识截止之后的 GSM-Plus 上也从 35.75 涨到 46.52，排除了「改写者把题背进来」的解释。代码线把同一逻辑拆开定价：语法 + pylint 过滤只值约 1–2 点、LLM 打分筛选在过滤之上再加不到 1 点，而两段改写（风格规范 SGCR + 自包含优化 SCOR）合计约 14 点，且改写的算力只是 LLM 打分的 1.22 倍。<strong>对 Jun 的 paper-to-textbook 管线，这是教材化改写步最直接的一次定价：改写不是把好数据再筛一遍，而是把同一批内容的条件分布搬到「自包含、分步、可学」的流形上；筛选决定留下什么，改写决定留下的东西以什么形态被学——后者的边际收益在本篇的对照里比前者大一个数量级。</strong></p>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">50B</div><div class="l">续训数学槽位 4.79%</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">FineMath-4+</div><div class="farrow">→</div><div class="fnode">五条指令改写（去残留/补上下文/分步化）</div><div class="farrow">→</div><div class="fnode">SwallowMath 2.3B</div><div class="farrow">→</div><div class="fnode">同槽位替换续训</div><div class="farrow">→</div><div class="fnode">GSM-Plus 验自污染</div></div>
+<div class="viz viz-bars"><div class="barrow"><div class="barlabel">代码线增益分解（HumanEval 点）：过滤约 1–</div><div class="bartrack"><div class="barfill" style="width:22.2%"></div></div><div class="barval">2</div></div><div class="barrow"><div class="barlabel">LLM 打分筛选 &lt;</div><div class="bartrack"><div class="barfill" style="width:11.1%"></div></div><div class="barval">1</div></div><div class="barrow"><div class="barlabel">SGCR 改写 7–</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">9</div></div><div class="barrow"><div class="barlabel">SCOR 改写 5–</div><div class="bartrack"><div class="barfill" style="width:66.7%"></div></div><div class="barval">6</div></div></div>
+<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>筛选：只改样本权重、缺陷原样保留</h4><ul></ul></div><div class="vscol vs-b"><h4>改写：搬动条件分布、缺陷被修复但引入改写者偏好</h4><ul></ul></div></div>
+
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>大纲</h2>
+<ul>
+<li>定位：mid-training 数据治理的算子之争——排除式筛选（filter）对改写保留（transform-and-retain）</li>
+<li>第一性原理：筛选是重加权、改写是输运；估计量是同 checkpoint、同预算、同槽位只换形态的净效应</li>
+<li>数学实证：FineMath-4+ 改写五条指令，GSM8K +12.4 / MATH +7.6，GSM-Plus +10.77 排自污染</li>
+<li>代码分解：过滤 1–2 点、打分筛选 &lt;1 点、两段改写约 14 点；改写成本为打分的 1.22 倍</li>
+<li>代价与工件：风格规范化伤 MBPP 约 10 点（命名接口不对齐）；改写者偏好与源偏差被保留</li>
+<li>局限：数学线只有两臂对照、输入量与保留率未报、数学改写成本未报、日语重混合</li>
+</ul>
+<p><div class="mermaid">flowchart TB
+    A[FineMath-4+&lt;br/&gt;已是精品档] --&gt; B[Llama-3.3-70B 改写&lt;br/&gt;去残留与元数据&lt;br/&gt;补上下文 分步化]
+    B --&gt; C[SwallowMath&lt;br/&gt;约 2.3B token]
+    C --&gt; D[同槽位替换对照&lt;br/&gt;Llama-3.1-8B 续训 50B&lt;br/&gt;数学槽位 4.79%]
+    D --&gt; E[GSM8K 52.92 到 65.35&lt;br/&gt;MATH 24.0 到 31.6]
+    D --&gt; F[GSM-Plus 35.75 到 46.52&lt;br/&gt;改写者截止后基准]
+    G[代码线分解&lt;br/&gt;过滤 1-2 点 打分小于 1 点&lt;br/&gt;两段改写约 14 点] --&gt; H[管线迁移&lt;br/&gt;改写预算优先于打分预算&lt;br/&gt;改写后必须过验证步]
+    E --&gt; H
+</div></p>
+</section>
+<section class="sec" id="sec-4"><h2><span class="n">4</span>和之前工作的关系</h2>
+<blockquote class="pq">
+<p>知识图谱位置：midtrain / 教材化改写步 / transform-and-retain 的定价实验。接 Day 04 SmolLM2（FineMath）、Day 06 Rephrasing the Web、Day 13 Textbooks、Day 14 MetaMath、Day 15 Olmo 3 microanneal。</p>
+</blockquote>
+<ul>
+<li>接了哪条线：</li>
+<li>Day 04（SmolLM2 / FineMath）：本篇的输入正是 Day 04 的产物。FineMath-4+ 已经是教师打分 4–5 分的精品档（约 10B token），筛选的边际收益在那里已经吃满；本篇证明精品之上改写还有 +12.4 / +7.6 的空间——筛选的收益曲线先饱和，改写的没有。</li>
+<li>Day 06（Rephrasing the Web）：同为改写，但对象与目的不同。Day 06 把通用网页按风格改写、真实与改写 1:1 混合，收益读作数据效率（约 3 倍加速）；本篇改写的是已筛选的领域精品、整槽位替换，收益读作形态效应。作者还特意区分：他们的改写保持纯代码 / 纯解题形态、不转成指令格式，以免把指令跟随的收益混进预训练数据的账。</li>
+<li>Day 15（Olmo 3 microanneal）：Day 15 里 CraneMath 是用 Qwen3 按本篇 SwallowMath 的 prompt 重写 FineMath-4+ 的复刻，microanneal lift 为 MATH +18.5 / GSM8K +27.4，胜过它复刻的原版 SwallowMath 的 +16.0 / +24.5。本篇是那条复刻链的源头；两篇的估计量不同（本篇 50B 全混合整槽位替换，Day 15 是 10B 分叉退火 50% 占比），数字不可直接拼，但方向一致：改写版在两种口径下都赢原版。</li>
+<li>Day 13（Textbooks）与 Day 14（MetaMath）：教材四性里「自包含」在本篇被做成可执行指令（补全缺失上下文、去外部残留）；MetaMath 的改写算子作用在题目层（换数字、换问法），本篇的改写作用在文档层（去噪、补全、分步化），两者是不同粒度的算子，可叠加。</li>
+<li>补了哪个短板：</li>
+<li>系列此前有筛选的定价（Day 02/03/04）、改写的存在性证明（Day 06），但没有一篇在同一实验里把「过滤、打分筛选、改写」三档算子逐档定价。代码线的分解表就是这张价目表。</li>
+<li>自污染（改写者把 benchmark 知识带进语料）此前只有定性担忧；本篇用改写者知识截止（2023-12）之后发布的 GSM-Plus 做对照，给出了可抄的检验设计。</li>
+<li>替代/分叉/改进：</li>
+<li>对「LLM 打分 + 分类器筛选」路线（FineWeb-Edu / Stack-Edu 式）：本篇的对照显示，同样花 70B 的算力，打分只买到不到 1 点，改写买到约 14 点（代码线）。打分的信息只用在留 / 弃一位上，改写把教师的全部生成带宽用在修复上——这是信息论层面的不对称。</li>
+<li>对「合成新数据」路线：改写保留源数据的覆盖与难度分布，只修形态；从零合成则要自己负责覆盖。两者在管线里的位置不同，本篇为「先改写存量、再合成补缺」提供了顺序依据。</li>
+</ul>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>为什么今天读它</h2>
+<ul>
+<li>Jun 的管线里教材化改写是核心步，此前只有 Day 06 的通用网页证据与 Day 15 的复刻 lift；本篇是改写算子本身的源头实验，且输入就是数学精品语料，离 arXiv 论文教材化的场景最近。</li>
+<li>它给出预算分配的直接答案：教师算力优先花在改写、而不是打分筛选；且改写分两段（先形态、后语义）优于一段合并——合并 prompt 出现 instruction drift，模型只执行子集指令。这条对教材改写 prompt 的拆分设计可直接用。</li>
+<li>MBPP 工件（风格规范化导致函数命名与评测接口不对齐、掉约 10 点）是格式对齐风险的现成案例：改写把数据搬向某种规范，评测若不在该规范上，收益会反号。教材改写同样要问：目标形态与下游评测 / 使用形态是否对齐。</li>
+</ul>
+</section>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>核心</h2><div class="viz viz-flow flow"><div class="fnode">GSM8K 52.92%</div><div class="farrow">→</div><div class="fnode">65.35%，MATH 24.0%</div><div class="farrow">→</div><div class="fnode">31.6%，MMLU 63.29%</div><div class="farrow">→</div><div class="fnode">63.37% 基本不动，BBH 61.66%</div><div class="farrow">→</div><div class="fnode">64.14%</div></div>
+<h3>1. 问题：筛选吃满之后，精品语料的缺陷还在</h3>
+<p>FineMath-4+ 的文档是数学片段嵌在无关网页段落里：残留页眉页脚、隐私声明、问答时间戳，题目或解答缺上下文，推导跳步。分类器打分只能整篇留 / 弃，留下的文档缺陷原样进入训练。作者的问题是：与其再筛一遍，不如让强模型把每篇文档修成自包含、分步的形态——覆盖不丢，缺陷被修复。</p>
+<h3>2. 第一性原理：筛选是重加权，改写是输运</h3>
+<p>记源语料分布为 $p(x)$ ，筛选算子给每个样本一个保留权重 $w(x) \in \{0, 1\}$ ，产物分布是 $p$ 的重加权：支撑集只缩小、每个样本的内部形态不变。改写算子 $T$ 把样本 $x$ 映到 $T(x)$ ，产物分布是 $p$ 经 $T$ 的推前：支撑集整体搬动，样本内部的条件结构（上下文是否齐全、推导是否分步、噪声 token 占比）被改写。两者的差别在梯度上很具体：筛选只能减少坏 token 的权重，改写能把坏 token 换成好 token——同一训练槽位里，模型每一步学到的条件分布不同。</p>
+<p>本篇的估计量是整槽位替换对照。记出发 checkpoint 为 $\theta_0$ （Llama-3.1-8B），非数学混合为 $M$ ，数学槽位占比为 $\alpha = 4.79\%$ ，续训算子为 $C(\theta_0, \cdot)$ ，评测为 $S(\cdot)$ ：</p>
+<p>$$\Delta = S\big(C(\theta_0, (1-\alpha)M + \alpha \cdot T(D))\big) - S\big(C(\theta_0, (1-\alpha)M + \alpha \cdot D)\big)$$</p>
+<p>其中 $D$ 是 FineMath-4+ 槽位数据、 $T(D)$ 是其改写版 SwallowMath。两臂总预算（约 50B token）、非目标数据、超参全同，唯一差别是数学槽位内容的形态。所以 $\Delta$ 回答的反事实是：在这个 checkpoint、这个槽位占比下，把数学数据从原始形态换成改写形态净赚多少。它不回答改写在其他占比、其他 checkpoint 上的效应，也不分离五条指令各自的贡献（数学线没有逐条消融，只有代码线有分解）。</p>
+<p>几何上，改写是把语料向「自包含 + 分步」流形做投影：去残留是删掉与数学无关的方向，补上下文是把缺失的坐标补齐，分步化是把跳跃的推导展开成稠密的中间点。投影的代价是改写者的偏好被写进语料——解题策略、记号习惯向 Llama-3.3-70B 的分布收缩，多样性可能受损；本篇没有测多样性变化，这是投影读法下最该补的一课。</p>
+<h3>3. 数学实证：五条指令，+12.4 / +7.6</h3>
+<p>改写 prompt 五条：(1) 去网页页眉、页脚、隐私声明；(2) 去问答时间戳等元数据；(3) 补全不完整题目 / 解答的缺失上下文；(4) 推导改得简洁而信息密；(5) 给出清晰的分步解。前两条对应代码线的过滤，后三条对应自包含与风格改写。</p>
+<p>50B 续训终点（附录表 22/23）：GSM8K 52.92% → 65.35%，MATH 24.0% → 31.6%，MMLU 63.29% → 63.37% 基本不动，BBH 61.66% → 64.14%。轨迹上 10B 检查点改写版 GSM8K 已达 56.03%，超过原版 50B 的 52.92%——改写买到的不只是终点，还有速度。混合口径提醒：非数学部分以日语文本为主（Japanese Swallow Corpus v2 约 33.0B），英文基准的绝对分被压低（附录 A.5 的英文重混合 GSM8K 70.0%、MATH 35.4%），但两臂同混合，差值可信。</p>
+<p>去污染两层：对 GSM8K / MATH 的题面与解答做精确匹配加 Jaccard 相似度（阈值 0.8）扫描，零命中；自污染用 GSM-Plus（改写者 2023-12 知识截止之后发布）对照，35.75 → 46.52，涨幅与 GSM8K 同量级，说明收益不是改写者背题。</p>
+<h3>4. 代码分解：三档算子的价目表</h3>
+<p>代码线（The Stack v2 Python 子集出发，HumanEval / HumanEval+）把算子逐档定价：语法过滤（约 41M → 37M 样本，-9.7%）加 pylint 过滤（阈值 7.0，36.7M → 24.1M，-34.3%）合计约 1–2 点；LLM 打分筛选（70B 直接打 0–10 分、弃 6 分以下）在过滤之上再加不到 1 点；SGCR 风格改写（Google Python 风格指南十条）在过滤之上加 7–9 点；SCOR 自包含优化改写（内联依赖、换高效算法、把平凡片段改成有教学性的例子）再加 5–6 点。两段改写合计约 14 点。</p>
+<p>成本侧：LLM 打分估算 19,477 H100 小时，SGCR 改写 23,703 H100 小时，比值 1.22；每次 50B 续训消融 1,580 H100 小时，15 次消融共 23,700 小时。读法：打分与改写的教师算力同量级，收益差一个数量级——因为打分把教师的判断压缩成一位留 / 弃，改写把教师的生成能力整段写进语料。附带两条工程事实：两段拆分优于一段合并（19 条指令合并出现 instruction drift）；改写后语法错误率 SGCR 后 0.73%、SCOR 后 0.46%，不随段数累积。跨家族验证：Qwen2-7B 上 20B 续训，SwallowCode 对 Stack-Edu 仍 +10.3 / +10.3。</p>
+<h3>5. 工件与局限</h3>
+<ul>
+<li><strong>风格规范化的接口风险</strong>：SGCR 强制 snake_case，MBPP 的函数名常用 camelCase，模型学会改名后与 MBPP 单元测试的调用名对不上，MBPP 掉约 10 点，作者把 MBPP 移出评测。这是改写的一般风险：投影目标流形与评测接口不对齐时，收益反号。数学线的对应风险是记号 / 答案格式被改写者统一后与评测格式错位，本篇未测。</li>
+<li><strong>数学线只有两臂</strong>：五条指令没有逐条消融，去残留、补上下文、分步化各值多少未知；也没有「只过滤不改写」的数学臂，无法确认数学线是否同样遵循代码线的价目表。</li>
+<li><strong>输入量与保留率未报</strong>：SwallowMath 约 2.3B token、槽位约 2.4B，但改写了多少 FineMath-4+ 输入、丢弃率、压缩比均未报告。改写版可能把更多源文档压缩进同一槽位（密度效应与形态效应未分离）——这不推翻结论，但影响机制归因。</li>
+<li><strong>数学改写成本未报</strong>：成本附录只给代码打分 / 改写与续训消融，SwallowMath 的改写 H100 小时没有数字，预算换算要自己估。</li>
+<li><strong>改写者偏好与源偏差</strong>：作者自承源数据偏差被保留、产物反映 Llama-3.3-70B 的命名与解题偏好；多样性（解法分布熵、记号分布）未测。单改写者、单 checkpoint、50B 预算，更大预算下效应是否保持未探索（作者自承）。</li>
+<li><strong>许可</strong>：产物在 Llama 3.3 Community License 下发布，复用要带该许可的约束；管线若换改写者，许可面随之变化。</li>
+</ul>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移：嵌进八步管线的哪一步</h2>
+<ul>
+<li>主位是教材化改写步，外加选源步的预算分配与验证步的接口。四条可直接落地的换算与做法：</li>
+<li><strong>教师算力优先改写、其次打分</strong>：选源阶段的分类器打分够用即可（本篇打分边际 &lt;1 点），省下的 70B 级算力投到改写。教材管线的对应读法：arXiv 选源用便宜信号（可验证标签、结构特征）粗筛，把强模型预算留给教材化改写本身。</li>
+<li><strong>改写 prompt 分段</strong>：先形态段（去残留、补上下文、记号统一），后语义段（分步展开、补中间推导、加习题），不要一条 prompt 塞全部指令——instruction drift 是实测现象。分段还让每段的产物可单独过验证步。</li>
+<li><strong>改写后必须过验证，且验证要查形态工件</strong>：本篇改写后语法错误率 0.46%–0.73% 是代码版的「改写引入错误率」；数学版对应的是推导步错误、补全上下文时编造条件。Jun 管线的 SymPy / 数值代入验证应直接量这个错误率，并按段归因。</li>
+<li><strong>自污染检验抄 GSM-Plus 设计</strong>：改写者知识截止之后发布的基准做对照臂；教材语料源自 arXiv、评测若用同源题目，这个对照是区分「形态收益」与「背题收益」的标准动作。</li>
+<li>一条红线：改写的投影目标必须与下游使用形态对齐。MBPP 的教训是规范化本身无罪、接口错位有罪；教材改写定版前，先确认目标形态（记号、答案格式、分步粒度）与训练后评测 / 使用的形态一致，否则 +12 点可以变成 -10 点。</li>
+</ul>
+</section>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<ul>
+<li>密度与形态的分离：改写版 2.3B 对原版槽位 2.4B，若改写压缩了更多源文档，收益里有多少是「同槽位装下更多题」？需要等文档数对照（同批文档原版对改写版）才能分离，管线做自己的消融时应带这个臂。</li>
+<li>五条指令的逐条定价：去残留、补上下文、分步化在数学线各值多少？代码线的价目表显示语义段（SCOR）与形态段（SGCR）同量级，数学线是否如此，决定教材改写 prompt 的段预算。</li>
+<li>多样性收缩的代价：单改写者把解法分布向其偏好收缩，重复 epoch 下是否更快饱和（接 Day 08 的重复定价）？多改写者混合或温度采样能否保住多样性而保留形态收益？</li>
+<li>改写效应随 checkpoint 饱和度的变化：本篇出发点是未饱和的 Llama-3.1-8B（作者特意避开近前沿模型以免饱和掩盖效应）；教材注入退火段时面对的是更饱和的 checkpoint，Day 15 的 microanneal 口径下 CraneMath 仍有大 lift，但占比与预算都不同，换算关系未明。</li>
+</ul>
+</section>
+<section class="sec sec-qa" id="sec-9"><h2><span class="n">9</span>思考题</h2>
+<ol>
+<li>筛选是重加权、改写是输运——若改写算子 $T$ 是多对一的（许多源文档映到相似的改写版），产物分布的熵如何变化？这与 Day 07 语义去重的目标是同向还是反向？</li>
+<li>代码线打分 &lt;1 点、改写约 14 点。若把打分换成「打分 + 只改写低分样本」（transform 只作用于将被弃的尾部），收益与成本的形状会如何？这正是 transform-and-retain 与筛选的混合策略。</li>
+<li>MBPP 工件里，掉分来自模型能力还是评测接口？设计一个能分离两者的评测改造，并说明它对教材语料评测设计的含义。</li>
+</ol>
+</section>
+<section class="sec" id="sec-10"><h2><span class="n">10</span>原文金句 (1-2句)</h2>
+<blockquote class="pq">
+<p>"Unlike prior methods that rely on exclusionary filtering or limited transformations, our transform-and-retain approach refines low-quality code, maximizing data utility."</p>
+<p>"the improvements of SwallowCode and SwallowMath remain robust and unaffected by the composition of the mixture."</p>
+</blockquote></section>
+  <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/midtrain/day-16-2025-swallowmath-rewriting/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
+  }
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function() {
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = p + "%";
+  }, {passive: true});
+});
+</script>
+</body>
+</html>
