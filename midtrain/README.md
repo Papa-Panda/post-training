@@ -35,6 +35,8 @@
 
 | [Day 16](day-16-2025-swallowmath-rewriting/) | Rewriting Pre-Training Data Boosts LLM Performance in Math and Code（Fujii et al., Institute of Science Tokyo + AIST, 2025-05） | transform-and-retain 胜筛选：FineMath-4+ 五条指令改写成 SwallowMath 约 2.3B，同槽位替换 GSM8K 52.92→65.35、MATH 24.0→31.6，GSM-Plus 验自污染；代码线分解过滤 1–2 点、打分 <1 点、两段改写约 14 点且成本仅打分 1.22 倍；教材化改写步的定价实验 |
 
+| [Day 17](day-17-2024-datacomp-lm/) | DataComp-LM: In search of the next generation of training sets for language models（Li et al., UW + Apple 等, 2024-06） | 固定池/配方/评测只换数据集，416 个实验逐项定价：bigram fastText 正例取 OH-2.5+ELI5、留前 10% Core 41.0 对 Wikipedia 正例 35.7，7B/2.6T MMLU 64%；人类一致性最高的过滤器下游反而差，强过滤语料再混高质量源 -1.6；便宜代理与选源方向的测量地基 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）

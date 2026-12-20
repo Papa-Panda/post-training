@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midtrain Day 17 — DataComp-LM（DCLM）：先把「数据好坏」变成可测的反事实</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f7f5f1; --card:#ffffff; --ink:#23272f; --muted:#6b7280;
+  --accent:#1e40af; --accent-ink:#1e3a8a; --accent-bg:#eff6ff;
+  --border:#e8e4dc; --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:50}
+.wrap{max-width:800px;margin:0 auto;padding:32px 20px 80px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:20px;padding:40px 36px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.1em;background:rgba(255,255,255,.18);padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 10px;font-size:29px;line-height:1.45;font-weight:700}
+.hero .sub{opacity:.88;font-size:14.5px;margin:0}
+.toc{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:12px 18px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,.05);z-index:10}
+.toc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font-size:13.5px;color:var(--accent-ink);background:var(--accent-bg);padding:4px 12px;border-radius:999px;text-decoration:none}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 34px;margin:0 0 18px;box-shadow:0 1px 6px rgba(0,0,0,.03);scroll-margin-top:80px}
+.sec h2{margin:0 0 18px;font-size:21px;display:flex;align-items:center;gap:12px;line-height:1.5}
+.sec h2 .n{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--accent-bg);
+  color:var(--accent-ink);font-size:15px;align-items:center;justify-content:center;flex:none;font-weight:700}
+.sec h3{font-size:17.5px;margin:26px 0 10px}
+.sec h4{font-size:16px;margin:20px 0 8px}
+.sec p{margin:0 0 14px}
+.sec ul,.sec ol{margin:0 0 14px;padding-left:24px}
+.sec li{margin-bottom:10px}
+.sec li::marker{color:var(--accent);font-weight:600}
+.sec-lede{background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe}
+.sec-lede p{font-size:18px}
+.sec-qa ol{list-style:none;padding:0;counter-reset:q}
+.sec-qa ol>li{counter-increment:q;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px 18px 66px;position:relative;margin-bottom:14px}
+.sec-qa ol>li::before{content:counter(q);position:absolute;left:20px;top:20px;width:30px;height:30px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;
+  justify-content:center;font-size:15px}
+.sec blockquote{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 12px 12px 0;
+  padding:14px 22px;margin:0 0 16px;color:var(--accent-ink);font-size:17px}
+.sec blockquote p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px;line-height:1.6}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fafafa}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f6;padding:2px 6px;border-radius:6px;font-size:.88em}
+pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit}
+.katex{font-size:1.05em}
+.katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
+  background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
+.tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
+  border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
+.meta-grid{display:grid;grid-template-columns:132px 1fr;gap:10px 14px;font-size:15px;margin:2px 0 8px;align-items:start}
+.meta-grid dt{color:var(--muted);font-weight:600}
+.meta-grid dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.viz{margin:8px 0 22px}
+.stat-strip{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 150px;min-width:128px;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);
+  border:1px solid #bfdbfe;border-radius:12px;padding:14px 14px;text-align:center}
+.stat .v{font-size:25px;font-weight:800;color:var(--accent-ink);line-height:1.35}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.fnode{flex:1 1 0;min-width:104px;background:var(--accent-bg);border:1.5px solid #bfdbfe;border-radius:12px;
+  padding:10px 10px;font-size:13.5px;font-weight:600;color:var(--accent-ink);text-align:center;
+  display:flex;align-items:center;justify-content:center;line-height:1.5}
+.farrow{align-self:center;flex:0 0 auto;color:var(--accent);font-weight:800;font-size:19px;padding:2px 5px}
+.viz-bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(80px,150px) 1fr 72px;gap:10px;align-items:center;font-size:14px}
+.barlabel{text-align:right;font-weight:600;line-height:1.4;overflow:hidden}
+.bartrack{background:#e8eefc;border-radius:999px;height:22px;overflow:hidden}
+.barfill{background:linear-gradient(90deg,#60a5fa,#1e40af);height:100%;border-radius:999px}
+.barval{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vscol{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.vscol h4{margin:0 0 10px;font-size:15px}
+.vscol.vs-a h4{color:var(--accent-ink)}
+.vscol.vs-b h4{color:#7c3aed}
+.vscol ul{margin:0;padding-left:20px}
+.vscol li{margin-bottom:8px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin-top:36px;line-height:2}
+.foot a{color:var(--accent)}
+@media(max-width:640px){.sec{padding:22px 20px}.hero{padding:30px 24px}.hero h1{font-size:23px}body{font-size:16px}
+.vs{grid-template-columns:1fr}.barrow{grid-template-columns:86px 1fr 62px}.meta-grid{grid-template-columns:104px 1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">midtrain · Day 17</span>
+    <h1>Midtrain Day 17 — DataComp-LM（DCLM）：先把「数据好坏」变成可测的反事实</h1>
+    <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
+  </header>
+  <details class="toc" open>
+    <summary>目录（点击跳转）</summary>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">大纲</a><a href="#sec-4">和之前工作的关系</a><a href="#sec-5">为什么今天读它</a><a href="#sec-6">核心</a><a href="#sec-7">可迁移：嵌进八步管线的哪一步</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">思考题</a><a href="#sec-10">原文金句 (1-2句)</a></nav>
+  </details>
+  <section class="sec" id="sec-0">
+<blockquote class="pq">
+<p>📖 阅读版：https://papa-panda.github.io/post-training/midtrain/day-17-2024-datacomp-lm/</p>
+</blockquote>
+</section>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
+<dl class="meta-grid"><dt>Title</dt><dd>DataComp-LM: In search of the next generation of training sets for language models</dd><dt>Authors / Org</dt><dd>Jeffrey Li、Alex Fang、Georgios Smyrnis 等 / University of Washington、Apple、Toyota Research Institute、UT Austin、AI2 等</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2406.11794">https://arxiv.org/abs/2406.11794</a></dd><dt>Date of publication</dt><dd>2024-06（本文核对 arXiv HTML v2，正文 §3–§6 与附录 L/M/N）</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">midtrain</span><span class="tag">data-curation</span><span class="tag">cheap-proxy</span><span class="tag">model-based-filtering</span><span class="tag">decontamination</span><span class="tag">datacomp-lm</span></div></dd></dl>
+</section>
+<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
+<p>这篇的贡献一半是数据集、一半是测量学：作者把「数据好坏」定义成一个受控反事实——同一原始池（2023 年前 Common Crawl，200B 文档、240T token）、同一训练配方、同一评测（53 个任务，Core 为其中 22 个低方差任务的中心化准确率），只换数据集——并给出五个算力档位（412M/8.2B token 到 6.9B/276B token），用 416 个基线实验逐项定价。在这把尺子下，最值钱的一步是模型过滤：一个只看 unigram+bigram 的 fastText 二分类器，正例取 OpenHermes 2.5 指令数据加 ELI5 高分回答、负例取 RefinedWeb 随机样本（训练集约 400K 文档，正负各半），保留得分前 10%，在 7B-1x 档 Core 达 41.0，比用 Wikipedia 作正例的 35.7 高 5.3 点；仅过滤器细节就能让 7B/280B token 的 MMLU 在 35%–44% 之间摆动。拼出的 DCLM-baseline（3.8T token）训 7B、2.6T token 得 MMLU 64%（5-shot），比此前开放数据最优 MAP-Neo 高 6.6 点且少用 40% 算力。两个反直觉结论同样重要：与人类标注最一致的过滤器（AskLLM，ROC-AUC 约 82%）下游反而差（Core 约 28.5 对 fastText 的 31 以上，人类一致性约 73%）；给已经强过滤的语料再混 33% 的 Wikipedia/书籍/arXiv/GitHub 等「高质量源」反而掉分（Core -1.6）。<strong>对 Jun 的 paper-to-textbook 管线，这篇是便宜代理评测与选源步的测量地基：数据质量不是文档的内在属性，而是「固定配方下换掉这批数据、终点指标动多少」；选源分类器的正例定义了它在寻找的方向，而这个方向与人类直觉的「好文档」可以系统性不一致——只能用下游代理跑来定价，不能用标注一致性代替。</strong></p>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">416</div><div class="l">基线实验</div></div><div class="stat"><div class="v">7B</div><div class="l">/2.6T MMLU 64%</div></div></div>
+<div class="viz viz-flow flow"><div class="fnode">固定池+固定配方+固定评测</div><div class="farrow">→</div><div class="fnode">五档算力代理</div><div class="farrow">→</div><div class="fnode">逐项消融定价</div><div class="farrow">→</div><div class="fnode">fastText 正例决定方向</div><div class="farrow">→</div><div class="fnode">DCLM-baseline</div></div>
+<div class="viz viz-bars"><div class="barrow"><div class="barlabel">7B-1x Core 按正例：OH-2.5+ELI5</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">41</div></div><div class="barrow"><div class="barlabel">GPT-3 近似</div><div class="bartrack"><div class="barfill" style="width:91.5%"></div></div><div class="barval">37.5</div></div><div class="barrow"><div class="barlabel">Wikipedia</div><div class="bartrack"><div class="barfill" style="width:87.1%"></div></div><div class="barval">35.7</div></div><div class="barrow"><div class="barlabel">OpenWebText2</div><div class="bartrack"><div class="barfill" style="width:84.6%"></div></div><div class="barval">34.7</div></div></div>
+<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>人类标注一致性（AskLLM 约 82% AUC，Core 约 28.5）</h4><ul></ul></div><div class="vscol vs-b"><h4>下游代理定价（fastText 约 73% AUC，Core 31 以上）</h4><ul></ul></div></div>
+
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>大纲</h2>
+<ul>
+<li>定位：数据治理的测量学——把数据集本身当作被测对象，模型与配方固定</li>
+<li>第一性原理：质量是反事实差分；过滤器是 ngram 空间里的一个方向，正例决定方向、阈值决定保留率</li>
+<li>便宜代理：400M/1B 档对 7B 档的排序相关 r=0.885/0.919（10 种方法），小档可迭代、大档做确认</li>
+<li>逐项定价：文本抽取 +2.5 Core 以上、去重两法差 0.2 以内、模型过滤是最大单项、混高质量源对强过滤语料为负</li>
+<li>人类判断：标注一致性与下游收益脱钩，AskLLM 对 fastText 的倒挂</li>
+<li>去污染：MMLU 重叠移除后分数不降反升（51.8→52.7），收益不是背题</li>
+</ul>
+<p><div class="mermaid">flowchart TB
+    A[DCLM-Pool&lt;br/&gt;240T token 200B 文档] --&gt; B[固定配方五档&lt;br/&gt;412M 到 6.9B&lt;br/&gt;53 任务评测]
+    B --&gt; C[416 个基线实验&lt;br/&gt;逐项消融]
+    C --&gt; D[抽取 +2.5 Core 以上&lt;br/&gt;去重两法差 0.2 以内]
+    C --&gt; E[fastText 过滤&lt;br/&gt;正例 OH-2.5 加 ELI5&lt;br/&gt;保留前 10%]
+    E --&gt; F[DCLM-baseline 3.8T&lt;br/&gt;7B 训 2.6T MMLU 64%]
+    C --&gt; G[人类一致性倒挂&lt;br/&gt;AskLLM 82% AUC 反而差]
+    C --&gt; H[混高质量源 -1.6 Core&lt;br/&gt;去污染后不降分]
+    F --&gt; I[管线迁移&lt;br/&gt;正例即方向&lt;br/&gt;代理跑定价 不用标注代替]
+    G --&gt; I
+    H --&gt; I
+</div></p>
+</section>
+<section class="sec" id="sec-4"><h2><span class="n">4</span>和之前工作的关系</h2>
+<blockquote class="pq">
+<p>知识图谱位置：midtrain / 便宜代理评测 + 选源步 / 数据质量的反事实测量。接 Day 09 RegMix、Day 12 Data Mixing Laws、Day 15 Olmo 3 microanneal、Day 02/03 选源、Day 16 改写胜筛选。</p>
+</blockquote>
+<ul>
+<li>接了哪条线：</li>
+<li>Day 09（RegMix）与 Day 12（Data Mixing Laws）：那两篇在固定语料集合上搜混合比，代理是 1M 短跑回归与 loss 曲面外推；本篇把代理问题前移到更根本的一层——连「哪批数据进池子」都要在固定配方下比较，并实测小档排序向大档的迁移（Pearson r=0.885 与 0.919）。三篇合起来是代理评测的三个粒度：选源、定混合比、（Day 15）分叉退火测净效应。</li>
+<li>Day 15（Olmo 3 microanneal）：Day 15 的 microanneal 是同 checkpoint 分叉、测候选源的边际净效应；本篇是从零训的整数据集对照，测的是总效应。两者估计量不同：本篇回答「整套数据换掉值多少」，Day 15 回答「在已有混合里加这一源值多少」。Jun 管线的教材语料是后者（注入已有退火混合），但选源分类器的训练与阈值选择更像前者的小档迭代。</li>
+<li>Day 02/03（OpenWebMath / MegaMath 选源）与 Day 16（SwallowMath）：Day 16 证明精品之上改写胜筛选；本篇补上筛选本身的定价细节——正例选择（41.0 对 35.7）比分类器架构（bigram 线性模型胜 BGE 嵌入分类器与 AskLLM）重要得多。顺序读法：先用本篇的方法把选源方向定对，再用 Day 16 的改写把留下的内容搬形态。</li>
+<li>补了哪个短板：</li>
+<li>系列此前默认「质量」可由教师打分或人类直觉定义（FineMath 的 4–5 分、教材四性）；本篇给出反例实测：人类一致性最高的过滤器下游最差。质量标签与下游收益之间隔着一层，必须用代理跑验证，不能假设单调。</li>
+<li>「混入高质量源总不会错」此前是默认动作；本篇在强过滤语料上测出负收益，且把额外源同样过一遍 fastText 过滤后仍为负（附录 L：单用 DCLM-baseline Core 31.7，混过滤后 Wikipedia 31.0、arXiv 31.5、GitHub 30.0，1B-1x 档）。混合的边际价值取决于底座已被过滤到什么程度。</li>
+<li>替代/分叉/改进：</li>
+<li>对「LLM 打分筛选」路线（FineWeb-Edu / AskLLM 式）：本篇 1B-1x 档的对照表里 AskLLM Core 28.6、困惑度过滤 29.0、top-k 平均 logits 29.2、fastText 30.2——贵一个数量级的打分器没有赢过 bigram 线性分类器，赢的是正例构造。Day 16 的结论（教师算力优先改写而非打分）与此同向。</li>
+<li>对语义去重（SemDeDup，ai-data 已读）：本篇 1B-1x 档 SemDeDup Core 27.1，低于 RefinedWeb 复现的 27.5，更低于模型过滤；去重两法（MinHash 对近重复 Bloom）在 7B-2x 档差 0.2 Core 以内。去重是卫生步，不是增益步——与 Day 07 D4 的读法一致：D4 的增益来自去重后的多样化重选，不是去重本身。</li>
+</ul>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>为什么今天读它</h2>
+<ul>
+<li>Jun 管线的选源步正面临同构问题：arXiv 论文里哪些值得教材化，正例（种子教材/已验证语料）如何定义、阈值留多少。本篇是「正例即方向」最干净的一次实测：同一分类器、同一阈值，只换正例来源，Core 摆动 5 点以上。</li>
+<li>便宜代理的档位设计可直接抄：小档（400M、26 H100 小时）做方向筛选、中档确认、只在大档花钱验证终点；且作者报告了代理与终点的相关系数，而不是默认小档结论可迁移——管线自己的消融也应报告这个数。</li>
+<li>人类判断倒挂对教材管线是直接警告：让强模型或人按「这篇像不像好教材」打分，可能系统性选出下游无用甚至有害的子集（作者猜测是多样性被标注偏好压扁）。打分器必须用下游代理跑验收，标注一致性不算验收。</li>
+</ul>
+</section>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>核心</h2>
+<h3>1. 问题：数据论文之间不可比</h3>
+<p>此前各家数据集用不同架构、算力、超参报告结果，「数据集 A 比 B 好」无法归因。作者的解法是把数据集变成唯一的自变量：固定池、固定 OpenLM 配方、固定 53 任务评测，参与者只提交过滤或混合策略。五档算力跨约 600 倍（400M-1x 为 412M 参数/8.2B token/约 26 H100 小时，7B-2x 为 6.9B/276B token/约 7,300 H100 小时），每档 token 数取参数量的 20 倍乘 Chinchilla 倍数。</p>
+<h3>2. 第一性原理：质量是差分，过滤器是方向</h3>
+<p>记固定配方为 $R$ ，评测为 $S$ ，数据集为 $D$ ，则本篇定义的「数据质量」是 $Q(D) = S(R(D))$ ，两个数据集的优劣是差分 $Q(D_1) - Q(D_2)$ ——它依赖配方、规模与评测，不是文档的内在标量。换评测（比如从通用理解换到数学）或换规模，排序可以变；这正是作者只报 Core/Extended/MMLU 三个口径、且承认代码与数学不在 v1 评测内的原因。</p>
+<p>过滤器一侧：fastText 把文档映成 unigram+bigram 特征向量 $x$ ，分类器学一个方向 $w$ ，得分是 $w$ 与 $x$ 的内积经 sigmoid 后的正类概率，保留得分前 $q$ 分位的文档。正例集合决定 $w$ 指向哪里：正例是 Wikipedia 时， $w$ 指向「百科腔」；正例是 OH-2.5 指令回答加 ELI5 高分解释时， $w$ 指向「问答式、解释式、信息密」的文本。下游任务大多是问答与理解格式，后一方向与评测的梯度方向更对齐——这既是它赢的原因，也是它最该被质疑的地方（正例与评测格式同构，收益里有多少是格式对齐而非知识密度，作者未分离；附录只证明它不妨碍后续指令微调的增益）。</p>
+<p>阈值 $q$ 是保留率与纯度的交换：7B-1x 档前 10% Core 41.0、前 15% 为 39.8、前 20% 为 38.7，MMLU 同步从 29.2 降到 24.2。注意这个对照固定训练 token 数、只换保留率，所以测的是「同等训练量下更纯是否更好」；它不回答保留率对可训总量与多 epoch 的影响——作者在局限里点明，DCLM-baseline 全局精确去重后约 2T token、近重复全删后约 1T，严格过滤与多 epoch 的交互未解（接 Day 08 的重复定价）。</p>
+<h3>3. 逐项定价：抽取、去重、过滤、混合</h3>
+<ul>
+<li><strong>文本抽取</strong>：resiliparse 与 trafilatura 两种严格抽取比 Common Crawl 自带 WET 文本 Core 高至少 2.5 点（1B-1x：24.1/24.5 对 20.7），resiliparse 快 8 倍。多数旧开放数据集（C4、RedPajama、Dolma-V1）用 WET，这可能解释了它们在本篇对照中的落后。管线对应物：arXiv 源的 LaTeX 解析质量是同类卫生步，解析丢公式/丢条件等于在选源前先污染。</li>
+<li><strong>去重</strong>：MinHash 与近重复 Bloom 过滤在 7B-2x 档差 0.2 Core 以内，Bloom 更易扩展到 10TB 以上。去重选哪种实现是工程问题，不是增益问题。</li>
+<li><strong>模型过滤</strong>：1B-1x 对照表（Core）：RefinedWeb 复现 27.5、PageRank 前 20% 为 26.1、SemDeDup 27.1、BGE 特征分类器 27.2、AskLLM 28.6、困惑度过滤 29.0、top-k 平均 logits 29.2、fastText（OH-2.5+ELI5）30.2。过滤器细节在 7B/280B token 上让 MMLU 摆动 35%–44%——这是全篇最大的单项杠杆。</li>
+<li><strong>混合</strong>：给弱底座混 33% 高质量源有益（C4 Core +2.2、RefinedWeb +1.4），给 DCLM-baseline 混则 -1.6（该行用的是早期版分类器与池，作者脚注注明）。读法不是「高质量源有害」，而是边际价值随底座纯度递减并可变负：混入的源若未被同样严格过滤，等于把已筛掉的分布加回来；附录 L 把额外源也过 fastText 后仍为负，说明还有分布偏移/多样性层面的代价未被解释。</li>
+</ul>
+<h3>4. 人类判断倒挂与去污染</h3>
+<p>人类标注实验：16 名 AI 研究生与教授标注约 499 篇文档、每篇三标、一致率 71%。与人类多数票最一致的 AskLLM（ROC-AUC 约 82%）下游 Core 约 28.5；最好与最差的 fastText 变体对人类标注都约 73% AUC，下游却在 31 以上。作者结论：人类直觉不能可靠识别对 LM 训练最有用的文档，猜测标注偏好压扁多样性。对管线的含义：验证步的「模型互查/人查」若只验表面质量，可能与下游收益脱钩；验证标准本身要用代理跑校准。</p>
+<p>去污染：作者故意不预先清洗池子，而是发布检测工具并要求提交者报告。针对 MMLU 的重叠移除实验（标记含题目末句加任一选项的文档、删去匹配串，规则偏召回、误报多）：7B-2x 档移除后 MMLU 51.8→52.7，不降反升；DCLM-baseline 被标记样本占比 0.007%，与 Dolma-V1.7 的 0.001%、FineWeb-Edu 的 0.009% 同量级。附录 N 的 10-gram 重叠分析同样显示全集与「非脏」子集分数差极小。这是 Day 16 GSM-Plus 自污染对照的姊妹设计：一个换基准、一个删重叠重训，都是把「收益是否来自背题」做成可测反事实。</p>
+<h3>5. 终点与局限</h3>
+<p>DCLM-baseline 3.8T token 加 StarCoder 与 ProofPile2 凑成 4.1T，7B 训 2.5T token、两次 cooldown（70% 更严阈值的前 7% DCLM-baseline 加 30% 数学数据，200B 与 270B 两版做 model soup）、再 100B token 扩上下文到 8192，合计 2.6T：MMLU 63.7（表 9）/64（摘要取整），Core 57.1。注意终点模型已不是纯过滤产物——数学与代码靠外加源和 cooldown 补，作者自承 v1 评测不含代码/数学、模型在这两项不强。</p>
+<p>局限（作者自承加本文补注）：消融多为单因素、未在更大规模复测全部组合；随机种子方差未充分探索，0.2 量级的差（如去重两法）可能在噪声内；只用 GPT-NeoX 分词器，对数学/多语言不利；最大只到 7B，向更大规模的外推未验证；正例与评测格式同构的收益成分未分离——这是把本篇结论迁移到数学教材管线时最需要自己补测的一点，因为教材评测若也是问答格式，同样的格式对齐红利会混进「教材质量」的账。</p>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移：嵌进八步管线的哪一步</h2>
+<ul>
+<li>主位是选源步与便宜代理评测步，外加去污染步的检验设计。四条可直接落地的换算与做法：</li>
+<li><strong>选源分类器先定正例、再谈架构</strong>：正例应是「已验证能训出增益的教材样本」（如过验证步且 microanneal lift 为正的批次），而不是「看起来像教材的论文」；负例取 arXiv 池随机样本。分类器用 bigram 级便宜模型足够，预算留给正例构造与代理验收。</li>
+<li><strong>代理档位照抄五档逻辑</strong>：小档筛方向（正例/阈值/改写 prompt 变体）、中档确认、终点只验一次；并报告小档排序与中档排序的相关系数，相关性不成立时不许用小档结论——本篇 r=0.885/0.919 是可参照的量级，不是免检通行证。</li>
+<li><strong>打分器验收用下游不用一致性</strong>：任何质量打分（教师打分、模型互查、planted-error 检出率）都要问它与代理跑收益的相关性；AskLLM 的倒挂说明「与人一致」甚至可能是负信号。验证步的阈值同样要用代理跑定，不要用标注直觉定。</li>
+<li><strong>混合边际随底座纯度变号</strong>：教材语料注入退火混合前，先测底座已被过滤/改写到什么程度；强底座上加源要过同等严格的过滤且预期收益小、需实测，弱底座上加源才是稳赚。Day 15 的 microanneal 正是测这个边际的工具。</li>
+<li>一条红线：正例与评测同构时，代理收益会高估真实质量收益。教材管线的评测若含同源题目或同格式问答，必须配去污染对照（删重叠重训或换截止后基准，抄本篇 §4.6 与 Day 16 的 GSM-Plus 设计），否则选源方向会被评测格式牵着走。</li>
+</ul>
+</section>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<ul>
+<li>格式对齐与知识密度的分离：OH-2.5+ELI5 正例的 5.3 点优势里，多少来自问答/解释格式与评测同构？需要一个格式中性的评测（如纯续写困惑度或生成式任务）做对照。教材管线同问：教材格式（定义-定理-证明-习题）的收益里，格式红利占多少？</li>
+<li>保留率与多 epoch 的联合最优：前 10% 在固定 token 数下最优，但池子有限时更严过滤意味着更多重复（Day 08 定价约 4 epoch 近免费、16 epoch 后陡降）。教材池远小于网页池，这个交换在管线里比在本篇更紧。</li>
+<li>人类倒挂的机制：是多样性压扁，还是标注者偏好「完整干净」而训练更需要「信息密但粗糙」？作者只有猜测。若机制是多样性，选源时应在纯度之外显式加多样性项（接 Day 07 D4 的稀疏化）。</li>
+<li>代理相关性的边界：r=0.885 是 10 种方法、通用理解评测下的数；数学教材这种窄域、评测方差大的场景，小档排序相关性能否保持？管线应先用已知好坏的几批语料自测这个相关性，再决定代理档位。</li>
+</ul>
+</section>
+<section class="sec sec-qa" id="sec-9"><h2><span class="n">9</span>思考题</h2>
+<ol>
+<li>质量定义为 $Q(D) = S(R(D))$ 后，「这批教材数据质量高」这句话缺了哪三个限定词？给 Jun 的管线写一个完整的质量声明模板。</li>
+<li>fastText 的方向 $w$ 由正例决定。若正例换成「过 Lean 验证的证明文本」， $w$ 会指向什么？它在 arXiv 池上保留的前 10% 与 OH-2.5 正例保留的前 10% 重叠度高低，分别意味着什么？</li>
+<li>AskLLM 与人类最一致却下游最差。若验证步用模型互查打分、并按分数筛教材，你会设计什么实验在投入大算力前测出这种倒挂？</li>
+</ol>
+</section>
+<section class="sec" id="sec-10"><h2><span class="n">10</span>原文金句 (1-2句)</h2>
+<blockquote class="pq">
+<p>"Interestingly, a simple bigram classifier, combined with a carefully selected set of positive and negative examples, performs best among the classifiers we experimented with."</p>
+<p>"This suggests that human intuition may not reliably identify the most useful documents for language model training purposes."</p>
+</blockquote></section>
+  <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/midtrain/day-17-2024-datacomp-lm/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
+  }
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function() {
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = p + "%";
+  }, {passive: true});
+});
+</script>
+</body>
+</html>
