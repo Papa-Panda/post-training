@@ -37,6 +37,8 @@
 
 | [Day 17](day-17-2024-datacomp-lm/) | DataComp-LM: In search of the next generation of training sets for language models（Li et al., UW + Apple 等, 2024-06） | 固定池/配方/评测只换数据集，416 个实验逐项定价：bigram fastText 正例取 OH-2.5+ELI5、留前 10% Core 41.0 对 Wikipedia 正例 35.7，7B/2.6T MMLU 64%；人类一致性最高的过滤器下游反而差，强过滤语料再混高质量源 -1.6；便宜代理与选源方向的测量地基 |
 
+| [Day 18](day-18-2023-prm800k/) | Let's Verify Step by Step（Lightman et al., OpenAI, 2023-05） | 只标到第一个错误步就值 5.8 点：PRM800K 约 800K 步级标签训的 PRM 在 500 道留出 MATH 题 best-of-1860 解 78.2%，ORM 72.4%（训练数据还大一个数量级）、多数投票 69.6%，差距随搜索宽度拉宽；主动学习挑有说服力但答错的解答，标注效率约 2.6 倍；验证步的粒度定价表 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）

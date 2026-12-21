@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midtrain Day 18 — PRM800K：验证的粒度决定信用分配的难度</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f7f5f1; --card:#ffffff; --ink:#23272f; --muted:#6b7280;
+  --accent:#1e40af; --accent-ink:#1e3a8a; --accent-bg:#eff6ff;
+  --border:#e8e4dc; --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:50}
+.wrap{max-width:800px;margin:0 auto;padding:32px 20px 80px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:20px;padding:40px 36px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.1em;background:rgba(255,255,255,.18);padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 10px;font-size:29px;line-height:1.45;font-weight:700}
+.hero .sub{opacity:.88;font-size:14.5px;margin:0}
+.toc{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:12px 18px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,.05);z-index:10}
+.toc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font-size:13.5px;color:var(--accent-ink);background:var(--accent-bg);padding:4px 12px;border-radius:999px;text-decoration:none}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 34px;margin:0 0 18px;box-shadow:0 1px 6px rgba(0,0,0,.03);scroll-margin-top:80px}
+.sec h2{margin:0 0 18px;font-size:21px;display:flex;align-items:center;gap:12px;line-height:1.5}
+.sec h2 .n{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--accent-bg);
+  color:var(--accent-ink);font-size:15px;align-items:center;justify-content:center;flex:none;font-weight:700}
+.sec h3{font-size:17.5px;margin:26px 0 10px}
+.sec h4{font-size:16px;margin:20px 0 8px}
+.sec p{margin:0 0 14px}
+.sec ul,.sec ol{margin:0 0 14px;padding-left:24px}
+.sec li{margin-bottom:10px}
+.sec li::marker{color:var(--accent);font-weight:600}
+.sec-lede{background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe}
+.sec-lede p{font-size:18px}
+.sec-qa ol{list-style:none;padding:0;counter-reset:q}
+.sec-qa ol>li{counter-increment:q;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px 18px 66px;position:relative;margin-bottom:14px}
+.sec-qa ol>li::before{content:counter(q);position:absolute;left:20px;top:20px;width:30px;height:30px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;
+  justify-content:center;font-size:15px}
+.sec blockquote{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 12px 12px 0;
+  padding:14px 22px;margin:0 0 16px;color:var(--accent-ink);font-size:17px}
+.sec blockquote p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px;line-height:1.6}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fafafa}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f6;padding:2px 6px;border-radius:6px;font-size:.88em}
+pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit}
+.katex{font-size:1.05em}
+.katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
+  background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
+.tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
+  border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
+.meta-grid{display:grid;grid-template-columns:132px 1fr;gap:10px 14px;font-size:15px;margin:2px 0 8px;align-items:start}
+.meta-grid dt{color:var(--muted);font-weight:600}
+.meta-grid dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.viz{margin:8px 0 22px}
+.stat-strip{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 150px;min-width:128px;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);
+  border:1px solid #bfdbfe;border-radius:12px;padding:14px 14px;text-align:center}
+.stat .v{font-size:25px;font-weight:800;color:var(--accent-ink);line-height:1.35}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.fnode{flex:1 1 0;min-width:104px;background:var(--accent-bg);border:1.5px solid #bfdbfe;border-radius:12px;
+  padding:10px 10px;font-size:13.5px;font-weight:600;color:var(--accent-ink);text-align:center;
+  display:flex;align-items:center;justify-content:center;line-height:1.5}
+.farrow{align-self:center;flex:0 0 auto;color:var(--accent);font-weight:800;font-size:19px;padding:2px 5px}
+.viz-bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(80px,150px) 1fr 72px;gap:10px;align-items:center;font-size:14px}
+.barlabel{text-align:right;font-weight:600;line-height:1.4;overflow:hidden}
+.bartrack{background:#e8eefc;border-radius:999px;height:22px;overflow:hidden}
+.barfill{background:linear-gradient(90deg,#60a5fa,#1e40af);height:100%;border-radius:999px}
+.barval{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vscol{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.vscol h4{margin:0 0 10px;font-size:15px}
+.vscol.vs-a h4{color:var(--accent-ink)}
+.vscol.vs-b h4{color:#7c3aed}
+.vscol ul{margin:0;padding-left:20px}
+.vscol li{margin-bottom:8px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin-top:36px;line-height:2}
+.foot a{color:var(--accent)}
+@media(max-width:640px){.sec{padding:22px 20px}.hero{padding:30px 24px}.hero h1{font-size:23px}body{font-size:16px}
+.vs{grid-template-columns:1fr}.barrow{grid-template-columns:86px 1fr 62px}.meta-grid{grid-template-columns:104px 1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">midtrain · Day 18</span>
+    <h1>Midtrain Day 18 — PRM800K：验证的粒度决定信用分配的难度</h1>
+    <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
+  </header>
+  <details class="toc" open>
+    <summary>目录（点击跳转）</summary>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">大纲</a><a href="#sec-4">和之前工作的关系</a><a href="#sec-5">为什么今天读它</a><a href="#sec-6">核心</a><a href="#sec-7">可迁移：嵌进八步管线的哪一步</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">思考题</a><a href="#sec-10">原文金句 (1-2句)</a></nav>
+  </details>
+  <section class="sec" id="sec-0">
+<blockquote class="pq">
+<p>📖 阅读版：https://papa-panda.github.io/post-training/midtrain/day-18-2023-prm800k/</p>
+</blockquote>
+</section>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
+<dl class="meta-grid"><dt>Title</dt><dd>Let's Verify Step by Step</dd><dt>Authors / Org</dt><dd>Hunter Lightman、Vineet Kosaraju、Yura Burda 等 / OpenAI</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2305.20050">https://arxiv.org/abs/2305.20050</a></dd><dt>Date of publication</dt><dd>2023-05-31（本文核对 arXiv HTML v1，正文 §1–§8 与附录 A–I）</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">midtrain</span><span class="tag">verification</span><span class="tag">process-supervision</span><span class="tag">prm800k</span><span class="tag">active-learning</span><span class="tag">reward-model</span></div></dd></dl>
+</section>
+<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2><div class="viz viz-stats stat-strip"><div class="stat"><div class="v">1.5B</div><div class="l">token 的 MathMix 续训</div></div><div class="stat"><div class="v">800K</div><div class="l">约</div></div><div class="stat"><div class="v">75K</div><div class="l">解答</div></div></div>
+<p>这篇把「验证」拆成两个粒度并实测定价：结果监督（ORM，只看最终答案对错）对过程监督（PRM，人工标注每一步对错）。大规模档（base GPT-4 + 约 1.5B token 的 MathMix 续训，生成器固定不动、只训验证器、用 best-of-N 搜索评测）下，PRM 用 PRM800K 的约 800K 个步级标签（75K 条解答、12K 道题）训出，在留出的 500 道 MATH 测试题上 best-of-1860 解出 78.2%，ORM 为 72.4%、多数投票为 69.6%——而且 ORM 的训练集是每题 100 条均匀采样的解答、比 PRM800K 大一个数量级，差距随 $N$ 增大而拉宽。主动学习是第二笔账：优先标注「有说服力但答案错」的解答（当前 PRM 打高分、最终答案却错，必含至少一处 PRM 漏检的错误），小规模合成监督消融测出约 2.6 倍的标注数据效率。OOD 档（AP 微积分/化学/物理 + AMC10/12，best-of-100）PRM 聚合 72.9%，ORM 63.8%、多数投票 61.3%。<strong>对 Jun 的 paper-to-textbook 管线，这篇是验证步的粒度定价表：只验最终结果时，错误定位的信用分配难题被整个推给验证器自己去学，且「错过程对答案」会以假阳性污染标签；验到步级（哪怕只验到第一个错误步）把定位问题变成监督信号本身。管线里的 SymPy/数值代入/Lean 是可形式化片段的确定性过程监督，PRM 是不可形式化片段的学习型过程监督，planted-error detection 正是「第一个错误步定位」能力的直接评测——三者是同一件事的不同实现档位。</strong></p>
+<!-- viz:stats: PRM800K 约 800K 步级标签 / 75K 解答 / 12K 题 | best-of-1860 PRM 78.2% 对 ORM 72.4% 对多数投票 69.6% | 主动学习约 2.6 倍标注效率 | OOD 聚合 72.9% 对 63.8% -->
+<div class="viz viz-flow flow"><div class="fnode">固定生成器采样解答</div><div class="farrow">→</div><div class="fnode">人工标步级标签（只到第一个错误步）</div><div class="farrow">→</div><div class="fnode">主动学习挑有说服力但答错的解答</div><div class="farrow">→</div><div class="fnode">PRM 步分连乘排序</div><div class="farrow">→</div><div class="fnode">best-of-N 搜索</div></div>
+<div class="viz viz-bars"><div class="barrow"><div class="barlabel">MATH 500 题 best-of-1860：PRM</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">78.2</div></div><div class="barrow"><div class="barlabel">ORM</div><div class="bartrack"><div class="barfill" style="width:92.6%"></div></div><div class="barval">72.4</div></div><div class="barrow"><div class="barlabel">多数投票</div><div class="bartrack"><div class="barfill" style="width:89.0%"></div></div><div class="barval">69.6</div></div></div>
+<div class="viz viz-vs vs"><div class="vscol vs-a"><h4>结果监督（一个比特：答案对错，定位靠验证器自学）</h4><ul></ul></div><div class="vscol vs-b"><h4>过程监督（标出第一个错误步的位置，定位即监督）</h4><ul></ul></div></div>
+
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>大纲</h2>
+<ul>
+<li>定位：验证粒度之争——结果监督对过程监督，生成器固定、只比验证器</li>
+<li>第一性原理：结果标签与任意错误子集相容（信用分配歧义），步级标签标出第一个错误步的 hitting time</li>
+<li>大规模档：PRM 78.2% 对 ORM 72.4%（best-of-1860，500 道留出 MATH 题），差距随搜索宽度拉宽</li>
+<li>小规模合成监督消融：同一批数据只换监督形式，过程监督在所有数据量下胜两种结果监督</li>
+<li>主动学习：有说服力但答错 = 已知含漏检错误的难负例，标注效率约 2.6 倍</li>
+<li>OOD 与局限：AP/AMC 聚合 72.9% 对 63.8%；训练集含 4,500 道 MATH 测试题、只在剩余 500 道上评测</li>
+</ul>
+<p><div class="mermaid">flowchart TB
+    A[固定生成器&lt;br/&gt;base GPT-4 加 MathMix&lt;br/&gt;换行分步格式] --&gt; B[采样多条解答]
+    B --&gt; C[ORM 结果监督&lt;br/&gt;只标最终答案&lt;br/&gt;每题 100 条均匀采样]
+    B --&gt; D[PRM 过程监督&lt;br/&gt;人工标每步正/中/负&lt;br/&gt;只标到第一个错误步]
+    D --&gt; E[主动学习&lt;br/&gt;优先标有说服力但答错&lt;br/&gt;约 2.6 倍标注效率]
+    E --&gt; F[PRM800K&lt;br/&gt;约 800K 步标签&lt;br/&gt;75K 解答 12K 题]
+    C --&gt; G[best-of-1860 搜索&lt;br/&gt;500 道留出 MATH 题]
+    F --&gt; G
+    G --&gt; H[PRM 78.2%&lt;br/&gt;ORM 72.4%&lt;br/&gt;多数投票 69.6%]
+    H --&gt; I[管线迁移&lt;br/&gt;确定性检查是形式化过程监督&lt;br/&gt;PRM 补不可形式化片段&lt;br/&gt;验证预算花在分歧样本上]
+</div></p>
+</section>
+<section class="sec" id="sec-4"><h2><span class="n">4</span>和之前工作的关系</h2>
+<blockquote class="pq">
+<p>知识图谱位置：midtrain / 验证步 / 监督粒度与信用分配。接 Day 11 Math-Shepherd、Day 05 OpenMathInstruct-2、Day 17 DataComp-LM、Day 13 Textbooks Are All You Need。</p>
+</blockquote>
+<ul>
+<li>接了哪条线：</li>
+<li>Day 11（Math-Shepherd）：那篇是本篇的自动标注续作——用 completer 蒙特卡洛续写到达金答案的频率自动打步级标签，绕开人工成本，且其实测在 MATH 上胜过人工 PRM800K。顺序读法：本篇先证明「步级粒度值多少钱」（78.2 对 72.4，且 ORM 数据还大一个数量级），Day 11 再回答「步级标签能不能不靠人标」。两篇合起来才是验证步的完整账：粒度收益 × 标注成本。</li>
+<li>Day 05（OpenMathInstruct-2）：那篇的验收是纯结果监督（最终答案一致性），且测出 SFT 能扛约 20% 错解、多样性才是命脉。本篇补上结果验收的盲区定价：错过程对答案的假阳性会污染 ORM 标签，小规模消融里用 PRM 给结果标签（能识别假阳性）明显胜过用最终答案核对给结果标签。读法不是推翻 Day 05——SFT 容错与验证器训练对标签纯度的敏感度是两回事——而是标明：同一批数据喂给生成器训练和喂给验证器训练，验收粒度要求不同。</li>
+<li>Day 17（DataComp-LM）：那篇测出与人类标注最一致的过滤器下游反而差；本篇的人工步级标签却是金标准且下游大胜。区别在标注对象：Day 17 标的是「这篇文档像不像好文档」（主观质量判断），本篇标的是「这一步推导对不对」（可核查的事实判断，且标注员拿到金答案、过质量控制筛选，入选门槛是与金标签一致率至少 75%）。人类判断能不能当监督，取决于标的是品味还是事实。</li>
+<li>补了哪个短板：</li>
+<li>系列此前谈验证多是「过没过」（答案一致性、GSM-Plus 自污染对照、去污染删重叠），没有一篇把验证粒度本身当自变量定价。本篇的合成监督消融是教科书式的受控对照：同一批解答、同一训练，只换监督形式（过程 / PRM 给的结果 / 最终答案核对），过程监督在所有数据量下都胜。</li>
+<li>「验证预算花在哪」此前没有定价：主动学习约 2.6 倍效率说明，随机抽查与定向抽查（挑验证器自信但结果失败的样本）差一个数量级以内的倍数，不是边际优化。</li>
+<li>替代/分叉/改进：</li>
+<li>对 Uesato et al.（2022）在小学数学上「过程与结果监督打平」的结论：本篇的解释是规模——小数据量下过程监督与大数据量结果监督打平与对方一致，过程监督放大后才拉开差距，且 MATH 比 GSM8K 难、单步错误更致命。粒度收益依赖题目难度与标注规模，不是无条件成立。</li>
+<li>对多数投票（自洽性）：69.6% 对 PRM 的 78.2%，且 PRM 分数加权投票没有带来可察觉的额外增益。无验证器的纯采样聚合有天花板，验证器质量才是搜索宽度的乘数。</li>
+</ul>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>为什么今天读它</h2>
+<ul>
+<li>Jun 管线的验证步有四档（SymPy、数值代入、模型互查、Lean）加 planted-error detection，此前缺一个统一框架说明它们在验什么。本篇给出：都在验过程而非结果，区别只在实现（确定性规则 / 学习模型 / 人工）和覆盖范围（可形式化片段 / 全部步骤）。planted-error detection 测的正是 PRM 的核心能力——定位第一个错误步。</li>
+<li>教材化改写产出的是长推导链，只验最终结论等于 ORM 档：中间步错、结论碰巧对的教材会以假阳性进入语料，且整篇丢弃浪费了错误步之前的正确前缀。步级验证支持「定位第一个错误步 → 只修该步之后」的修复回路，而不是整篇通过/整篇丢弃的二值验收。</li>
+<li>主动学习的选样原则可直接搬：验证预算（强模型互查、人工抽查）优先花在「检查器自信但结果对不上」和「不同检查器互相分歧」的样本上，这类样本已知含漏检错误，信息量最高；随机抽查是把预算花在检查器本来就对的样本上。</li>
+</ul>
+</section>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>核心</h2><div class="viz viz-bars"><div class="barrow"><div class="barlabel">ORM</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">63.8%</div></div><div class="barrow"><div class="barlabel">多数投票</div><div class="bartrack"><div class="barfill" style="width:96.1%"></div></div><div class="barval">61.3%</div></div></div>
+<h3>1. 问题与实验设计：只比验证器，不比生成器</h3>
+<p>生成器全程固定、不做 RL，监督只给奖励模型；评测是 best-of-N 搜索——每题采样多条解答，验证器挑分数最高的一条，按最终答案自动判分。这一设计把「验证质量」隔离成唯一自变量：生成器能采到的正确解答上限对所有方法相同，差别只在挑不挑得出来。大规模档生成器与验证器都从 base GPT-4（只做过 next-token 预训练、无 RLHF）微调，先在约 1.5B token 的 MathMix（数学题解、数学讨论、合成数据、约 500M token 的 critique 打分数据）上续训约 3B token（2 epoch）；生成器再用少量正确解答微调 1 epoch，只教换行分步的格式、不教新技能。小规模档基座预训练算力约少 200 倍，MathMix 用约 1B token 的变体训 6 epoch（约 6.6B token）。</p>
+<p>一个必须先说清的口径：PRM800K 训练集包含 4,500 道 MATH 测试集题目（为避免在 7,500 道训练题上过拟合而扩入），评测只在剩余 500 道随机留出的测试题上做，难度与科目分布与完整测试集一致。所以 78.2% 不是标准 MATH 测试集分数，而是这 500 道留出题上的 best-of-1860 搜索成功率。</p>
+<h3>2. 第一性原理：结果标签的信用分配歧义</h3>
+<p>记一条解答为步骤序列 $s_1, \dots, s_T$ ，第 $t$ 步的真实对错为潜变量 $c_t \in \{0, 1\}$ 。结果监督只给一个标签 $y \in \{0, 1\}$ ，表示最终答案是否正确。这个标签与潜变量的关系是多对一的： $y = 0$ 与任意非空的错误步子集相容，验证器要从海量样本里自己反推出「错通常出在哪一步」——这就是信用分配难题，且题目越难、错误步越多，单个负标签的信息量越低（作者原话的意思是：难题上多数解答都含错，结果负标签的边际价值很小）。 $y = 1$ 也不干净：错过程可以到达对答案（两处错误抵消、猜中、套公式碰巧成立），这类假阳性把错误推理标成正例。</p>
+<p>过程监督给的是另一组量：逐步标签只标到第一个错误步为止，即标出 hitting time $\tau = \min\{t : c_t = 0\}$ （全对时 $\tau = T + 1$ ）。它同时确认了前缀 $s_1, \dots, s_{\tau-1}$ 全对、并精确定位错误发生在哪一步。作者刻意只标到第一个错误步，理由有二：一是让对比公平（正确解答上两种监督信息相同，错误解答上过程监督只多给「错误位置」这一项）；二是标注成本等价——没有易核查的最终答案时，判定一条解答对不对本身就等价于找第一个错误步。换句话说，本篇测的增量被刻意压到最小：仅仅「知道错在哪一步」这一项信息，值 5.8 个点（78.2 对 72.4），且是在 ORM 训练数据大一个数量级的情况下。</p>
+<p>打分方式：PRM 对每步输出正/中/负三类概率，解答分数取各步「正」概率的连乘，即 $S = \prod_t p_t$ ，等价于对数分数 $\log S = \sum_t \log p_t$ 逐步累加惩罚。附录 F 的四种打分策略对照（连乘对取最小、中性算正对算负）结果在 77.4%–78.2% 之间，连乘加中性算正最好但差距都小；连乘的已知代价是对步数多的解答有轻微偏见（每步概率小于 1，步越多乘积越小）。标注定义也值得注意：附录 D 中「正」要求既正确合理、又向解答推进，「中」是正确合理但不推进（或含糊、误导性弱），其余为「负」——所以标签里混了正确性与有用性两个维度，不纯粹是逻辑对错。标注员拿到金答案但不给参考解答（避免把他们锚定到某条解法路径上），这带来事后之明的偏差风险，作者未测。</p>
+<h3>3. 大规模档结果：差距随搜索宽度拉宽</h3>
+<p>best-of-1860：PRM 78.2%、ORM 72.4%、多数投票 69.6%。关键不只是终点差，而是曲线形状： $N$ 越大 PRM 领先越多。第一性原理读法：best-of-N 的选择算子 $\arg\max$ 挑的是验证器打分分布的尾部， $N$ 增大意味着挑到验证器误差极端值的机会增大——验证器若不能识别步级错误，采样越多、被「有说服力的错解」骗的概率越高。附录 G 的难度分解印证了这一点：最容易的五分位上 ORM 随样本数增加性能略降（能采到骗过 ORM 的对抗样本），PRM 在同一批样本上保持稳健；最难的五分位上增加样本收益最大（正确解答本身稀有，需要大 $N$ 才采得到，附录 I 展示了生成器通过率低至 0.1% 的题被 PRM 正确挑出的例子）。</p>
+<p>注意大规模档不是严格的同数据对照：ORM 用每题 100 条均匀采样解答训练（无主动学习偏倚、总量大一个数量级），PRM 用主动学习偏倚向错解的 PRM800K。作者自承两者不可直接比，各自是「该监督形式下能做到的最好」。严格的同数据对照在小规模档（下一节）。</p>
+<h3>4. 小规模合成监督消融：同数据、只换监督形式</h3>
+<p>为绕开人工标注成本，作者用大规模 PRM 当标注 oracle 给小模型打标签（步级负概率大于 20% 判为错误步——阈值偏低是因为大 PRM 校准上偏向打正分），在同一批解答（每题 1–200 条）上构造三种监督：过程监督、大 PRM 给的结果监督（全步正确才算对）、最终答案核对的结果监督。结果（图 4，正文未给具体数值）：过程监督在所有数据量下显著胜两种结果监督；大 PRM 的结果监督又明显胜最终答案核对，作者归因于前者能识别「错过程对答案」的假阳性。作者同时留了个口子：最终答案核对的假阳性弱点在 MATH 上可能被放大，大 PRM 结果监督更像「假阳性少的领域」的结果监督基线，读者可自行判断哪个对照更相关。对管线的含义：哪怕不做全步级标注，仅把验收从「答案对」升级到「答案对且过程无已知错误」，标签纯度就有可测收益。</p>
+<h3>5. 主动学习：把标注预算花在已知漏检处</h3>
+<p>选样原则一句话：优先标「有说服力但答错」的解答——当前 PRM 打分高、最终答案却错。这类解答已知至少含一处 PRM 漏检的错误步，标注必然纠正验证器的一个盲区；反之，标明显错解只是在确认验证器已经知道的事。PRM800K 第二阶段分 10 代收集，每代用当前最佳 PRM 给采样解答排序、挑最高分的错解给标注员、再用新数据重训。结果数据分布被强烈扭曲：第二阶段只有 13.2% 的解答最终答对，但 74.1% 的步骤是正确的——错解的前缀大多是对的，这正是步级标签在错解上仍然信息丰富的原因。小规模消融把这个策略量化：选择器先用每题 1 条样本训出，再从每题 1,000 条采样中选 80% 最有说服力的错解加 20% 其余最有说服力的解答，按拟合斜率估算数据效率约为均匀标注的 2.6 倍；每题选到 200 条（占选择池 1,000 条的比例过高、多样性不足）时收益低于趋势线。一个未解的张力：大规模收集实际用了逐代重训选择器，但小规模消融里迭代重训出现无法诊断的不稳定性、没有带来收益——作者自承对迭代重训有益只有预期、没有证据。</p>
+<p>数据账本：共收集 1,085,590 个步级标签、101,599 条解答；去掉质量控制题与未完成标注后，训练集约 800,000 个标签、75,000 条解答、12,000 道题。第一阶段（每步标多个候选续写）占约 5%（约 40,000 标签），因候选重复、标注员耗在长而无聊的解答上而被第二阶段取代。质量控制：标注员上岗前标 30 道质控题、与金标签一致率至少 75% 才录用，收集过程中每代再混入 10–20 道质控题持续筛人。</p>
+<h3>6. OOD、污染与局限</h3>
+<p>OOD 档用预训练数据截止后发布的 AP 微积分/化学/物理与 AMC10/12 试题，best-of-100：聚合 PRM 72.9%、ORM 63.8%、多数投票 61.3%（表 1 合计 234 题；正文 §5 写 224 题，与表格分项之和 45+60+45+84=234 不一致，本文以表格为准并标注此出入）。这组题保证未被预训练见过，结论方向与 MATH 档一致，说明 PRM 收益不全是背题。污染方面作者自承：MathMix 用去 LaTeX 后 n-gram 匹配对 MATH 测试集去污染，但改写版题目防不住，无法强保证；相对比较受污染影响应较小，且 OOD 结果同向。</p>
+<p>局限（作者自承加本文补注）：只在数学一个领域验证，向其他领域推广未知；生成器不做 RL，PRM 当 RL 奖励被优化时的过优化（验证器被生成器反向利用）完全未测——这是把 PRM 用作训练信号而非仅搜索排序时最大的未知；步的粒度是换行切分的格式产物，步内多步推理的错误定位不到；标签混了正确性与推进性，且标注员看得到金答案；best-of-1860 的推理成本极高，78.2% 是搜索预算堆出来的数，单样本能力不在本篇测量范围内；PRM 在固定生成器的分布上训练，生成器升级后错误分布漂移、验证器要不要重训未测。</p>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移：嵌进八步管线的哪一步</h2>
+<ul>
+<li>主位是验证步，外加改写步的修复回路与选源步的抽查预算分配。四条可直接落地的换算与做法：</li>
+<li><strong>验证分档对齐监督粒度</strong>：可形式化片段（代数变形、数值计算、Lean 可证命题）用确定性过程监督（SymPy/数值代入/Lean），不可形式化片段（论证结构、条件使用、直觉跳步）用学习型 PRM 或模型互查做步级打分；只验最终结论的验收降级为最后一道闸，不作唯一标准。验收记录保留第一个错误步位置，而不是只留通过/不通过。</li>
+<li><strong>planted-error detection 当 PRM 的验收指标</strong>：在已验证教材中植入已知错误步，测检查器定位第一个错误步的准确率与漏检率——这直接对应本篇 $\tau$ 的定位能力。检查器上线前先过这一关，再谈用它筛语料；漏检率高的错误类型（附录 I 里 PRM 被骗的多是计数差因子、移项漏改另一边、周期数错这类「表面合理」的步）就是验证步要补的确定性检查清单。</li>
+<li><strong>验证预算按主动学习分配</strong>：强模型互查与人工抽查优先给三类样本——检查器高分但结论对不上（有说服力但答错）、不同检查器分歧、改写后步数异常长。随机抽查只保留小比例作无偏估计。预期收益量级参照本篇约 2.6 倍标注效率，但那是合成监督消融的数，管线里要自己测。</li>
+<li><strong>保留「中性」档、推迟裁决</strong>：正确但不推进、含糊但未错的步单独标中性，筛选时再决定算正算负（本篇两种处理差 0.8 个点以内）。教材语料里对应的是「正确但冗余/跳步」的段落——先标记、后按混合比与长度预算决定去留，不要在验证时一刀切丢弃。</li>
+<li>一条红线：PRM 分数不能单独当教材语料的筛选标准。Day 17 的教训（与人类一致的打分器下游反而差）与本篇的过优化未测叠加意味着：学习型检查器的分数必须先用 planted-error 漏检率校准、再用下游代理跑（Day 15 microanneal）验收，才能进筛选回路；否则筛出的只是「检查器喜欢的教材」。</li>
+</ul>
+</section>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<ul>
+<li>步粒度与教材段落粒度怎么对齐：本篇的步是换行切分的一行推导，教材里一个论证段落常含多个逻辑步。粒度太粗则定位失效、太细则标注与打分成本爆炸；管线需要先定「一步」的切分规则，并测切分粒度对 planted-error 定位率的影响。</li>
+<li>确定性检查与学习型检查的覆盖边界：arXiv 数学教材里多大比例的步可被 SymPy/数值代入/Lean 覆盖？覆盖率决定 PRM 档的实际负担，也决定验证步的成本结构——这个数值得在小样本上先测。</li>
+<li>PRM 当训练信号的过优化：本篇只测搜索排序。若用 PRM 分数筛改写语料或做 RL，生成/改写模型会向 PRM 盲区漂移；需要定期用 planted-error 与人工抽查监测漏检率漂移，漂移超阈值就重训检查器——重训触发条件怎么定，本篇没有答案。</li>
+<li>主动学习 2.6 倍的迁移性：该数来自大 PRM 当 oracle 的合成消融，且迭代重训在小规模不稳定。管线里用模型互查当标注者时，这个倍数还剩多少，需要自己的对照实验。</li>
+</ul>
+</section>
+<section class="sec sec-qa" id="sec-9"><h2><span class="n">9</span>思考题</h2>
+<ol>
+<li>结果标签 $y = 0$ 与任意非空错误步子集相容。若一条教材推导有 $T = 20$ 步、只验最终结论，验证器要区分的错误定位假设有多少种？只多给 $\tau$ （第一个错误步位置）这一项信息，假设空间缩小到什么程度？这与本篇「只标到第一个错误步」的设计如何对应？</li>
+<li>连乘打分 $S = \prod_t p_t$ 对长解答有偏见，取最小步分则只看最弱一步。教材筛选时你会选哪种聚合？若教材段落步数差异很大（有的 5 步、有的 50 步），两种聚合分别会系统性误杀哪类好教材？</li>
+<li>主动学习挑「检查器自信但答错」的样本。若管线的检查器是 SymPy 加模型互查的组合，你会如何定义「有说服力但答错」的对应物来排抽查队列？随机抽查保留多少比例才够做无偏的漏检率估计？</li>
+</ol>
+</section>
+<section class="sec" id="sec-10"><h2><span class="n">10</span>原文金句 (1-2句)</h2>
+<blockquote class="pq">
+<p>"Process supervision makes credit assignment easier, and we believe that this explains its strong performance."</p>
+<p>"Our results show that process supervision in fact incurs a negative alignment tax."</p>
+</blockquote></section>
+  <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/midtrain/day-18-2023-prm800k/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
+  }
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function() {
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = p + "%";
+  }, {passive: true});
+});
+</script>
+</body>
+</html>
