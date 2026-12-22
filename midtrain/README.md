@@ -39,6 +39,8 @@
 
 | [Day 18](day-18-2023-prm800k/) | Let's Verify Step by Step（Lightman et al., OpenAI, 2023-05） | 只标到第一个错误步就值 5.8 点：PRM800K 约 800K 步级标签训的 PRM 在 500 道留出 MATH 题 best-of-1860 解 78.2%，ORM 72.4%（训练数据还大一个数量级）、多数投票 69.6%，差距随搜索宽度拉宽；主动学习挑有说服力但答错的解答，标注效率约 2.6 倍；验证步的粒度定价表 |
 
+| [Day 19](day-19-2023-doremi/) | DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining（Xie et al., Google DeepMind + Stanford, 2023-05） | 280M 代理 Group DRO 的对偶变量即域权重，excess loss 测可学性 headroom；8B 主模型 Pile 下游 +6.5 点、75k 步追平基线 200k 步、22 域 ppl 全降，GLaM 迭代两轮追平下游 oracle；混合比与便宜代理的源头参考实现，目标是鲁棒不是单点能力 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）
