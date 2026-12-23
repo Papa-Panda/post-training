@@ -41,6 +41,8 @@
 
 | [Day 19](day-19-2023-doremi/) | DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining（Xie et al., Google DeepMind + Stanford, 2023-05） | 280M 代理 Group DRO 的对偶变量即域权重，excess loss 测可学性 headroom；8B 主模型 Pile 下游 +6.5 点、75k 步追平基线 200k 步、22 域 ppl 全降，GLaM 迭代两轮追平下游 oracle；混合比与便宜代理的源头参考实现，目标是鲁棒不是单点能力 |
 
+| [Day 20](day-20-2024-omegaprm/) | Improve Mathematical Reasoning in Language Models by Automated Process Supervision（Luo et al., Google DeepMind + Google, 2024-06） | 二分定位第一个错误步加 MCTS 复用 rollout，过程标注同算力 75 倍（蛮力 200K 对 15M，下采样 1.5M 训 PRM）；MATH500 多数投票 67.2% 到 PRM 加权 69.4%（标题 51% 到 69.4% 里投票占大头），软标签步级准确率 70.1% 胜硬标签 63.3%；验证步模型互查档的成本定价表 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）
