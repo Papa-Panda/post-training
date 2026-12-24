@@ -43,6 +43,8 @@
 
 | [Day 20](day-20-2024-omegaprm/) | Improve Mathematical Reasoning in Language Models by Automated Process Supervision（Luo et al., Google DeepMind + Google, 2024-06） | 二分定位第一个错误步加 MCTS 复用 rollout，过程标注同算力 75 倍（蛮力 200K 对 15M，下采样 1.5M 训 PRM）；MATH500 多数投票 67.2% 到 PRM 加权 69.4%（标题 51% 到 69.4% 里投票占大头），软标签步级准确率 70.1% 胜硬标签 63.3%；验证步模型互查档的成本定价表 |
 
+| [Day 21](day-21-2025-beyondweb/) | BeyondWeb: Lessons from Scaling Synthetic Data for Trillion-scale Pretraining（Maini et al., DatologyAI, 2025-08） | 合成收益拆三笔账：简单摘要 46.7% 几乎追平 Cosmopedia 教材 47.1%（密度是大头）、风格对齐只值 0.9 点且 20% 后饱和、多样性决定长程斜率；改写高质量源胜低质量源（49.2% 对 48.6%），改写者四家族差不到 1 点、3B 到 8B 只涨 0.4 点；8B/180B 63.7% 胜 Nemotron-Synth 2.6 点；改写步的预算分配定价表 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）

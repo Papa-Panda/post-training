@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midtrain Day 21 — BeyondWeb：合成数据的收益拆成密度、风格、多样性三笔账，改写者 3B 就够</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f7f5f1; --card:#ffffff; --ink:#23272f; --muted:#6b7280;
+  --accent:#1e40af; --accent-ink:#1e3a8a; --accent-bg:#eff6ff;
+  --border:#e8e4dc; --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:50}
+.wrap{max-width:800px;margin:0 auto;padding:32px 20px 80px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:20px;padding:40px 36px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.1em;background:rgba(255,255,255,.18);padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 10px;font-size:29px;line-height:1.45;font-weight:700}
+.hero .sub{opacity:.88;font-size:14.5px;margin:0}
+.toc{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:12px 18px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,.05);z-index:10}
+.toc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font-size:13.5px;color:var(--accent-ink);background:var(--accent-bg);padding:4px 12px;border-radius:999px;text-decoration:none}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 34px;margin:0 0 18px;box-shadow:0 1px 6px rgba(0,0,0,.03);scroll-margin-top:80px}
+.sec h2{margin:0 0 18px;font-size:21px;display:flex;align-items:center;gap:12px;line-height:1.5}
+.sec h2 .n{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--accent-bg);
+  color:var(--accent-ink);font-size:15px;align-items:center;justify-content:center;flex:none;font-weight:700}
+.sec h3{font-size:17.5px;margin:26px 0 10px}
+.sec h4{font-size:16px;margin:20px 0 8px}
+.sec p{margin:0 0 14px}
+.sec ul,.sec ol{margin:0 0 14px;padding-left:24px}
+.sec li{margin-bottom:10px}
+.sec li::marker{color:var(--accent);font-weight:600}
+.sec-lede{background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe}
+.sec-lede p{font-size:18px}
+.sec-qa ol{list-style:none;padding:0;counter-reset:q}
+.sec-qa ol>li{counter-increment:q;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px 18px 66px;position:relative;margin-bottom:14px}
+.sec-qa ol>li::before{content:counter(q);position:absolute;left:20px;top:20px;width:30px;height:30px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;
+  justify-content:center;font-size:15px}
+.sec blockquote{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 12px 12px 0;
+  padding:14px 22px;margin:0 0 16px;color:var(--accent-ink);font-size:17px}
+.sec blockquote p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px;line-height:1.6}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fafafa}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f6;padding:2px 6px;border-radius:6px;font-size:.88em}
+pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit}
+.katex{font-size:1.05em}
+.katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
+  background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
+.tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
+  border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
+.meta-grid{display:grid;grid-template-columns:132px 1fr;gap:10px 14px;font-size:15px;margin:2px 0 8px;align-items:start}
+.meta-grid dt{color:var(--muted);font-weight:600}
+.meta-grid dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.viz{margin:8px 0 22px}
+.stat-strip{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 150px;min-width:128px;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);
+  border:1px solid #bfdbfe;border-radius:12px;padding:14px 14px;text-align:center}
+.stat .v{font-size:25px;font-weight:800;color:var(--accent-ink);line-height:1.35}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.fnode{flex:1 1 0;min-width:104px;background:var(--accent-bg);border:1.5px solid #bfdbfe;border-radius:12px;
+  padding:10px 10px;font-size:13.5px;font-weight:600;color:var(--accent-ink);text-align:center;
+  display:flex;align-items:center;justify-content:center;line-height:1.5}
+.farrow{align-self:center;flex:0 0 auto;color:var(--accent);font-weight:800;font-size:19px;padding:2px 5px}
+.viz-bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(80px,150px) 1fr 72px;gap:10px;align-items:center;font-size:14px}
+.barlabel{text-align:right;font-weight:600;line-height:1.4;overflow:hidden}
+.bartrack{background:#e8eefc;border-radius:999px;height:22px;overflow:hidden}
+.barfill{background:linear-gradient(90deg,#60a5fa,#1e40af);height:100%;border-radius:999px}
+.barval{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vscol{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.vscol h4{margin:0 0 10px;font-size:15px}
+.vscol.vs-a h4{color:var(--accent-ink)}
+.vscol.vs-b h4{color:#7c3aed}
+.vscol ul{margin:0;padding-left:20px}
+.vscol li{margin-bottom:8px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin-top:36px;line-height:2}
+.foot a{color:var(--accent)}
+@media(max-width:640px){.sec{padding:22px 20px}.hero{padding:30px 24px}.hero h1{font-size:23px}body{font-size:16px}
+.vs{grid-template-columns:1fr}.barrow{grid-template-columns:86px 1fr 62px}.meta-grid{grid-template-columns:104px 1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">midtrain · Day 21</span>
+    <h1>Midtrain Day 21 — BeyondWeb：合成数据的收益拆成密度、风格、多样性三笔账，改写者 3B 就够</h1>
+    <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
+  </header>
+  <details class="toc" open>
+    <summary>目录（点击跳转）</summary>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">大纲</a><a href="#sec-4">和之前工作的关系</a><a href="#sec-5">为什么今天读它</a><a href="#sec-6">核心</a><a href="#sec-7">可迁移：嵌进八步管线的哪一步</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">思考题</a><a href="#sec-10">原文金句 (1-2句)</a></nav>
+  </details>
+  <section class="sec" id="sec-0">
+<blockquote class="pq">
+<p>📖 阅读版：https://papa-panda.github.io/post-training/midtrain/day-21-2025-beyondweb/</p>
+</blockquote>
+</section>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
+<dl class="meta-grid"><dt>Title</dt><dd>BeyondWeb: Lessons from Scaling Synthetic Data for Trillion-scale Pretraining</dd><dt>Authors / Org</dt><dd>Pratyush Maini、Vineeth Dorna 等 / DatologyAI</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2508.10975">https://arxiv.org/abs/2508.10975</a></dd><dt>Date of publication</dt><dd>2025-08-14（arXiv v1；v2 2025-08-19；本文核对 arXiv 全文 §1–§6 与表 1–2。注意图 2 图注数字与 §4.2 正文略有出入，本文取正文）</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">midtrain</span><span class="tag">synthetic-data</span><span class="tag">rephrasing</span><span class="tag">textbook</span><span class="tag">diversity</span><span class="tag">data-wall</span></div></dd></dl>
+</section>
+<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2>
+<p>这篇是 Day 06（Rephrasing the Web，同一第一作者 Maini）的规模化续作加系统消融：把合成预训练数据分成两条路线——generator-driven（大模型凭参数知识从零写教材，Phi / Cosmopedia 路线）与 source-rephrasing（小模型把已有真实文档改写成高密度、目标风格的文本，WRAP / Nemotron-CC 路线），然后用 1B 模型 20B token、真实与合成 50:50、源知识总量固定的受控设置，逐项定价七个问题。三个最硬的结论：一是简单摘要（8B 模型一个摘要 prompt）46.7%，几乎追平 Cosmopedia 的 47.1%（基线 45.5%），说明 generator-driven 的收益大头是「每 token 信息密度」而非复杂知识蒸馏；二是改写高质量源胜改写低质量源（HQ Synth + HQ Web 49.2% 对 LQ Synth + HQ Web 48.6%），质量胜新颖性，哪怕改写的就是已经在混合里的那批文档；三是改写者不需要大也不挑家族——四家族产物只差不到 1 点（48.9%–49.9%）且与改写者自身 benchmark 分（59.6%–66.6%）不相关，尺寸上 1B→3B 涨 1.5 点、3B→8B 只涨 0.4 点。风格对齐（对话体占比 3.67%→50%）只值 0.9 点且 20% 后饱和；真正决定长程收益的是生成策略的多样性——1B 训到约 50 倍 Chinchilla 最优量时其他合成法开始过拟合退化，BeyondWeb 还在涨。头条数字：8B / 180B token 上 63.7%，胜 RedPajama 56.6%（+7.1 点）、Nemotron-Synth 61.1%（+2.6 点），用 23.2B token 就追平 RedPajama 的 180B（训练 token 口径 7.7 倍加速，未计生成成本）；3B 的 BeyondWeb（60.8%）胜同 token 的 8B Cosmopedia（58.6%）。<strong>对 Jun 的 paper-to-textbook 管线，这篇是改写步的定价总表：源论文质量优先于扩源、同一高质量源多风格改写胜抓低质量新源、改写模型 3B 档够用省下的预算投验证、格式多样性决定退火长程收益；但它测的是通用网页改写，数学证明改写会引入逻辑错误这一项它完全没测，密度结论（摘要≈教材）与教材需要的自包含展开正好相反，不能直接搬。</strong></p>
+<div class="viz viz-stats stat-strip"><div class="stat"><div class="v">8B</div><div class="l">/180B BeyondWeb 63.7 对 RedPajama 56.6、Nemotron-Synth 61.1</div></div></div>
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>大纲</h2>
+<ul>
+<li>定位：合成数据两条路线——从零生成对源改写，Day 06 的 WRAP 长大后的系统定价</li>
+<li>第一性原理：改写算子把源分布推向目标分布，收益拆成信息密度、风格对齐、多样性三笔账</li>
+<li>七个消融：摘要≈教材、数据墙可破、质量胜新颖性、风格饱和、多样性定长程、家族无关、3B 饱和</li>
+<li>头条结果与口径拆解：63.7% 里有多少是源质量、多少是改写；7.7 倍加速没算生成账</li>
+<li>局限：厂商论文配方不公开、无数学评测、无错误引入率、基线不对等</li>
+</ul>
+<p><div class="mermaid">flowchart TB
+    A[高质量源文档&lt;br/&gt;DCLM 高质量子集] --&gt; B[多策略改写&lt;br/&gt;QA 格式转换 / 教学语气&lt;br/&gt;内容重构提密度]
+    B --&gt; C[合成数据 40%&lt;br/&gt;真实 RedPajama 60%]
+    C --&gt; D[1B 训 1T / 3B 与 8B 训 180B&lt;br/&gt;14 个基准平均]
+    D --&gt; E[8B 63.7%&lt;br/&gt;胜 Nemotron-Synth 2.6 点&lt;br/&gt;胜 RedPajama 7.1 点]
+    F[受控消融 1B / 20B&lt;br/&gt;源知识固定 10B] --&gt; G[摘要 46.7 约等于 Cosmopedia 47.1&lt;br/&gt;收益大头是信息密度]
+    F --&gt; H[HQ 源改写 49.2 胜 LQ 源 48.6&lt;br/&gt;质量胜新颖性]
+    F --&gt; I[改写者四家族差小于 1 点&lt;br/&gt;3B 到 8B 只涨 0.4 点]
+    F --&gt; J[风格对齐 20% 后饱和&lt;br/&gt;多样性决定长程不退化]
+    E --&gt; K[管线迁移&lt;br/&gt;源质量优先 / 多格式改写&lt;br/&gt;改写者降档 / 预算投验证]
+</div></p>
+</section>
+<section class="sec" id="sec-4"><h2><span class="n">4</span>和之前工作的关系</h2>
+<blockquote class="pq">
+<p>知识图谱位置：midtrain / 教材化改写步 / 合成数据收益的分解定价。接 Day 06 Rephrasing the Web、Day 13 Textbooks Are All You Need、Day 16 SwallowMath、Day 08 数据受限 scaling。</p>
+</blockquote>
+<ul>
+<li>接了哪条线：</li>
+<li>Day 06（Rephrasing the Web / WRAP）：同一第一作者的续作。Day 06 证明「改写者只管风格不当知识库」、真实与改写 1:1 混合约 3 倍加速；本篇把这条结论系统化——改写者家族与自身能力不预测产物质量（四家族差不到 1 点、与 benchmark 分不相关），尺寸 3B 饱和。Day 06 是存在性证明，本篇是定价表。</li>
+<li>Day 13（Textbooks Are All You Need）：那篇立了教材四性与 generator-driven 路线（GPT-3.5 合成教材）。本篇的摘要实验是对这条路线的拆台式定价：一个摘要 prompt 就追平 Cosmopedia 的教材生成，说明「教材」这个形式本身不是收益来源，信息密度才是。教材四性里真正值钱的是清晰与均衡（密度与覆盖），教学性叙事未必。</li>
+<li>Day 16（SwallowMath）：那篇在数学域证明 transform-and-retain 胜筛选、改写约值 14 点（代码线分解）。本篇在通用域给出互补分解：改写收益里密度、风格、多样性各占多少。两篇合起来，改写步的账才完整——数学域改写为什么有效（补全推理步、统一格式）与通用域的密度机制是同一件事的两种说法。</li>
+<li>Day 08（数据受限 scaling）：那篇给重复数据定价（4 epoch 近免费、约 16 epoch 后陡降）。本篇 §4.3 是它的合成版对照：2 倍重复 45.5%、真实全量 46.2%、朴素续写合成 46.2%、策略性合成 50.4%——合成可以超过真实全量上限，但朴素合成只能补到重复的损失为止。</li>
+<li>补了哪个短板：</li>
+<li>系列此前谈改写都是单点配方（某种 prompt、某个模型），缺「改写者该用多大、源该选多好、格式该多杂」的边际定价。本篇七个消融正好逐项给出，且受控设置干净：消融统一 1B / 20B、真实与合成 50:50、合成改写的就是混合里那 10B 高质量源、基线把同样 10B 读两遍——源知识总量固定，变的只有变换方式。这是系列里对照设计最讲究的一篇之一。</li>
+<li>「多样性」此前在 Day 05、Day 14 是定性结论（多样性是命脉、增益与涨分相关 0.972）。本篇给出动态证据：单一策略（QA 改写、固定教材风）在长训练中收益饱和甚至退化，多策略在约 50 倍 Chinchilla 过训区仍保持正斜率。多样性买的不是起点高度，是斜率的持续时间。</li>
+<li>替代/分叉/改进：</li>
+<li>对 generator-driven：本篇主张 source-rephrasing 全面占优——覆盖与多样性来自真实源、成本来自小改写者、且不继承大生成者的知识盲区与幻觉。但要注意 Cosmopedia 在头条对照里被重复使用（v2 约 27B token，长跑实验需要重复），重复本身按 Day 08 的定价会贬值，所以 5.1 点的差距里有一部分是「对方没法规模化」的惩罚，不全是方法优劣——作者也明说这是 generator-driven 的固有局限。读法上成立，但数字要打折。</li>
+<li>对 Nemotron-Synth：同为源改写，BeyondWeb 胜 2.6 点（8B）。差距归因于更多样的生成策略与源选择，但配方不公开（只说「优先有助于学习与信息保留的模式」），这 2.6 点无法复现也无法拆解——厂商论文的典型形态，消融结论可信、头条差距存疑。</li>
+</ul>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>为什么今天读它</h2>
+<ul>
+<li>Jun 管线的改写步此前有 Day 06（风格改写）、Day 14（算子清单）、Day 16（数学改写定价）三块拼图，缺预算分配的依据：改写模型用多大、源扩到多低质量为止、格式做几种。本篇直接回答这三个问题，且答案都指向省钱——改写者 3B 档、源宁缺毋滥、格式多样性优先于单格式精修。省下的预算正好投给验证步，那是数学改写与通用改写最大的不同。</li>
+<li>「摘要≈教材」对 paper-to-textbook 是个需要正面回应的挑战：如果收益大头是信息密度，教材化展开（补定义、补中间步、加例题）反而降低密度，为什么还要做？答案在目标分布不同：通用预训练的下游是答题，密度优先；数学教材的下游是学会推理，自包含与步间可达性优先。想清楚这条分野，管线的改写目标函数才不会被通用结论带偏。</li>
+<li>质量胜新颖性（改写已在混合里的高质量源，胜改写没见过的低质量源）对选源步是直接指令：arXiv 高质量论文池有限时，正确动作是把同一篇论文多格式改写（正文教材版、习题版、问答版、反例版），而不是降低选源门槛扩量。这与 Day 08「4 epoch 近免费」叠加，等于给高质量源的复用次数发了许可证。</li>
+</ul>
+</section>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>核心</h2>
+<h3>1. 第一性原理：改写是分布变换，收益三笔账</h3>
+<p>设源文档分布为 $p_{\mathrm{src}}$ ，改写策略 $s$ 是一个随机变换 $T_s$ ，合成分布是源分布在变换下的推前 $T_s \# p_{\mathrm{src}}$ 。训练混合写成</p>
+<p>$$p_{\mathrm{mix}} = (1-\alpha)\, p_{\mathrm{real}} + \alpha \sum_s w_s\, (T_s \# p_{\mathrm{src}})$$</p>
+<p>其中 $\alpha$ 是合成占比（头条实验 0.4，消融 0.5）， $w_s$ 是策略权重。这个写法立刻分清两条路线的本质：generator-driven 里 $p_{\mathrm{src}}$ 退化成种子主题分布，知识全靠生成者的参数，变换与知识源是同一个模型；source-rephrasing 里知识由 $p_{\mathrm{src}}$ 携带， $T_s$ 只负责变换，于是改写者的知识量不重要、变换能力才重要——§4.7 与 §4.8 的全部结论都是这句话的推论。</p>
+<p>改写收益拆成三笔账（本文的归纳框架，非原文公式）。其一是信息密度：同样的知识压进更少 token，单位训练 token 的梯度信号更浓，摘要实验测的就是这一笔。其二是风格对齐：训练分布与下游使用分布（对话、问答、指令）的距离，§4.5 测这一笔，结果是只值约 0.9 点且快速饱和。其三是多样性与覆盖：策略集合 $\{T_s\}$ 的支撑集大小决定合成分布的熵与模式覆盖，§4.6 测这一笔，它决定长训练中收益斜率能维持多久。三笔账的量级排序是本篇的核心信息：密度是大头，风格是小头，多样性是长程项。</p>
+<h3>2. 头条结果与口径</h3>
+<p>头条实验混合比为 60% RedPajama 真实数据加 40% 合成数据，14 个基准 0-shot 与 5-shot 平均。1B 训 1T token：BeyondWeb 57.4%，RedPajama 50.7%，Nemotron-Synth 54.3%，Cosmopedia 52.2%。3B 训 180B：60.8% 对 53.5%、58.8%、55.8%。8B 训 180B：63.7% 对 56.6%、61.1%、58.6%。对 Nemotron-Synth 的领先在三个规模上分别为 +3.1、+2.0、+2.6 点，方向一致。8B 上 BeyondWeb 用 23.2B token 追平 RedPajama 的 180B 终点（7.7 倍）、用 66.2B 追平 Nemotron-Synth 的 180B（2.7 倍）。</p>
+<p>口径要拆三处。第一，BeyondWeb 的源是 DCLM 的高质量子集，而 RedPajama 基线是「最少清洗」的原始集——+7.1 点里混了源质量差，不全是改写功劳；对 Nemotron-Synth 的 +2.6 点更接近改写配方的净值，但对方源也是分类器选过的高质量输入，两边源不完全同池。第二，7.7 倍是训练 token 口径，生成合成数据的推理成本没进账；改写 40% 混合占比的 token 需要一次全量生成推理，长跑摊销后也许划算，但论文没给这笔账。第三，Cosmopedia 被重复使用（见上），对它的 5.1 点差距含重复惩罚。</p>
+<h3>3. 七个消融逐项定价</h3>
+<p>消融统一设置：1B 模型、20B token、10B 高质量真实加 10B 合成，合成改写的正是那 10B 源，基线把 10B 读两遍（45.5%）。源知识固定，任何涨分都来自变换本身。</p>
+<ul>
+<li>摘要≈教材（§4.2）：8B 模型简单摘要 prompt 得 46.7%，Cosmopedia 47.1%，都胜基线约 1.2–1.6 点；BeyondWeb 50.4%，再高 3.7 点。读法：generator-driven 的收益大头可被「提高密度」解释，精心设计的源改写还能在此之上再拿一截。</li>
+<li>数据墙（§4.3）：10B 唯一数据重复两遍 45.5%，20B 真实全量 46.2%，朴素续写合成补齐 46.2%，BeyondWeb 50.4%（超真实上限 4.2 点）。朴素合成只能补回重复的损失，策略性合成能超过真实数据上限——但注意续写与改写的生成者见过远多于 20B 的数据，参数知识注入是混杂项，作者对续写明说了这一点，对 BeyondWeb 同样成立。</li>
+<li>质量胜新颖性（§4.4）：改写高质量源 49.2%，改写低质量源 48.6%，低质真实加高质真实基线 45.6%。改写已经在混合里的文档（知识零新增）仍胜改写全新低质文档——变换的价值独立于知识新增，且源质量决定变换上限。但高质量源单独也不够：49.2% 到 BeyondWeb 的 50.4% 还有 1.2 点靠策略设计。</li>
+<li>风格对齐（§4.5）：网页对话体占比 GPT 标注约 2.7%、风格分类器口径 3.67%。把自然对话体上采样到 10%、20%、50%，5-shot 分别 43.5%、44.0%、44.1%（基线 43.2%）。风格对齐真实存在但量级小、20% 后饱和，不能解释合成数据的大头收益。</li>
+<li>多样性定长程（§4.6）：QA 单策略与固定教材风的收益随训练推进饱和，8B 上边际收益走平；多策略的 BeyondWeb 边际收益持续上升，1B 过训到约 50 倍 Chinchilla 最优量时其他合成法退化、它仍为正。多样性买的是斜率持续时间，不是起点。</li>
+<li>家族无关（§4.7）：OLMo-2-7B、Phi-4-14B、Mistral-7B-v0.3、Llama-3.1-8B 同 prompt 改写，产物训出的模型 49.9%、49.5%、48.9%、49.2%，全在基线 45.5% 之上 3.4–4.4 点，彼此差不到 1 点；改写者自身 benchmark 分 59.6%–66.6%，最低的 OLMo-2 产物反而最好。改写是通用能力，选最强的改写者既难预测也无必要。</li>
+<li>尺寸饱和（§4.8）：Llama 系 1B、3B、8B 改写产物分别为 47.3%、48.8%、49.2%。1B 已经值 +1.8 点，3B 后边际陡降。作者也提醒这是在其设置与基准下的结论，更难的变换未必如此。</li>
+</ul>
+<h3>4. 局限</h3>
+<p>厂商论文，BeyondWeb 的具体策略集、prompt、源选择方法不公开，「优先有助于学习与信息保留的模式」无法复现，头条 +2.6 点只能当存在性证据、不能当配方。评测全是通用基准（ARC、MMLU、HellaSwag 等 14 项），没有数学与代码专项，改写引入事实或逻辑错误的比率从未测量——通用改写错一点无伤大雅，证明改写错一步整段作废，这项风险在本篇完全未定价。生成成本不进加速账。消融是 1B / 20B 单点，结论向大模型与退火阶段的外推靠头条实验的方向一致性支撑，没有逐项复测。风格实验用上采样实现占比变化，重复对话体本身的贬值与风格收益混在一起。摘要实验图注与正文数字不一致（46.8% 对 46.7% / 47.1%），小瑕疵但提示数字精度有限。合成数据的固有重复（生成者与 prompt 决定的内在重复度）作者列为未来工作——这正是 Day 07 语义去重与 Day 08 重复定价在合成侧的对应物，目前无度量。</p>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移：嵌进八步管线的哪一步</h2>
+<ul>
+<li>主位是改写步的预算分配，外加选源步的扩量决策。五条可直接落地的换算与做法：</li>
+<li><strong>源宁缺毋滥，复用胜扩源</strong>：高质量论文池不够时，把同一篇多格式改写（教材正文、习题与解答、问答、反例与边界情形、定理依赖图叙述），而不是降低选源门槛。依据是质量胜新颖性（49.2% 对 48.6%）加 Day 08 的重复定价——改写版与原文不是逐字重复，贬值曲线应比原样重复更平，但平多少要自己测。</li>
+<li><strong>改写者降档，预算投验证</strong>：通用改写 3B 饱和、家族无关。数学改写的变换难度更高（补中间步、改记号、重排依赖），饱和点可能高于 3B，但方向可借：改写用中档模型加多采样，省下的算力投 SymPy、数值代入、planted-error 检测。改写者选型不要看它的数学 benchmark 分，看它产物的验证通过率——本篇证明前者不预测后者。</li>
+<li><strong>格式多样性按斜率投资</strong>：单一教材风会在退火长程中饱和。策略集至少覆盖陈述、证明、例题、习题、问答、反例六种形态，并监控各形态的边际收益曲线（借 Day 15 microanneal 分叉测），饱和的形态降权、新形态补位。</li>
+<li><strong>风格对齐只配小比例</strong>：对话与问答形态约 20% 后饱和。教材语料里问答版占比卡在两成上下即可，多了挤占正文与证明的密度。</li>
+<li><strong>密度账反着算</strong>：通用结论是压缩提密度；数学教材的目标是步间可达，展开补步降低密度但提高可学性。验收改写稿时不要用 token 密度或困惑度当质量代理，用验证通过率与下游 microanneal 净效应——本篇的密度机制在数学域的对应物是「每 token 的可验证推理步数」，不是字数压缩比。</li>
+<li>一条红线：本篇所有收益数字都建立在「改写不引入致命错误」的通用文本上。证明改写的错误引入率是管线独有的成本项，必须自己定价（planted-error 检出率加确定性检查覆盖率），不能用本篇的涨分预期直接推数学语料的净收益。</li>
+</ul>
+</section>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<ul>
+<li>数学改写的改写者饱和点在哪：通用改写 3B 饱和，但补证明步需要真推理。设计对照：同一批论文用 3B、8B、更大模型改写，测验证通过率与 microanneal 净效应，看饱和点是否右移、右移多少。</li>
+<li>多格式复用的贬值曲线：同一篇论文的第 2、3、4 种格式改写，边际收益如何衰减？这是 Day 08 重复定价在「变换后重复」上的版本，直接决定每篇论文改写几版最划算。</li>
+<li>密度与可学性的权衡点：教材展开到什么粒度最优——只补关键步、补全所有步、还是加例题？本篇的框架预测存在内点最优（太压缩学不会、太展开密度太低），需要数学域的消融曲线。</li>
+<li>合成固有重复的度量：多格式改写产物之间的语义重复（Day 07 的 SemDeDup 视角）如何随格式数增长？格式多样性与语义去重是同一枚硬币的两面，管线里应该联合优化而不是分步做。</li>
+</ul>
+</section>
+<section class="sec sec-qa" id="sec-9"><h2><span class="n">9</span>思考题</h2>
+<ol>
+<li>摘要追平教材生成，说明通用预训练里「教学性叙事」不值钱。但数学教材的展开恰恰是教学性叙事。设计一个实验区分两种解释：展开的价值在补全推理步（信息补全），还是在叙事形态本身（风格对齐）？对照组该怎么构造？</li>
+<li>质量胜新颖性的实验里，改写已在混合中的文档仍然涨分。如果把这条推到极端——同一篇高质量论文改写 10 版占满混合——收益曲线会是什么形状？用 Day 08 的有效 token 衰减与本篇的多样性结论各预测一次，哪个先失效？</li>
+<li>改写者自身能力不预测产物质量，在通用域成立。数学域里改写者的证明能力显然会影响错误引入率。把改写拆成「风格变换」与「内容补全」两个子任务后，哪一半服从本篇结论、哪一半不服从？管线里这两半该用同一个模型还是分开？</li>
+</ol>
+</section>
+<section class="sec" id="sec-10"><h2><span class="n">10</span>原文金句 (1-2句)</h2>
+<blockquote class="pq">
+<p>"Simple summaries match generator-driven methods: The summarization approach (46.7%) nearly matches the performance of the more sophisticated and compute-intensive Cosmopedia approach (47.1%)."</p>
+<p>"While the rephrasers span a 7-point range in general accuracy, the quality of the resulting synthetic datasets is strikingly similar, differing by less than 1 percentage point across generators."</p>
+</blockquote>
+<div class="viz viz-flow flow"><div class="fnode">高质量源文档</div><div class="farrow">→</div><div class="fnode">多策略改写（格式/风格/重构）</div><div class="farrow">→</div><div class="fnode">与真实数据混合</div><div class="farrow">→</div><div class="fnode">密度加风格加多样性三笔收益</div><div class="farrow">→</div><div class="fnode">长程不饱和</div></div><div class="viz viz-bars"><div class="barrow"><div class="barlabel">1B 消融平均分：基线</div><div class="bartrack"><div class="barfill" style="width:90.3%"></div></div><div class="barval">45.5</div></div><div class="barrow"><div class="barlabel">摘要</div><div class="bartrack"><div class="barfill" style="width:92.7%"></div></div><div class="barval">46.7</div></div><div class="barrow"><div class="barlabel">Cosmopedia</div><div class="bartrack"><div class="barfill" style="width:93.5%"></div></div><div class="barval">47.1</div></div><div class="barrow"><div class="barlabel">HQ 改写</div><div class="bartrack"><div class="barfill" style="width:97.6%"></div></div><div class="barval">49.2</div></div><div class="barrow"><div class="barlabel">BeyondWeb</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">50.4</div></div></div><div class="viz viz-vs vs"><div class="vscol vs-a"><h4>generator-driven 大模型从零写教材、贵且继承生成者偏见</h4><ul></ul></div><div class="vscol vs-b"><h4>source-rephrasing 小模型改写真实源、源定知识、改写者只管变换</h4><ul></ul></div></div></section>
+  <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/midtrain/day-21-2025-beyondweb/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
+  }
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function() {
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = p + "%";
+  }, {passive: true});
+});
+</script>
+</body>
+</html>
