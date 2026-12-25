@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midtrain Day 22 — Deduplicating Training Data：重复不是免费数据，是隐性过采样加评测泄漏</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f7f5f1; --card:#ffffff; --ink:#23272f; --muted:#6b7280;
+  --accent:#1e40af; --accent-ink:#1e3a8a; --accent-bg:#eff6ff;
+  --border:#e8e4dc; --radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:50}
+.wrap{max-width:800px;margin:0 auto;padding:32px 20px 80px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:20px;padding:40px 36px}
+.kicker{display:inline-block;font-size:13px;letter-spacing:.1em;background:rgba(255,255,255,.18);padding:4px 14px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 10px;font-size:29px;line-height:1.45;font-weight:700}
+.hero .sub{opacity:.88;font-size:14.5px;margin:0}
+.toc{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:12px 18px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,.05);z-index:10}
+.toc summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toc a{font-size:13.5px;color:var(--accent-ink);background:var(--accent-bg);padding:4px 12px;border-radius:999px;text-decoration:none}
+.sec{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 34px;margin:0 0 18px;box-shadow:0 1px 6px rgba(0,0,0,.03);scroll-margin-top:80px}
+.sec h2{margin:0 0 18px;font-size:21px;display:flex;align-items:center;gap:12px;line-height:1.5}
+.sec h2 .n{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--accent-bg);
+  color:var(--accent-ink);font-size:15px;align-items:center;justify-content:center;flex:none;font-weight:700}
+.sec h3{font-size:17.5px;margin:26px 0 10px}
+.sec h4{font-size:16px;margin:20px 0 8px}
+.sec p{margin:0 0 14px}
+.sec ul,.sec ol{margin:0 0 14px;padding-left:24px}
+.sec li{margin-bottom:10px}
+.sec li::marker{color:var(--accent);font-weight:600}
+.sec-lede{background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);border-color:#bfdbfe}
+.sec-lede p{font-size:18px}
+.sec-qa ol{list-style:none;padding:0;counter-reset:q}
+.sec-qa ol>li{counter-increment:q;background:var(--bg);border:1px solid var(--border);border-radius:12px;
+  padding:18px 20px 18px 66px;position:relative;margin-bottom:14px}
+.sec-qa ol>li::before{content:counter(q);position:absolute;left:20px;top:20px;width:30px;height:30px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;
+  justify-content:center;font-size:15px}
+.sec blockquote{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:0 12px 12px 0;
+  padding:14px 22px;margin:0 0 16px;color:var(--accent-ink);font-size:17px}
+.sec blockquote p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px;line-height:1.6}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:#fafafa}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f4f6;padding:2px 6px;border-radius:6px;font-size:.88em}
+pre{background:#1f2937;color:#e5e7eb;border-radius:12px;padding:16px 18px;overflow-x:auto}
+pre code{background:none;padding:0;color:inherit}
+.katex{font-size:1.05em}
+.katex-display{margin:18px 0;overflow-x:auto;overflow-y:hidden}
+.mermaid{display:flex;justify-content:safe center;margin:10px 0 20px;overflow-x:auto;
+  background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:18px 12px}
+.mermaid svg{height:auto;flex:0 0 auto}
+.mm-tools{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.mm-tools input{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--border);
+  border-radius:10px;font-size:15px;background:#fff}
+.mm-tools button{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--border);
+  border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.mm-count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.mermaid .mm-dim{opacity:.15}
+.mermaid .mm-hit rect,.mermaid .mm-hit polygon,.mermaid .mm-hit circle{
+  stroke:#dc2626 !important;stroke-width:3px !important}
+.tag{display:inline-block;font-size:12.5px;background:#f3f4f6;border:1px solid var(--border);
+  border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0 10px}
+.meta-grid{display:grid;grid-template-columns:132px 1fr;gap:10px 14px;font-size:15px;margin:2px 0 8px;align-items:start}
+.meta-grid dt{color:var(--muted);font-weight:600}
+.meta-grid dd{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.viz{margin:8px 0 22px}
+.stat-strip{display:flex;flex-wrap:wrap;gap:12px}
+.stat{flex:1 1 150px;min-width:128px;background:linear-gradient(180deg,#eff6ff 0%,#ffffff 100%);
+  border:1px solid #bfdbfe;border-radius:12px;padding:14px 14px;text-align:center}
+.stat .v{font-size:25px;font-weight:800;color:var(--accent-ink);line-height:1.35}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.fnode{flex:1 1 0;min-width:104px;background:var(--accent-bg);border:1.5px solid #bfdbfe;border-radius:12px;
+  padding:10px 10px;font-size:13.5px;font-weight:600;color:var(--accent-ink);text-align:center;
+  display:flex;align-items:center;justify-content:center;line-height:1.5}
+.farrow{align-self:center;flex:0 0 auto;color:var(--accent);font-weight:800;font-size:19px;padding:2px 5px}
+.viz-bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(80px,150px) 1fr 72px;gap:10px;align-items:center;font-size:14px}
+.barlabel{text-align:right;font-weight:600;line-height:1.4;overflow:hidden}
+.bartrack{background:#e8eefc;border-radius:999px;height:22px;overflow:hidden}
+.barfill{background:linear-gradient(90deg,#60a5fa,#1e40af);height:100%;border-radius:999px}
+.barval{font-weight:700;color:var(--accent-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vscol{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.vscol h4{margin:0 0 10px;font-size:15px}
+.vscol.vs-a h4{color:var(--accent-ink)}
+.vscol.vs-b h4{color:#7c3aed}
+.vscol ul{margin:0;padding-left:20px}
+.vscol li{margin-bottom:8px;font-size:14.5px}
+.foot{text-align:center;color:var(--muted);font-size:13.5px;margin-top:36px;line-height:2}
+.foot a{color:var(--accent)}
+@media(max-width:640px){.sec{padding:22px 20px}.hero{padding:30px 24px}.hero h1{font-size:23px}body{font-size:16px}
+.vs{grid-template-columns:1fr}.barrow{grid-template-columns:86px 1fr 62px}.meta-grid{grid-template-columns:104px 1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="wrap">
+  <header class="hero">
+    <span class="kicker">midtrain · Day 22</span>
+    <h1>Midtrain Day 22 — Deduplicating Training Data：重复不是免费数据，是隐性过采样加评测泄漏</h1>
+    <p class="sub">完整阅读版 · 由 GitHub NOTES.md 生成</p>
+  </header>
+  <details class="toc" open>
+    <summary>目录（点击跳转）</summary>
+    <nav><a href="#sec-1">元信息</a><a href="#sec-2">一句话总结</a><a href="#sec-3">大纲</a><a href="#sec-4">和之前工作的关系</a><a href="#sec-5">为什么今天读它</a><a href="#sec-6">核心</a><a href="#sec-7">可迁移：嵌进八步管线的哪一步</a><a href="#sec-8">疑问 / 下一步</a><a href="#sec-9">思考题</a><a href="#sec-10">原文金句 (1-2句)</a></nav>
+  </details>
+  <section class="sec" id="sec-0">
+<blockquote class="pq">
+<p>📖 阅读版：https://papa-panda.github.io/post-training/midtrain/day-22-2021-deduplicating-training-data/</p>
+</blockquote>
+</section>
+<section class="sec" id="sec-1"><h2><span class="n">1</span>元信息</h2>
+<dl class="meta-grid"><dt>Title</dt><dd>Deduplicating Training Data Makes Language Models Better</dd><dt>Authors / Org</dt><dd>Katherine Lee、Daphne Ippolito、Andrew Nystrom、Chiyuan Zhang、Douglas Eck、Chris Callison-Burch、Nicholas Carlini / Google Research Brain Team + University of Pennsylvania</dd><dt>Link / arXiv</dt><dd><a href="https://arxiv.org/abs/2107.06499">https://arxiv.org/abs/2107.06499</a></dd><dt>Date of publication</dt><dd>2021-07-14（arXiv v1；v2 2022-03-24，ACL 2022；本文核对 arXiv 全文 §1–§8 与表 2–5、附录 C–D）</dd><dt>Tags</dt><dd><div class="meta"><span class="tag">midtrain</span><span class="tag">deduplication</span><span class="tag">decontamination</span><span class="tag">memorization</span><span class="tag">exact-substring</span><span class="tag">minhash</span></div></dd></dl>
+</section>
+<section class="sec sec-lede" id="sec-2"><h2><span class="n">2</span>一句话总结</h2><div class="viz viz-stats stat-strip"><div class="stat"><div class="v">1.5B</div><div class="l">T5 XL 架构 decoder-only</div></div></div>
+<p>这篇是去重与去污染步的奠基定价表：作者给出两个互补算子——ExactSubstr（后缀数组找长度至少 50 个 BPE token 的逐字重复子串，删掉重复出现的那一份）与 NearDup（词 5-gram 的 MinHash 找候选对、编辑相似度大于 0.8 判近重复整篇删除）——在 C4、RealNews、LM1B、Wiki-40B 四个已做过朴素去重的数据集上量出重复的真实规模：NearDup 口径下 C4 训练集 3.04% 的样本是近重复、RealNews 高达 13.63%，ExactSubstr 口径下 C4 有 7.18% 的 token 落在重复子串里、RealNews 19.4%；验证集被训练集污染的比例 C4 为 4.60%、RealNews 为 14.35%。训练对照（1.5B T5 XL 架构 decoder-only、约 2 epoch）显示去重不伤困惑度、跨数据集评测（LM1B、Wiki-40B）反而更好，无提示生成中逐字复制训练文本的 token 占比从 1.926% 降到 NearDup 的 0.189% 与 ExactSubstr 的 0.138%，约一个数量级。<strong>对 Jun 的 paper-to-textbook 管线，这篇补的是语义去重（Day 07 D4）之前的地基一层：先用便宜的确定性算子清掉逐字与近重复、并把训练集与评测集的重叠当作一等公民处理，否则混合比消融与 microanneal 测到的「收益」里会混进重复带来的隐性过采样与泄漏；但数学语料里定理陈述、标准证明模板的重复是结构性的，50 token 阈值与整篇删除的粒度不能照搬，要按「陈述可重复、证明须唯一」的原则重新定阈值。</strong></p>
+<!-- viz:stats: C4 验证集 4.60% 与训练集近重复 | 无提示生成复制率 1.926% 降到 0.138% | RealNews 训练集 13.63% 近重复 | C4 一句 61 词重复 61036 次 -->
+</section>
+<section class="sec" id="sec-3"><h2><span class="n">3</span>大纲</h2>
+<ul>
+<li>定位：去重不是清洗礼仪，而是修正训练分布的隐性权重与评测的泄漏偏差</li>
+<li>第一性原理：重复次数即采样权重；训练与评测重叠即把记忆误记为泛化</li>
+<li>两个算子：ExactSubstr（后缀数组、50 token 阈值）与 NearDup（MinHash 加编辑相似度 0.8）</li>
+<li>规模测量：四数据集重复率、验证集污染率、巨型重复簇</li>
+<li>训练对照：困惑度不伤且跨集更好、生成复制率降约 10 倍、提示复制仍残留</li>
+<li>局限：只测困惑度与复制、不测下游任务；阈值任意；有益记忆与有害记忆不区分</li>
+</ul>
+<p><div class="mermaid">flowchart TB
+    A[四个已朴素去重的数据集&lt;br/&gt;C4 / RealNews / LM1B / Wiki-40B] --&gt; B[ExactSubstr&lt;br/&gt;后缀数组找 50 token 以上&lt;br/&gt;逐字重复子串删一份]
+    A --&gt; C[NearDup&lt;br/&gt;5-gram MinHash 候选对&lt;br/&gt;编辑相似度大于 0.8 整篇删]
+    B --&gt; D[C4 7.18% token 在重复子串中&lt;br/&gt;RealNews 19.4%]
+    C --&gt; E[C4 3.04% 样本近重复&lt;br/&gt;RealNews 13.63%&lt;br/&gt;验证集污染 C4 4.60%]
+    D --&gt; F[1.5B 模型约 2 epoch 对照]
+    E --&gt; F
+    F --&gt; G[困惑度不伤&lt;br/&gt;跨集评测更好]
+    F --&gt; H[无提示生成复制率&lt;br/&gt;1.926% 降到 0.138% 至 0.189%]
+    G --&gt; I[管线迁移&lt;br/&gt;确定性去重先行&lt;br/&gt;评测集去污染单独做&lt;br/&gt;数学阈值重定]
+    H --&gt; I
+</div></p>
+</section>
+<section class="sec" id="sec-4"><h2><span class="n">4</span>和之前工作的关系</h2>
+<blockquote class="pq">
+<p>知识图谱位置：midtrain / 语义去重与去污染步 / 确定性去重的地基层。接 Day 07 D4、Day 08 数据受限 scaling、Day 15 Olmo 3 microanneal、Day 21 BeyondWeb。</p>
+</blockquote>
+<ul>
+<li>接了哪条线：</li>
+<li>Day 07（D4）：那篇在 MinHash 之后再做语义去重与多样化，默认前提是逐字与近重复已清。本篇正是这个前提的来源与定价：NearDup 就是 D4 流程第一步的原型（MinHash 加相似度阈值），ExactSubstr 补的是整篇方法抓不到的「篇内片段重复」。两篇合起来是完整的三层去重栈：子串层、整篇近重复层、语义层。</li>
+<li>Day 08（数据受限 scaling）：那篇给「有意重复」定价——4 epoch 近免费、约 16 epoch 后陡降。本篇测的是「无意重复」：同一句话在 C4 里出现 61,036 次，等于对这个样本做了六万遍 epoch，远在收益陡降区之外，且权重分配完全不受控。两篇的共同结论是重复次数是一个需要显式管理的预算变量，区别只在有意与无意。</li>
+<li>Day 15（Olmo 3 microanneal）：那篇发现去污染删全部 split 的效应双向。本篇给出去污染的机制解释与量级：验证集 4.60%（C4）与训练集近重复时，困惑度在重复子集上被系统性低估（Transformer-XL 在 LM1B 重复子集上困惑度 10.11 对唯一子集 23.58），模型选择会被推向更会记忆的超参。microanneal 分叉比较若不先去污染，测到的差里混着泄漏差。</li>
+<li>Day 21（BeyondWeb）：那篇把合成数据固有重复列为未度量的未来工作。本篇的两个算子正是度量它的现成工具——多格式改写产物之间先跑 ExactSubstr 与 NearDup，再谈语义重复。</li>
+<li>补了哪个短板：</li>
+<li>系列此前谈去重都是语义层（Day 07）或重复遍数（Day 08），缺「重复到底有多少、删了到底值多少」的原始测量。本篇的四数据集普查加训练对照把这笔账补上，且结论反直觉地干净：删掉 3%–19% 的数据，困惑度不升反降——重复数据在边际上是负价值，不只是零价值。</li>
+<li>「评测泄漏」此前只在 Day 15 以双向效应的形式出现。本篇给出可操作的处理原则：跨 split 重复时优先保留评测集那份、删训练集那份，并把验证集拆成重复子集与唯一子集分别报告——这是便宜代理评测可信度的前置条件。</li>
+<li>替代/分叉/改进：</li>
+<li>对朴素去重（段落哈希、URL 去重、前 100 字符 Bloom filter）：C4 与 RealNews 都做过，仍然漏掉 3.04% 与 13.63% 的近重复，因为模板化文本只差几个字段（城市、日期、价格），精确哈希全部失效。结论是去重必须容忍小编辑，这是 NearDup 存在的理由。</li>
+<li>ExactSubstr 与 NearDup 不是替代关系：C4 中 NearDup 删掉的样本有 77% 也被 ExactSubstr 命中，但 ExactSubstr 总共删掉的 token 更多（7.18%），因为它抓篇内片段；LM1B 则相反，90% 的样本短于 50 token，ExactSubstr 几乎抓不到、删量只有 NearDup 的八分之一。粒度选择取决于样本长度分布。</li>
+</ul>
+</section>
+<section class="sec" id="sec-5"><h2><span class="n">5</span>为什么今天读它</h2>
+<ul>
+<li>Jun 管线的去重与去污染步此前只有语义层（Day 07 D4）与遍数预算（Day 08），缺确定性地基与评测去污染的操作定义。paper-to-textbook 的源是 arXiv 论文：同一篇论文的多个版本、同一结果在综述与原文中的复述、教材化改写产物与原文的片段重叠，都是本篇两个算子的直接适用对象，且成本是 CPU 线性时间，远低于语义去重的 embedding 计算。</li>
+<li>混合比消融与 microanneal 的可信度依赖这一步：候选语料与评测题（MATH、GSM8K 类）若有子串级重叠，分叉测到的「净效应」会被泄漏污染。本篇的 split 优先原则与重复/唯一子集拆分报告，是给代理评测加的对照组，成本几乎为零。</li>
+<li>「删数据不伤性能」是选源步的许可证：高质量数学源有限时，宁可删掉重复与近重复、把 token 预算留给多格式改写（Day 21 质量胜新颖性），也不要靠重复凑量——本篇证明凑量的那部分在边际上是负的。</li>
+</ul>
+</section>
+<section class="sec" id="sec-6"><h2><span class="n">6</span>核心</h2>
+<h3>1. 第一性原理：重复即隐性权重，泄漏即虚假泛化</h3>
+<p>设语料由样本 $x_1, \dots, x_N$ 组成，经验分布为 $\hat{p}(x) = \frac{1}{N} \sum_i \mathbf{1}[x_i = x]$ 。训练目标是最小化该分布下的期望损失，于是任何出现 $c$ 次的内容自动获得 $c$ 倍权重——重复不是「数据多了一点」，而是采样权重被数据生产过程（模板、转载、镜像站）而非训练者决定。C4 里一句 61 词的婚礼广告文案出现 61,036 次，等于训练者被迫对它做了六万遍 epoch。按 Day 08 的有效 token 衰减曲线，这部分梯度早已饱和，剩下的作用只有把该序列的概率推高到逐字复制的程度——这正是无提示生成复制率 1.926% 的来源。</p>
+<p>第二笔账在评测侧。设验证集样本以概率 $q$ 在训练集中有近重复，则测得的困惑度是混合量：重复子集上测的是记忆、唯一子集上测的才是泛化。本篇实测 $q$ 在 C4 为 4.60%、RealNews 为 14.35%（NearDup 口径），且重复子集的困惑度系统性更低（Transformer-XL：10.11 对 23.58）。危害不止是分数虚高，而是模型选择被污染：更会过拟合训练集的超参会在含泄漏的验证集上胜出。去污染因此不是道德姿态，而是让代理评测的排序可信的前置条件——这与 Day 09 RegMix、Day 15 microanneal 的全部价值（便宜地测对排序）直接相关。</p>
+<h3>2. 两个算子</h3>
+<p>ExactSubstr 处理片段级逐字重复：把全语料拼成一条长序列，建后缀数组（线性时间、每 token 约 8 字节），相邻后缀的公共前缀长度即重复子串长度，扫描一遍找出所有长度至少 50 个 BPE token 的重复子串，删掉其中一份。50 token 阈值来自附录的统计分析：自然语言中 50 token 逐字相同几乎不可能是巧合，只能是复制或引用。关键性质是它不删整篇、只删片段，所以一篇长文档里夹带的模板段落会被 surgical 地切掉，其余内容保留。</p>
+<p>NearDup 处理整篇级近重复：每篇文档表示为词 5-gram 集合，MinHash 签名（本文用签名大小 9,000、分带参数 $b = 20$ 、 $r = 450$ ）估计 Jaccard 相似度并产生候选对，候选对再算编辑相似度，大于 0.8 判为近重复，连通分量成簇、每簇只留一份。候选对的命中概率为</p>
+<p>$$\Pr(\text{match} \mid \text{Jaccard} = s) = 1 - (1 - s^{b})^{r}$$</p>
+<p>其中 $s$ 是真实 Jaccard 相似度。这条 S 形曲线决定了算子的选择性： $s$ 接近 1 时几乎必中， $s$ 中等时概率陡降。编辑相似度定义为 $1 - \text{EditDistance} / \max(|x_i|, |x_j|)$ ，0.8 阈值意味着容忍约两成的 token 级编辑——正好覆盖模板字段替换（城市名、日期、价格）的量级。跨 split 重复时优先保留验证/测试集那份、删训练集那份。</p>
+<h3>3. 规模普查</h3>
+<p>NearDup 口径（样本占比）：训练集近重复 C4 3.04%、RealNews 13.63%、LM1B 4.86%、Wiki-40B 0.39%；验证集与训练集重叠 C4 4.60%、RealNews 14.35%、LM1B 4.92%、Wiki-40B 0.72%。ExactSubstr 口径（token 占比）：C4 7.18%、RealNews 19.4%、Wiki-40B 2.76%、LM1B 0.76%。两个读数：其一，人工策展的 Wiki-40B 重复率低一个数量级，重复主要是网页抓取的产物；其二，C4 的近重复簇分布极端长尾——180 万个簇只有一对样本，但有 280 个簇超过 5,000 个样本，最大簇 250,933 个样本。重复的危害集中在尾部：少数模板被复制到天文数字，正是记忆复制的主要来源。定性上，近重复大多是计算机生成的模板文本（只换地名、商家、日期）或同一新闻稿在多站点的转载。</p>
+<h3>4. 训练对照</h3>
+<p>设置：1.5B 参数 decoder-only Transformer（T5 代码库与架构）、C4 三个版本（原始、NearDup、ExactSubstr）、约 2 epoch、序列长 512；另有 110M base 三个种子测方差。NearDup 版语料小约 3.9%，训练步数 146K 对 152K，省约 5 小时（128 核 TPU v3 切片上 126 小时对 131 小时）。</p>
+<p>困惑度：原始 C4 验证集与唯一子集上三版相近；重复子集上去重版困惑度显著更高（这正是想要的——不再靠记忆得分），ExactSubstr 高于 NearDup。跨数据集评测（LM1B、Wiki-40B 验证集）上 NearDup 版一致最低，ExactSubstr 版在 Wiki-40B 上比原始版低近 3 点困惑度，远超 base 模型约 1 点的种子方差。注意这是「用更少 token 训出更好泛化」的直接证据。</p>
+<p>生成复制：无提示生成 100,000 条（ top-k 采样 $k = 50$ 、长至 512 token），以「token 是否落在某个与训练集逐字相同的 50 token 子串中」定义复制。1 epoch 时原始版 1.926%、NearDup 0.189%、ExactSubstr 0.138%；2 epoch 时 1.571%、0.264%、0.168%。去重把复制率压低约一个数量级但不归零。提示续写实验更严峻：提示取自训练集重复样本的前 32 token 时，原始版超过 40% 的概率逐字复现真续写，去重版仍高于唯一提示的水平——作者明说需要更严格的去重才能完全消除记忆倾向。存量模型同样中招：GROVER-Mega 官方输出 1.38% 的 token 是 RealNews 的 50 token 逐字匹配，GPT-Neo 1.3B 输出超过 5% 是其训练集 The Pile 的逐字匹配。</p>
+<h3>5. 局限</h3>
+<p>评测只有困惑度与复制率，没有下游任务——去重对答题能力的效应要等后续工作（D4、DataComp-LM 等）才定价。阈值（50 token、编辑相似度 0.8）是经验选择，作者承认换阈值可能改变 ExactSubstr 与 NearDup 的相对排序，本文没有给阈值的敏感性曲线。记忆不分好坏：电话号码、常用短语、名人名言一律按复制计，闭卷问答与文档检索这类需要记忆的任务可能被去重伤害，作者列为未研究项。还有一个作者点名的副作用：归因文本常在多篇文档中重复，删重复子串可能恰好删掉归因、留下内容。最后，两个算子都只抓字面重复，改写后的语义重复（同一证明换记号重述）完全在射程之外——那是 Day 07 语义层的事。</p>
+</section>
+<section class="sec" id="sec-7"><h2><span class="n">7</span>可迁移：嵌进八步管线的哪一步</h2>
+<ul>
+<li>主位是语义去重与去污染步的地基层，外加便宜代理评测的前置对照。五条可直接落地的做法：</li>
+<li><strong>三层去重栈按成本排序</strong>：ExactSubstr（CPU 线性）先清逐字片段，NearDup（MinHash）清整篇近重复，最后才上 Day 07 的语义去重（embedding 聚类）。每层报删除率与簇大小分布，尾部巨簇单独审查——数学语料里巨簇大概率是同一教材的多个镜像或同一题目的批量改写。</li>
+<li><strong>评测去污染单独成步</strong>：候选语料对评测题集（MATH、GSM8K、AIME 类）跑 ExactSubstr 加 NearDup，跨集重复删语料侧、保评测侧；microanneal 与混合比实验的报告里把评测拆成「与语料有重叠」与「无重叠」两组，排序结论以无重叠组为准。</li>
+<li><strong>数学阈值重定</strong>：50 token 逐字相同在通用文本里是复制信号，在数学里定理陈述、标准定义、常用引理的证明骨架天然重复。原则是陈述可重复、证明须唯一：对陈述段放宽或豁免，对证明段收紧；阈值按段落类型分档，而不是全语料一个数。</li>
+<li><strong>改写产物的固有重复度量</strong>：同一篇论文的多格式改写（Day 21）先过 ExactSubstr 与 NearDup，删除率本身就是格式多样性的廉价代理——删除率随格式数陡升说明新格式只是在复述。</li>
+<li><strong>重复次数显式记账</strong>：语料入库时记录每簇的原始重复次数，训练混合里该内容的权重由显式决策（Day 08 的遍数预算）决定，而不是由源站的镜像数量决定。</li>
+<li>一条红线：去重的收益证据（困惑度不伤、复制降 10 倍）来自通用网页语料与困惑度指标。数学语料删掉「重复」的标准证明模板，是否伤害模型对标准技巧的掌握，本篇没有测——删之前先用 microanneal 分叉测净效应，不要默认照搬。</li>
+</ul>
+</section>
+<section class="sec" id="sec-8"><h2><span class="n">8</span>疑问 / 下一步</h2>
+<ul>
+<li>数学语料的重复结构长什么样：对 arXiv 数学子集跑 ExactSubstr 与 NearDup，删除率、巨簇构成、陈述与证明的重复占比各是多少？这是给管线定阈值前必须先拿的普查数据。</li>
+<li>阈值敏感性：50 token 与 0.8 在数学域的最优值在哪？设计扫描：阈值网格乘 microanneal 净效应，看曲线形状与通用域是否同形。</li>
+<li>语义重复与字面重复的比例：改写产物里字面层删完后，语义层（Day 07）还能删多少？两层删除率的比值决定预算该投哪层。</li>
+<li>有益记忆的边界：标准定理陈述与经典证明的逐字记忆对解题是资产还是负债？用提示续写实验的数学版（给定理名前缀、测陈述复现率与下游解题率的相关）来定价。</li>
+</ul>
+</section>
+<section class="sec sec-qa" id="sec-9"><h2><span class="n">9</span>思考题</h2>
+<ol>
+<li>重复即隐性权重：若语料中某类内容（如竞赛题解答）的重复次数系统性高于另一类（如研究级证明），训练分布就被源站生态而非管线设计决定。设计一个诊断：只用重复簇统计（不看内容），能否预测混合比消融里哪类数据会被高估？</li>
+<li>ExactSubstr 删片段、NearDup 删整篇。数学教材化改写产物与原文的关系介于两者之间：骨架相同、展开不同。设计一个介于两算子之间的判据（例如按证明依赖图的编辑距离），并说明它在什么情况下会误杀真正的新证明。</li>
+<li>本篇证明删重复不伤困惑度，但没测下游。构造两个假设：去重对数学解题的效应为正（梯度预算释放）与为负（标准模板记忆是解题资产），各设计一个 microanneal 分叉实验区分它们，对照组与评测拆分该怎么设？</li>
+</ol>
+</section>
+<section class="sec" id="sec-10"><h2><span class="n">10</span>原文金句 (1-2句)</h2>
+<blockquote class="pq">
+<p>"The exact technique used to perform deduplication is less important than performing stringent deduplication in the first place."</p>
+<p>"On the whole, deduplication does not hurt, and sometimes improves, model perplexity, despite the fact that the deduplicated datasets are smaller and faster to train on."</p>
+</blockquote>
+<div class="viz viz-flow flow"><div class="fnode">原始语料</div><div class="farrow">→</div><div class="fnode">ExactSubstr 后缀数组删重复子串</div><div class="farrow">→</div><div class="fnode">NearDup MinHash 删近重复整篇</div><div class="farrow">→</div><div class="fnode">训练与评测重叠优先保评测</div><div class="farrow">→</div><div class="fnode">困惑度不伤、记忆复制降约 10 倍</div></div><div class="viz viz-bars"><div class="barrow"><div class="barlabel">无提示生成复制 token 占比：原始</div><div class="bartrack"><div class="barfill" style="width:100.0%"></div></div><div class="barval">1.926</div></div><div class="barrow"><div class="barlabel">NearDup</div><div class="bartrack"><div class="barfill" style="width:9.8%"></div></div><div class="barval">0.189</div></div><div class="barrow"><div class="barlabel">ExactSubstr</div><div class="bartrack"><div class="barfill" style="width:7.2%"></div></div><div class="barval">0.138</div></div></div><div class="viz viz-vs vs"><div class="vscol vs-a"><h4>ExactSubstr 抓篇内与跨篇的逐字长子串、只删片段不删篇</h4><ul></ul></div><div class="vscol vs-b"><h4>NearDup 抓模板化整篇近重复、整篇删除、容忍小编辑</h4><ul></ul></div></div></section>
+  <div class="foot">由 <a href="https://github.com/Papa-Panda/post-training/blob/master/midtrain/day-22-2021-deduplicating-training-data/NOTES.md">GitHub NOTES.md</a> 生成 · 公式由 KaTeX、流程图由 Mermaid 渲染（需联网加载）</div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad: false, theme: "default", securityLevel: "loose",
+      themeVariables: {fontSize: "18px"}});
+    mermaid.run().then(setupMermaidTools).catch(setupMermaidTools);
+  }
+  function setupMermaidTools() {
+    document.querySelectorAll(".mermaid").forEach(function(box) {
+      var svg = box.querySelector("svg");
+      if (!svg) return;
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll(".node"));
+      if (nodes.length < 8) return;
+      var bar = document.createElement("div");
+      bar.className = "mm-tools";
+      bar.innerHTML = '<input type="search" placeholder="搜索图谱节点，如 LIMO / Day17 / RL">' +
+        '<span class="mm-count"></span>' +
+        '<button type="button" class="mm-zoom-out" title="缩小">−</button>' +
+        '<button type="button" class="mm-zoom-in" title="放大">+</button>';
+      box.parentNode.insertBefore(bar, box);
+      var input = bar.querySelector("input");
+      var count = bar.querySelector(".mm-count");
+      var edges = Array.prototype.slice.call(
+        svg.querySelectorAll(".edgePath, .flowchart-link"));
+      function clearMarks() {
+        nodes.forEach(function(n) { n.classList.remove("mm-hit", "mm-dim"); });
+        edges.forEach(function(e) { e.classList.remove("mm-dim"); });
+        count.textContent = "";
+        bar._first = null;
+      }
+      input.addEventListener("input", function() {
+        var q = input.value.trim().toLowerCase();
+        if (!q) { clearMarks(); return; }
+        var hits = 0, first = null;
+        nodes.forEach(function(n) {
+          var hit = n.textContent.toLowerCase().indexOf(q) >= 0;
+          n.classList.toggle("mm-hit", hit);
+          n.classList.toggle("mm-dim", !hit);
+          if (hit) { hits++; if (!first) first = n; }
+        });
+        edges.forEach(function(e) { e.classList.add("mm-dim"); });
+        count.textContent = hits ? hits + " 个匹配（回车定位）" : "无匹配";
+        bar._first = first;
+      });
+      input.addEventListener("keydown", function(ev) {
+        if (ev.key === "Enter" && bar._first) {
+          bar._first.scrollIntoView(
+            {block: "center", inline: "center", behavior: "smooth"});
+        }
+      });
+      var scale = 1;
+      var baseW = (svg.viewBox && svg.viewBox.baseVal.width) ||
+        svg.getBoundingClientRect().width;
+      if (baseW > box.clientWidth) {
+        // big diagram: render at natural size, container scrolls,
+        // so node text stays at the configured font size
+        svg.style.maxWidth = "none";
+        svg.style.width = baseW + "px";
+      }
+      function zoom(f) {
+        scale = Math.min(3, Math.max(0.4, scale * f));
+        svg.style.maxWidth = "none";
+        svg.style.width = (baseW * scale) + "px";
+      }
+      bar.querySelector(".mm-zoom-in").addEventListener(
+        "click", function() { zoom(1.25); });
+      bar.querySelector(".mm-zoom-out").addEventListener(
+        "click", function() { zoom(0.8); });
+    });
+  }
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function() {
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = p + "%";
+  }, {passive: true});
+});
+</script>
+</body>
+</html>

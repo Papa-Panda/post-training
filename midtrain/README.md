@@ -45,6 +45,8 @@
 
 | [Day 21](day-21-2025-beyondweb/) | BeyondWeb: Lessons from Scaling Synthetic Data for Trillion-scale Pretraining（Maini et al., DatologyAI, 2025-08） | 合成收益拆三笔账：简单摘要 46.7% 几乎追平 Cosmopedia 教材 47.1%（密度是大头）、风格对齐只值 0.9 点且 20% 后饱和、多样性决定长程斜率；改写高质量源胜低质量源（49.2% 对 48.6%），改写者四家族差不到 1 点、3B 到 8B 只涨 0.4 点；8B/180B 63.7% 胜 Nemotron-Synth 2.6 点；改写步的预算分配定价表 |
 
+| [Day 22](day-22-2021-deduplicating-training-data/) | Deduplicating Training Data Makes Language Models Better（Lee et al., Google Research + UPenn, 2021-07） | ExactSubstr 后缀数组删 50 token 以上逐字重复子串、NearDup MinHash 加编辑相似度 0.8 删整篇近重复；C4 验证集 4.60% 与训练集重叠，无提示生成复制率 1.926% 降到 0.138%，删 3%–19% 数据困惑度不伤反降；语义去重之前的确定性地基层与评测去污染操作定义 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）
