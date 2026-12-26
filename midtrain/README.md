@@ -47,6 +47,8 @@
 
 | [Day 22](day-22-2021-deduplicating-training-data/) | Deduplicating Training Data Makes Language Models Better（Lee et al., Google Research + UPenn, 2021-07） | ExactSubstr 后缀数组删 50 token 以上逐字重复子串、NearDup MinHash 加编辑相似度 0.8 删整篇近重复；C4 验证集 4.60% 与训练集重叠，无提示生成复制率 1.926% 降到 0.138%，删 3%–19% 数据困惑度不伤反降；语义去重之前的确定性地基层与评测去污染操作定义 |
 
+| [Day 23](day-23-2023-test-set-contamination/) | Proving Test Set Contamination in Black Box Language Models（Oren et al., Stanford + Columbia, 2023-10） | 可交换性给零分布：没见过评测集的模型对样本顺序无偏好，分片似然差加 t 检验只用 log probability 查询即可证明逐字污染、假阳性可控；金丝雀重复 1 次测不出、约 4 次起可靠、10 次 p 值小到 1.96e-11 以下，GSM8K 四模型全不显著；去污染步的事后审计层 |
+
 ## 问答记录
 
 （跨篇或不归属单篇的问答记在这里；单篇问答进对应 NOTES.md 的“问答补充”小节，紧跟问题节之后。）
